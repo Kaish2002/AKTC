@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export function FeeUpdateNotice(){return <section className="notice"><span className="eyebrow">OFFICIAL UPDATE · REGISTRATION FEES</span><h2>Updated sports entry fees</h2><p>The organising 2k22 batch has published the official fee structure, including UG, Interns, PG and Teachers categories, singles, doubles and re-entry fees.</p><Link className="button" href="/fees">View official fees and fee sheet</Link></section>;}

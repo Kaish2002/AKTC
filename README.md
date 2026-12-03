@@ -105,7 +105,7 @@ Routes: `/`, `/sports`, 16 `/sports/[slug]` pages, `/schedule`, `/fees`, `/match
 
 Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen menu and bottom navigation. Animations respect reduced motion. Schedule filters can be shared and downloaded as all-day calendar event windows. Past dates never imply completed fixtures; LIVE requires an explicit organiser update. Multiday windows are not split into invented matches.
 
-`lib/data.ts` holds the local fallback schedule. `lib/fees.ts` stores all 21 organiser-supplied fee amounts across nine sports. Fee units are not assumed to be per person or per team. Registration and payments remain disabled.
+`lib/data.ts` holds the local fallback schedule. `lib/fees.ts` stores all 25 official fee amounts across nine sports. Fee units are not assumed to be per person or per team. Registration and payments remain disabled.
 
 ## Identity, social and poster
 
@@ -113,6 +113,6 @@ The supplied AKTC emblem is used as a transparent cutout at `public/aktc-officia
 
 `lib/socials.ts` stores the supplied Instagram profile, **@olympiasportsweek**.
 
-The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. It appears on the homepage and announcements page alongside published database notices.
+The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. The old campaign poster has been cleared from the homepage and notifications. The organiser’s updated registration fee sheet is published on `/fees` at `public/documents/olympia-2026-official-fees.jpeg`; notification visitors see a text update linking to the revised fees.
 
 Missing: final Olympia wordmark, separate AMU logo, committee roster, actual event photography, individual fixtures, detailed rules, exact match times and girls’ venues. None are fabricated.
