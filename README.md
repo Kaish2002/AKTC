@@ -61,6 +61,8 @@ values ('user_REPLACE_WITH_CONFIRMED_ORGANISER_ID', true)
 on conflict (clerk_user_id) do update set active = true;
 ```
 
+The checked-in `clerk.staff-settings.json` records the closed username/password configuration. Production tokens also use the `role: authenticated` claim in `clerk.supabase-settings.json`, as required by the native Supabase third-party token flow. Preserve any other custom claims if adapting this patch for another app. Supabase must separately trust `clerk.www.olympiaaktc.in` as a Clerk provider.
+
 Apply `supabase/migrations/202612040001_score_editors.sql` after the initial schema migration. This adds five editor slots, a private membership lookup and a score-only RPC. It does not create any Clerk accounts or grant access on its own.
 
 Owner provisioning commands:
