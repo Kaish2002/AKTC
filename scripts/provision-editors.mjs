@@ -13,8 +13,8 @@ if(process.argv[2]==='--generate'){
   if(!key?.startsWith('sk_live_'))throw new Error('Set the intended production CLERK_SECRET_KEY in the environment. No accounts created.');
   const rows=JSON.parse(readFileSync(credentialFile,'utf8'));
   if(rows.length!==5||rows.some((r,i)=>r.slot!==i+1||r.username!==`editor${i+1}`||typeof r.password!=='string'))throw new Error('Invalid credential file.');
-  async function api(path,body){
-    const response=await fetch('https://api.clerk.com/v1/'+path,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
+  async function api(path,body,method=body?'POST':'GET'){
+    const response=await fetch('https://api.clerk.com/v1/'+path,{method,headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw new Error(`Clerk request failed (${response.status}). Check application settings. No passwords were logged.`);
     return response.json();
   }
@@ -33,6 +33,9 @@ if(process.argv[2]==='--generate'){
     if(!/^user_[A-Za-z0-9]+$/.test(user.id))throw new Error('Unexpected Clerk user ID.');
     row.userId=user.id;row.status='created';save(rows);
     console.log(`Created ${row.name}. Database membership still needs to be applied.`);
+  }
+  for(const row of rows){
+    await api('users/'+row.userId,{create_organization_enabled:false,delete_self_enabled:false},'PATCH');
   }
   const values=rows.map(r=>`(${r.slot},'${r.userId}')`).join(',\n');
   writeFileSync(membershipFile,`begin;\ncreate temporary table editor_assignments(slot smallint,clerk_user_id text) on commit drop;\ninsert into editor_assignments values\n${values};\ndo $$ begin\n if exists(select 1 from public.olympia_editors e join editor_assignments a using(slot) where e.clerk_user_id<>a.clerk_user_id) then raise exception 'Editor slot already assigned. No membership changed.';end if;\n if exists(select 1 from public.olympia_admins e join editor_assignments a using(clerk_user_id)) then raise exception 'Editor account has admin membership. Review before proceeding.';end if;\nend $$;\ninsert into public.olympia_editors(slot,clerk_user_id) select slot,clerk_user_id from editor_assignments on conflict(slot) do update set active=true;\ncommit;\n`,{mode:0o600});

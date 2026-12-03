@@ -1,0 +1,17 @@
+{
+  "auth_access_control": {"sign_up_mode": "restricted"},
+  "auth_email": {
+    "required_for_sign_up": false,
+    "used_for_sign_up": false,
+    "used_for_sign_in": false,
+    "verify_at_sign_up": false,
+    "sign_in_strategies": []
+  },
+  "auth_username": {
+    "used_for_sign_up": true,
+    "required_for_sign_up": true,
+    "used_for_sign_in": true,
+    "immutable": true
+  },
+  "auth_password": {"enabled": true, "required": true}
+}
