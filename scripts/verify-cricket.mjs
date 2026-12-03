@@ -14,3 +14,34 @@ state=applyCricket(state,{type:'next'});assert.equal(inningsScore(state,1).targe
 assert.equal(cricketSchema.safeParse({...state,overs:0}).success,false);assert.equal(cricketSchema.safeParse({...state,unexpected:true}).success,false);
 state=applyCricket(null,setup);state=applyCricket(state,ball(state,1));score=inningsScore(state,0);assert.equal(score.striker,'Non striker');assert.equal(score.nonStriker,'New batter');state=applyCricket(state,ball(state,0,'none','run-out','New batter'));assert.equal(inningsScore(state,0).bowling[0].wickets,0);assert.equal(inningsScore(state,0).nonStriker,null);
 console.log('Passed cricket scoring: extras, legal balls, strike, wickets, bowler figures, run-outs, undo, innings limits and chase target.');
+
+const sportScores={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/sport-score.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(require,sportScores);
+const status={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/match-status.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='./cricket'?cricket:name==='./sport-score'?sportScores:require(name),status);
+const fixture={sport:'cricket',score_summary:null,match_status:'live'};
+let game=applyCricket(null,{type:'setup',overs:2,players:3,firstBat:'a'});
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'live');
+for(let i=0;i<12;i++)game=applyCricket(game,ball(game));
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'live');
+game=applyCricket(game,{type:'next'});
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'live');
+game=applyCricket(game,ball(game,0,'wide'));
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'completed');
+game=applyCricket(game,{type:'undo'});
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'live');
+// Overs exhausted: a tie and a defended target both finish the match.
+for(let i=0;i<12;i++)game=applyCricket(game,ball(game));
+assert.equal(status.matchStatus({...fixture,cricket_state:game}),'completed');
+assert.equal(status.matchStatus({...fixture,cricket_state:{broken:true}}),'live');
+assert.equal(status.matchStatus({...fixture,match_status:'completed'}),'completed');
+const result=sportScores.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'a',note:''},'chess');
+assert.equal(status.matchStatus({...fixture,sport:'chess',score_summary:result}),'completed');
+console.log('Passed match-tab classification: first innings interval, chase, target reached, tie, undo, legacy fixtures and other-sport results.');
+
+for(const ending of ['overs','wickets']){
+ let defended=applyCricket(null,{type:'setup',overs:1,players:3,firstBat:'b'});
+ for(let i=0;i<6;i++)defended=applyCricket(defended,ball(defended,1));
+ defended=applyCricket(defended,{type:'next'});
+ if(ending==='overs'){for(let i=0;i<6;i++)defended=applyCricket(defended,ball(defended));}
+ else{defended=applyCricket(defended,ball(defended,0,'none','bowled'));defended=applyCricket(defended,ball(defended,0,'none','bowled'));}
+ assert.equal(status.matchStatus({...fixture,cricket_state:defended}),'completed');
+}
