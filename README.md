@@ -111,7 +111,7 @@ Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen 
 
 The supplied AKTC emblem is used as a transparent cutout at `public/aktc-official-logo-transparent.png`; the original JPEG is retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
 
-`lib/socials.ts` stores the supplied Instagram profile, **@olympiasportsweek**.
+`lib/socials.ts` stores the supplied Instagram profile, **@olympia.aktc**.
 
 The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. The old campaign poster has been cleared from the homepage and notifications. The organiser’s updated registration fee sheet is published on `/fees` at `public/documents/olympia-2026-official-fees.jpeg`; notification visitors see a text update linking to the revised fees.
 
