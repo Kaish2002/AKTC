@@ -14,4 +14,48 @@ assert.equal(schemas.gallerySchema.safeParse({id:'81f27c02-25a0-43e7-9503-2f996e
 assert.deepEqual(data.dates.map(d=>data.events.filter(e=>e.start<=d&&e.end>=d).length),[4,3,3,4,2,2,2,4,3]);
 assert.ok(data.events.filter(e=>e.category==='Girls').every(e=>!e.venue));
 assert.ok(data.calendar(data.events.filter(e=>e.sport==='cricket')).includes('DTEND;VALUE=DATE:20261211'));
-console.log('Passed integration validation and all nine confirmed schedule days. Run supabase/tests/rls.sql against Supabase to verify database policies.');
+const matchId='81f27c02-25a0-43e7-9503-2f996ef46ca0';
+const version='2026-12-04T00:00:00.000Z';
+let role='signed-out';
+const permissionModule=load('lib/supabase/admin.ts',{
+ 'server-only':{},
+ '@clerk/nextjs/server':{auth:async()=>({userId:role==='signed-out'?null:'user_probe',getToken:async()=>'test'})},
+ '@/lib/config':{isClerkConfigured:()=>true,isDatabaseConfigured:()=>true},
+ './server':{databaseClient:()=>({
+  rpc:async()=>({data:role==='admin',error:null}),
+  from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:role==='editor'?{display_name:'Editor 1'}:null,error:null})}),
+ })},
+});
+for(const testRole of ['signed-out','forbidden','editor','admin']){
+ role=testRole;
+ assert.equal((await permissionModule.getOrganiser()).kind,testRole);
+ if(testRole==='admin')await permissionModule.requireOrganiser();else await assert.rejects(permissionModule.requireOrganiser());
+ if(['admin','editor'].includes(testRole))await permissionModule.requireScoreEditor();else await assert.rejects(permissionModule.requireScoreEditor());
+}
+assert.equal(schemas.scoreSchema.safeParse({id:matchId,score_summary:'0'.repeat(501),expected_updated_at:version}).success,false);
+assert.equal(schemas.scoreSchema.safeParse({id:matchId,score_summary:'100/2',expected_updated_at:version,published:true}).success,false);
+let allowed=true;let calls=[];let rpcError=null;let invalidations=0;
+const scoreActions=load('app/admin/score-actions.ts',{
+ 'next/cache':{revalidatePath:()=>invalidations++},
+ '@/lib/admin-validation':schemas,
+ '@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!allowed)throw new Error('Forbidden');return {db:{rpc:async(...args)=>{calls.push(args);return {error:rpcError};}}};}},
+});
+const form=new FormData();form.set('id',matchId);form.set('score_summary','  125/3 (16 overs)  ');form.set('expected_updated_at',version);
+// Untrusted fields cannot escape the score-only RPC, even when forged in the request.
+form.set('published','false');form.set('team_a','Forged');form.set('module','events');
+assert.equal((await scoreActions.saveScore({},form)).ok,true);
+assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:'125/3 (16 overs)',expected_updated_at:version}]]);
+assert.equal(invalidations,1);
+allowed=false;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
+allowed=true;form.set('id','invalid');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
+form.set('id',matchId);rpcError={code:'40001'};
+assert.match((await scoreActions.saveScore({},form)).message,/fixture changed/);assert.equal(invalidations,1);
+// Full-content writes reject score editors before selecting any table or uploading files.
+let touched=false;
+const contentActions=load('app/admin/actions.ts',{
+ 'next/cache':{revalidatePath:()=>{touched=true;}},
+ '@/lib/admin-validation':schemas,
+ '@/lib/supabase/admin':{requireOrganiser:async()=>{throw new Error('Only admins');}},
+});
+assert.equal((await contentActions.saveRecord({},form)).ok,false);assert.equal(touched,false);
+console.log('Passed schedule, validation, score-action authorization, forged-field and stale-update checks. Run both Supabase SQL probes against the installed database to verify RLS.');

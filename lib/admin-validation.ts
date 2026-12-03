@@ -4,6 +4,7 @@ const sport=z.string().refine(s=>sports.some(v=>v.slug===s),'Choose a valid spor
 const category=z.enum(['Boys','Girls']);
 const optional=(length:number)=>z.string().trim().max(length).transform(s=>s||null);
 const published=z.boolean();
+export const scoreSchema=z.object({id:z.uuid(),score_summary:optional(500),expected_updated_at:z.string().datetime({offset:true})}).strict();
 export const eventSchema=z.object({id:z.string().regex(/^[a-zA-Z0-9-]{1,80}$/),sport,category,start_day:z.coerce.number().int().min(5).max(13),end_day:z.coerce.number().int().min(5).max(13),label:optional(160),venue:optional(180),time_label:optional(100),event_status:z.enum(['scheduled','live','completed','cancelled']),published}).refine(e=>e.end_day>=e.start_day,'End date must be on or after the start date.');
 export const noticeSchema=z.object({id:z.uuid(),title:z.string().trim().min(1).max(160),body:z.string().trim().min(1).max(5000),pinned:z.boolean(),published});
 export const matchSchema=z.object({id:z.uuid(),sport,category,team_a:z.string().trim().min(1).max(120),team_b:z.string().trim().min(1).max(120),stage:optional(120),starts_at:z.string().datetime({offset:true}).nullable(),venue:optional(180),score_summary:optional(500),match_status:z.enum(['upcoming','live','completed']),published});

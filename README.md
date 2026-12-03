@@ -9,7 +9,7 @@ Next.js website for Ajmal Khan Tibbiya College, Aligarh Muslim University. Event
 - Supabase Postgres + private gallery storage, with native Clerk third-party authentication and Row Level Security.
 - Vercel hosting configuration, using this repository’s root directory.
 
-Integration source is implemented. Actual account connections, environment values, schema installation, first-organiser approval and deployment must be completed in the relevant service dashboards. Merely setting credentials does not apply SQL migrations. The public site uses local schedule data when no database is configured, and falls back to the confirmed local schedule if database queries fail.
+Integration source is implemented. Actual account connections, environment values, schema installation and staff-account activation must be completed in the relevant service dashboards. Merely setting credentials does not apply SQL migrations. The public site uses local schedule data when no database is configured, and falls back to the confirmed local schedule if database queries fail.
 
 ## Local setup
 
@@ -42,11 +42,18 @@ npm start
 
 The SQL migration is intended for first-time installation and is transactional. Do not rerun a completed schema migration; seed data can be rerun safely. No participant contact information is collected or stored.
 
-## Clerk and first organiser
+## Closed staff login and five score editors
 
-Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the intended Clerk app. The proxy activates Clerk only when both are configured. Sign-in and sign-up pages are `/sign-in` and `/sign-up`. Public visitor routes do not require login.
+The website provides username/password sign-in at `/sign-in`. `/sign-up` redirects to sign-in and no sign-up form or social login is exposed. **Provider-level registration must also be closed in Clerk**; removing a page alone does not disable Clerk's signup API or hosted portal.
 
-Sign up as the organiser, then obtain the account’s Clerk `user_…` ID from `/admin` or the Clerk Users dashboard. An account is **not** granted editing access simply by signing up. A trusted project owner must approve it in the Supabase SQL Editor:
+Production activation requires the intended Clerk production instance, its environment keys on Vercel, the native Clerk/Supabase connection and the database migrations. Do not treat prepared passwords as working accounts.
+
+In that Clerk instance:
+
+1. Enable username and password authentication. Disable email/phone and social sign-in for the intended username-only setup, after ensuring the owner's account has a working username/password. Preserve any existing owner MFA.
+2. Set **Invite-only** access in Protect → Restrictions (no public invitations), and disable user-created invitations/organization enrollment. Create accounts only through the owner dashboard or Backend API. Do not use waitlist mode.
+3. Restrict username changes and account deletion for these managed accounts. Confirm that the Clerk-hosted signup page rejects public registration.
+4. Create the owner's account administratively and approve its Clerk `user_…` ID in `olympia_admins`. Public signup never grants membership.
 
 ```sql
 insert into public.olympia_admins(clerk_user_id, active)
@@ -54,13 +61,25 @@ values ('user_REPLACE_WITH_CONFIRMED_ORGANISER_ID', true)
 on conflict (clerk_user_id) do update set active = true;
 ```
 
-To revoke access, set that membership’s `active` column to `false`. Only the database owner can manage organiser membership; no public endpoint or form grants these permissions.
+Apply `supabase/migrations/202612040001_score_editors.sql` after the initial schema migration. This adds five editor slots, a private membership lookup and a score-only RPC. It does not create any Clerk accounts or grant access on its own.
 
-Use a configured Clerk production instance for production. Complete its domain and authentication-provider setup in the Clerk dashboard before treating the login system as launch-ready. Development keys are for testing.
+Owner provisioning commands:
+
+```bash
+node scripts/provision-editors.mjs --generate
+# With the intended production CLERK_SECRET_KEY available in the shell environment:
+node scripts/provision-editors.mjs --create
+```
+
+The first command prepares five independent random passwords in `.env.editor-credentials.json` with owner-only permissions. Do not regenerate an existing file. The second creates `editor1` through `editor5` in the intended **production** instance, displayed as Editor 1 through Editor 5. It refuses username collisions and never resets existing passwords. It writes `.env.editor-memberships.sql`; apply that file as database owner to grant the five score-only memberships. Both files are ignored by Git and must never be served from `public/` or attached to an issue/PR. Share each password only with the intended editor.
+
+Editors can read published fixtures and update **only `score_summary`**. They cannot create fixtures, change teams, status, dates, publishing, results, schedule, notices, gallery or accounts. Full-content actions remain admin-only. The database enforces the same restrictions even if the browser form is bypassed. A timestamp check prevents overwriting another editor's newer update; changes are audited.
+
+Run `supabase/tests/rls.sql` and `supabase/tests/score-editors.sql` as owner in the connected database. Both roll back their probes. Revoke an editor immediately by setting its `olympia_editors.active` to false; subsequent score writes fail even with an existing Clerk session.
 
 ## Organiser dashboard
 
-`/admin` checks both Clerk authentication and Supabase organiser membership on the server. Every write repeats the permission check, validates form input and is independently enforced by database policies. Supported modules:
+`/admin` checks both Clerk authentication and Supabase staff membership on the server. Editors see only the score desk; admins see the full organiser dashboard. Every write repeats the permission check, validates form input and is independently enforced by database policies. Supported modules:
 
 - Schedule: confirmed dates, venues, time labels and explicit event status.
 - Fixtures & scores: teams/participants, stage, date/time, scores and upcoming/live/completed state.
