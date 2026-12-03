@@ -1,6 +1,6 @@
 # Olympia 2026 · AKTC Sports Week
 
-Next.js website for Ajmal Khan Tibbiya College, Aligarh Muslim University. Event: **5–13 December 2026**, organised by Batch of 2022, AKTC. Times use Asia/Kolkata. Missing exact times and girls’ venues remain unannounced.
+Next.js website for Ajmal Khan Tibbiya College, Aligarh Muslim University. Event: **5–13 December 2026**, organised by Batch of 2022, AKTC. Times use Asia/Kolkata. Exact times remain unannounced except the boys’ tug-of-war morning window. Venues and game lists follow the updated official boys’ and girls’ schedule posters.
 
 ## Stack and account setup status
 
@@ -35,7 +35,7 @@ npm start
 
 1. Open the intended Supabase project’s SQL Editor.
 2. Run `supabase/migrations/202612030001_olympia.sql` once. It creates only `olympia_*` application tables, RLS policies, organiser checks, audit logging and the private `olympia-gallery` bucket.
-3. Run `supabase/seed.sql`. It imports the 16 sports and 21 confirmed event windows from `lib/data.ts`; `ON CONFLICT DO NOTHING` preserves existing edits.
+3. Run `supabase/seed.sql`. It imports the 15 sports and 22 confirmed event windows from `lib/data.ts`; `ON CONFLICT DO NOTHING` preserves existing edits.
 4. Run `supabase/tests/rls.sql`. It tests that anonymous visitors and unapproved accounts cannot view drafts or write records, and that an unapproved account cannot grant itself admin privileges. Probe data is rolled back.
 5. In Clerk, activate its native Supabase integration. Copy that instance’s domain into Supabase Authentication → third-party providers → Clerk. Use the matching development or production instance. The deprecated Supabase JWT template is not used.
 6. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
@@ -101,7 +101,7 @@ Linking the repository to Vercel enables builds from future GitHub pushes. Supab
 
 ## Public experience
 
-Routes: `/`, `/sports`, 16 `/sports/[slug]` pages, `/schedule`, `/fees`, `/match-centre`, `/results`, `/champions`, `/gallery`, `/team`, `/about`, `/announcements`.
+Routes: `/`, `/sports`, 15 `/sports/[slug]` pages, `/schedule`, `/fees`, `/match-centre`, `/results`, `/champions`, `/gallery`, `/team`, `/about`, `/announcements`.
 
 Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen menu and bottom navigation. Animations respect reduced motion. Schedule filters can be shared and downloaded as all-day calendar event windows. Past dates never imply completed fixtures; LIVE requires an explicit organiser update. Multiday windows are not split into invented matches.
 
@@ -115,4 +115,4 @@ The supplied AKTC emblem is used as a transparent cutout at `public/aktc-officia
 
 The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. The old campaign poster has been cleared from the homepage and notifications. The organiser’s updated registration fee sheet is published on `/fees` at `public/documents/olympia-2026-official-fees.jpeg`; notification visitors see a text update linking to the revised fees.
 
-Missing: final Olympia wordmark, separate AMU logo, committee roster, actual event photography, individual fixtures, detailed rules, exact match times and girls’ venues. None are fabricated.
+Missing: final Olympia wordmark, separate AMU logo, committee roster, actual event photography, individual fixtures, detailed rules, exact match times and committee details. None are fabricated.

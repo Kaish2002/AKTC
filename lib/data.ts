@@ -16,27 +16,25 @@ export const sports: Sport[] = [
 ['relay-race','Relay Race','PASS ON THE SPIRIT','Outdoor','Team','relay'],
 ['sack-race','Sack Race','GO ALL IN','Outdoor','Individual','sack'],
 ['lemon-race','Lemon Race','BALANCE MEETS AMBITION','Outdoor','Individual','lemon'],
-['indoor-games',"Boys’ Indoor Games",'A DIFFERENT KIND OF ARENA','Indoor','Unconfirmed','indoor'],
 ].map(([slug,name,headline,setting,format,art])=>({slug,name,headline,setting,format,art}) as Sport);
 export type Event = { id:string; sport:string; category:Category; start:number; end:number; label?:string; venue?:string; time?:string; status?:'scheduled'|'live'|'completed'|'cancelled' };
 export const events:Event[] = [
 {id:'b-vol',sport:'volleyball',category:'Boys',start:5,end:5,label:'Inauguration & Volleyball',venue:'College'},
-{id:'b-ind',sport:'indoor-games',category:'Boys',start:6,end:6,venue:'S.S. Hall Common Room'},
+...['ludo','carrom','chess'].map(sport=>({id:'b-'+sport,sport,category:'Boys' as Category,start:6,end:6,venue:'S.S. Hall Common Room'})),
 {id:'b-cri',sport:'cricket',category:'Boys',start:7,end:10,venue:'Willingdon Cricket Ground'},
 {id:'b-tug',sport:'tug-of-war',category:'Boys',start:11,end:11,venue:'College',time:'Morning'},
 {id:'b-tt',sport:'table-tennis',category:'Boys',start:12,end:12,venue:'NRSC'},
 {id:'b-bad',sport:'badminton',category:'Boys',start:12,end:12,venue:'NRSC'},
 {id:'b-foot',sport:'football',category:'Boys',start:13,end:13,venue:'NRSC'},
-...['chess','carrom','ludo'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:5,end:5,label:sports.find(s=>s.slug===sport)?.name+' · Indoor Games'})),
-{id:'g-kho',sport:'kho-kho',category:'Girls',start:6,end:6},
-{id:'g-tt',sport:'table-tennis',category:'Girls',start:6,end:6},
-{id:'g-dod',sport:'dodgeball',category:'Girls',start:7,end:7},
-{id:'g-khof',sport:'kho-kho',category:'Girls',start:7,end:7,label:'Kho Kho Final'},
-...['relay-race','sack-race','lemon-race'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:8,end:8})),
-{id:'g-tug',sport:'tug-of-war',category:'Girls',start:9,end:9},
-{id:'g-bad',sport:'badminton',category:'Girls',start:10,end:11,label:'Badminton · Singles & Doubles'},
-{id:'g-vol',sport:'volleyball',category:'Girls',start:12,end:13},
-{id:'g-kab',sport:'kabaddi',category:'Girls',start:12,end:13},
+...['chess','carrom','ludo'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:5,end:5,label:sports.find(s=>s.slug===sport)?.name+' · Indoor Games',venue:'College'})),
+{id:'g-kho',sport:'kho-kho',category:'Girls',start:6,end:6,venue:'IG Hall Ground'},
+{id:'g-tt',sport:'table-tennis',category:'Girls',start:6,end:6,venue:'IG Hall Ground'},
+{id:'g-dod',sport:'dodgeball',category:'Girls',start:7,end:7,venue:'IG Hall Ground'},
+...['relay-race','sack-race','lemon-race'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:8,end:8,venue:'IG Hall Ground'})),
+{id:'g-tug',sport:'tug-of-war',category:'Girls',start:9,end:9,venue:'IG Hall Ground'},
+{id:'g-bad',sport:'badminton',category:'Girls',start:10,end:11,label:'Badminton · Singles & Doubles',venue:'IG Hall Badminton Court'},
+{id:'g-vol',sport:'volleyball',category:'Girls',start:12,end:13,venue:'IG Hall Ground'},
+{id:'g-kab',sport:'kabaddi',category:'Girls',start:12,end:13,venue:'IG Hall Ground'},
 ];
 export const dates = Array.from({length:9},(_,i)=>i+5);
 export const dateLabel=(e:Event)=>`${e.start}${e.end!==e.start?'–'+e.end:''} Dec`;
