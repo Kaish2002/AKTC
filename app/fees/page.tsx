@@ -1,0 +1,3 @@
+import {FeesDirectory} from '@/components/entry-fees';
+export const metadata={title:'Sports Entry Fees',description:'Olympia 2026 entry fees for cricket, football, volleyball, badminton, table tennis, chess, carrom, ludo and tug of war.'};
+export default function FeesPage(){return <div className="container page"><div className="page-heading"><span className="eyebrow">PICK YOUR GAME. MAKE YOUR MARK.</span><h1>GET IN<br/><em>THE GAME.</em></h1><p>The entry fee guide for Olympia 2026. All fees are in Indian rupees (INR), with categories and re-entry charges listed separately.</p></div><FeesDirectory/><p className="muted fees-note">Entry fees for other sports, payment instructions and registration details are yet to be announced.</p></div>;}
