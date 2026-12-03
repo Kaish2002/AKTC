@@ -37,17 +37,19 @@ for(const testRole of ['signed-out','forbidden','editor','admin']){
 }
 assert.equal(schemas.scoreSchema.safeParse({id:matchId,score_summary:'0'.repeat(501),expected_updated_at:version}).success,false);
 assert.equal(schemas.scoreSchema.safeParse({id:matchId,score_summary:'100/2',expected_updated_at:version,published:true}).success,false);
+const sportScores=load('lib/sport-score.ts');
 let allowed=true;let calls=[];let rpcError=null;let invalidations=0;
 const scoreActions=load('app/admin/score-actions.ts',{
  'next/cache':{revalidatePath:()=>invalidations++},
  '@/lib/admin-validation':schemas,
- '@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!allowed)throw new Error('Forbidden');return {db:{rpc:async(...args)=>{calls.push(args);return {error:rpcError};}}};}},
+ '@/lib/sport-score':sportScores,
+ '@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!allowed)throw new Error('Forbidden');return {db:{from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:{sport:'football'}})}),rpc:async(...args)=>{calls.push(args);return {error:rpcError};}}};}},
 });
-const form=new FormData();form.set('id',matchId);form.set('score_summary','  125/3 (16 overs)  ');form.set('expected_updated_at',version);
+const form=new FormData();form.set('id',matchId);form.set('a','2');form.set('b','1');form.set('outcome','a');form.set('note','Final');form.set('expected_updated_at',version);
 // Untrusted fields cannot escape the score-only RPC, even when forged in the request.
 form.set('published','false');form.set('team_a','Forged');form.set('module','events');
 assert.equal((await scoreActions.saveScore({},form)).ok,true);
-assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:'125/3 (16 overs)',expected_updated_at:version}]]);
+assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:sportScores.encodeSportScore({v:1,a:2,b:1,sets:[],outcome:'a',note:'Final'},'football'),expected_updated_at:version}]]);
 assert.equal(invalidations,1);
 allowed=false;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
 allowed=true;form.set('id','invalid');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
@@ -62,3 +64,17 @@ const contentActions=load('app/admin/actions.ts',{
 });
 assert.equal((await contentActions.saveRecord({},form)).ok,false);assert.equal(touched,false);
 console.log('Passed schedule, validation, score-action authorization, forged-field and stale-update checks. Run both Supabase SQL probes against the installed database to verify RLS.');
+
+const base={v:1,a:null,b:null,sets:[],outcome:'ongoing',note:''};
+for(const sport of data.sports.map(s=>s.slug).filter(s=>s!=='cricket')){
+ const mode=sportScores.scoreMode(sport);const value={...base,...(mode==='points'?{a:2,b:1}:mode==='sets'?{sets:[[21,19],[21,18]]}:{outcome:'a'})};
+ const encoded=sportScores.encodeSportScore(value,sport);assert.deepEqual(sportScores.readSportScore(encoded),value);
+ assert.equal(sportScores.scoreStatus(encoded,'upcoming'),value.outcome==='ongoing'?'live':'completed');
+}
+assert.throws(()=>sportScores.encodeSportScore({...base,a:-1,b:0},'football'));
+assert.throws(()=>sportScores.encodeSportScore(base,'volleyball'));
+assert.throws(()=>sportScores.encodeSportScore(base,'cricket'));
+assert.equal(sportScores.readSportScore('Legacy score'),null);
+assert.equal(sportScores.readSportScore('OLYMPIA_SCORE:{broken'),null);
+form.set('a','-1');const priorCalls=calls.length;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,priorCalls);
+console.log('Passed all-sports scoring modes, result display status, legacy compatibility and invalid score checks.');
