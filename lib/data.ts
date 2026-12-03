@@ -18,7 +18,7 @@ export const sports: Sport[] = [
 ['lemon-race','Lemon Race','BALANCE MEETS AMBITION','Outdoor','Individual','lemon'],
 ['indoor-games',"Boys’ Indoor Games",'A DIFFERENT KIND OF ARENA','Indoor','Unconfirmed','indoor'],
 ].map(([slug,name,headline,setting,format,art])=>({slug,name,headline,setting,format,art}) as Sport);
-export type Event = { id:string; sport:string; category:Category; start:number; end:number; label?:string; venue?:string; time?:string };
+export type Event = { id:string; sport:string; category:Category; start:number; end:number; label?:string; venue?:string; time?:string; status?:'scheduled'|'live'|'completed'|'cancelled' };
 export const events:Event[] = [
 {id:'b-vol',sport:'volleyball',category:'Boys',start:5,end:5,label:'Inauguration & Volleyball',venue:'College'},
 {id:'b-ind',sport:'indoor-games',category:'Boys',start:6,end:6,venue:'S.S. Hall Common Room'},

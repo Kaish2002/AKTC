@@ -1,75 +1,97 @@
-# OLYMPIA 2026 · AKTC Sports Week
+# Olympia 2026 · AKTC Sports Week
 
-Mobile-first public website for 5–13 December 2026. Built with Next.js App Router, strict TypeScript, React, Tailwind, Motion and Lucide. No paid services or backend credentials are required.
+Next.js website for Ajmal Khan Tibbiya College, Aligarh Muslim University. Event: **5–13 December 2026**, organised by Batch of 2022, AKTC. Times use Asia/Kolkata. Missing exact times and girls’ venues remain unannounced.
 
-## Run
+## Stack and account setup status
 
-Use Node.js 22.9+ (Node 24 recommended).
+- Next.js App Router, React, strict TypeScript, Tailwind, Motion and Lucide.
+- Clerk SDK for organiser sign-in and sessions.
+- Supabase Postgres + private gallery storage, with native Clerk third-party authentication and Row Level Security.
+- Vercel hosting configuration, using this repository’s root directory.
+
+Integration source is implemented. Actual account connections, environment values, schema installation, first-organiser approval and deployment must be completed in the relevant service dashboards. Merely setting credentials does not apply SQL migrations. The public site uses local schedule data when no database is configured, and falls back to the confirmed local schedule if database queries fail.
+
+## Local setup
+
+Use Node 22.9+ (Node 24 recommended).
 
 ```sh
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. For a production build: `npm run build`, then `npm start`. Run `npm run typecheck` and `npm run lint` for checks.
+Set the environment values in `.env.local`. Never commit secrets. `CLERK_SECRET_KEY` is server-only. This application does **not** use a Supabase service-role key. Public site and organiser requests use the Supabase publishable key; organiser writes additionally carry a verified Clerk session token.
 
-## Public routes
+```sh
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
 
-`/`, `/sports`, `/sports/[slug]` (16 sport pages), `/schedule`, `/match-centre`, `/results`, `/champions`, `/gallery`, `/team`, `/about`, `/announcements`. `/admin` is an unavailable state with no authentication, storage or editing endpoints.
+## Supabase installation
 
-Home includes campaign artwork, a countdown to the opening date in IST, current-day event windows, sports cards, equal category panels, interactive schedule preview and coverage sections. The directory supports search and category/setting/format/date filters. Schedule filters can be shared via URL; event windows can be downloaded as all-day calendar entries. Print the current filtered view to print a subset, or select All dates and All games for the full schedule. Past event dates never imply completed fixtures. Live status and results require explicit published data; none are invented.
+1. Open the intended Supabase project’s SQL Editor.
+2. Run `supabase/migrations/202612030001_olympia.sql` once. It creates only `olympia_*` application tables, RLS policies, organiser checks, audit logging and the private `olympia-gallery` bucket.
+3. Run `supabase/seed.sql`. It imports the 16 sports and 21 confirmed event windows from `lib/data.ts`; `ON CONFLICT DO NOTHING` preserves existing edits.
+4. Run `supabase/tests/rls.sql`. It tests that anonymous visitors and unapproved accounts cannot view drafts or write records, and that an unapproved account cannot grant itself admin privileges. Probe data is rolled back.
+5. In Clerk, activate its native Supabase integration. Copy that instance’s domain into Supabase Authentication → third-party providers → Clerk. Use the matching development or production instance. The deprecated Supabase JWT template is not used.
+6. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-## Update information
+The SQL migration is intended for first-time installation and is transactional. Do not rerun a completed schema migration; seed data can be rerun safely. No participant contact information is collected or stored.
 
-`lib/data.ts` owns all sports and event windows. Edit this once to update all schedule displays and dedicated sport pages. `start` and `end` are inclusive December dates. Calendar `DTEND` is exclusive. Girls’ venues are intentionally omitted. Boys’ indoor games are not expanded into unconfirmed disciplines. Morning is preserved for boys’ tug of war; no exact time is assumed.
+## Clerk and first organiser
 
-Team, announcements, gallery and results currently have editorial empty states. There is no media upload or result publishing interface. Add confirmed information through the relevant page components until a backend is implemented. The full gallery filtering/lightbox and result/scoring models are future work because no event assets or results are supplied.
+Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the intended Clerk app. The proxy activates Clerk only when both are configured. Sign-in and sign-up pages are `/sign-in` and `/sign-up`. Public visitor routes do not require login.
 
-## Identity and assets
+Sign up as the organiser, then obtain the account’s Clerk `user_…` ID from `/admin` or the Clerk Users dashboard. An account is **not** granted editing access simply by signing up. A trusted project owner must approve it in the Supabase SQL Editor:
 
-The Olympia wordmark is temporary text and original SVG court/equipment artwork is decorative campaign art, not event photography. The supplied official AKTC emblem is used as a transparent cutout at `public/aktc-official-logo-transparent.png` (the original JPEG is retained) and displayed in the header and footer. No separate AMU logo was supplied. Replace the wordmark in `components/ui.tsx` and `app/layout.tsx` with a supplied official asset, with an appropriate alt and reserved dimensions. Original sport-specific vector illustrations live in `components/sport-art.tsx` and work offline without remote media. Typography uses system athletic-style and sans-serif fallbacks without external font requests.
+```sql
+insert into public.olympia_admins(clerk_user_id, active)
+values ('user_REPLACE_WITH_CONFIRMED_ORGANISER_ID', true)
+on conflict (clerk_user_id) do update set active = true;
+```
 
-Missing: final Olympia logo, separate official AMU logo, schedule poster images, event photos, group photo, official contact details, committee roster, detailed fixtures, match times, girls’ venues, rules and registration policy. Only the pasted schedule brief was available. No official publication timestamps were supplied.
+To revoke access, set that membership’s `active` column to `false`. Only the database owner can manage organiser membership; no public endpoint or form grants these permissions.
 
-## Deploy when authorised
+Use a configured Clerk production instance for production. Complete its domain and authentication-provider setup in the Clerk dashboard before treating the login system as launch-ready. Development keys are for testing.
 
-No production deployment was made. Import this folder into a GitHub repository, connect it to Vercel and select Next.js. Set `NEXT_PUBLIC_SITE_URL` to the actual https production origin (without trailing slash), then build. This enables sitemap URLs; never use a guessed domain. Add canonical URLs after the destination is confirmed. An Open Graph image and robots route are included. Registration stays disabled.
+## Organiser dashboard
 
-## Administration / Supabase
+`/admin` checks both Clerk authentication and Supabase organiser membership on the server. Every write repeats the permission check, validates form input and is independently enforced by database policies. Supported modules:
 
-This release uses local data only. Supabase integration, SQL migrations, server authentication, admin roles, RLS, audit logs and organiser forms are **not implemented**. Environment variables alone do not activate an admin panel. A backend phase must implement these together and test unauthorised access before enabling edits. Keep service-role keys server-only. Public reads must return published content only; private participant information must never be included in public responses. No participant information is currently collected.
+- Schedule: confirmed dates, venues, time labels and explicit event status.
+- Fixtures & scores: teams/participants, stage, date/time, scores and upcoming/live/completed state.
+- Results: published winners, runners-up and result details.
+- Announcements: drafts, publishing and pinned notices.
+- Gallery: JPEG/PNG/WebP uploads up to 6 MB, captions, categories and event dates.
 
-## Mobile and accessibility
+Drafts are hidden from visitors. No delete action is exposed: unpublish a record to remove it from visitor views. The audit table records changes. Gallery files stay private; the photo route checks published metadata and creates a short-lived signed URL. Database requests are evaluated on each page request; automatic live push updates are not implemented. Reload a public page to see newly published content.
 
-Responsive layouts at 360, 600, 800 and 1100 pixels, swipeable date tabs, full-screen modal navigation with native focus trapping/Escape support, 44px controls, safe-area-aware bottom navigation, skip link, semantic headings, native links and reduced-motion support. Empty media states avoid presenting campaign illustrations as event photographs.
+## Vercel deployment
 
-## Verification on 3 December 2026
+Import **Kaish2002/AKTC**, select **Next.js**, and keep the root directory as `./`. `vercel.json` sets the framework and Tokyo function region near the current Supabase region. No custom build command is needed beyond `npm run build`.
 
-- `npm run lint`: passed.
-- `npm run typecheck`: passed.
-- `npm run build`: passed; all public sport pages generated.
-- Data assertions: passed for all nine daily event counts, unique event IDs, sport references, unpublished girls’ venues, the single cricket window and exclusive all-day calendar end dates.
-- Browser review: desktop, tablet and two phone viewport overrides. No document-level horizontal overflow in inspected views. Mobile menu opened and schedule navigation worked. Filtering 7 December + Girls returned exactly Dodgeball and Kho Kho Final.
-- Initial dependency audit: zero vulnerabilities reported by npm.
-- Production domain is unconfigured, so the build warns about resolving social images against localhost. Set the real `NEXT_PUBLIC_SITE_URL` before deployment.
-- Visual reference: `mobile-preview.jpg`. Real device performance and screen-reader testing have not been performed.
+Add the values listed in `.env.example` to Vercel’s project environment settings. Keep `CLERK_SECRET_KEY` server-only and mark it sensitive. Set `NEXT_PUBLIC_SITE_URL` to the actual deployed HTTPS origin, without a trailing slash; this enables correct sitemap/social URLs. Redeploy after environment changes. Connect the production Clerk instance to the same Supabase project and configure the production domain in Clerk.
 
-## Logo, entry fees and motion update
+Linking the repository to Vercel enables builds from future GitHub pushes. Supabase’s optional GitHub branching integration is not required for runtime database access; the schema migrations are versioned in this repository.
 
-The official AKTC logo supplied by the organiser is displayed without cropping or distortion, with its white background removed. `lib/fees.ts` contains all nine supplied sports’ INR entry fees, including UG/PG/teachers categories and singles/doubles/re-entry charges. `/fees` is linked from navigation, the homepage and sport pages. No fee is inferred for the remaining sports. Fees are not assumed to be per person or per team, and no payment or registration flow is enabled.
+## Public experience
 
-Each of the 16 sports now has equipment or movement artwork. Cricket, football, volleyball, badminton, table tennis, chess, tug of war, carrom, ludo, kabaddi, kho kho, dodgeball and the races have distinct short CSS motion sequences. Motion stops after three cycles (under five seconds), can replay on card hover, and is disabled for reduced-motion preferences. The institutional logo is never animated.
+Routes: `/`, `/sports`, 16 `/sports/[slug]` pages, `/schedule`, `/fees`, `/match-centre`, `/results`, `/champions`, `/gallery`, `/team`, `/about`, `/announcements`.
 
-Latest update verification: lint, strict TypeScript and production build passed. All 21 fee amounts across the 9 supplied sports matched an exact data assertion. Browser checks confirmed the loaded transparent header logo, no horizontal overflow on the fee and badminton pages at the phone viewport, and the badminton singles ₹50 / doubles ₹150 / re-entry ₹50 panel. Computed CSS confirmed the racket and shuttle animations run three 1.3-second cycles. The fee page was also reviewed at desktop width. `mobile-preview.jpg` shows the updated badminton page.
+Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen menu and bottom navigation. Animations respect reduced motion. Schedule filters can be shared and downloaded as all-day calendar event windows. Past dates never imply completed fixtures; LIVE requires an explicit organiser update. Multiday windows are not split into invented matches.
 
-## Instagram poster and notifications
+`lib/data.ts` holds the local fallback schedule. `lib/fees.ts` stores all 21 organiser-supplied fee amounts across nine sports. Fee units are not assumed to be per person or per team. Registration and payments remain disabled.
 
-`public/posters/olympia-2026-instagram.png` is the downloadable 1122 × 1402 campaign poster, approximately 4:5 portrait. The built-in ImageGen tool created original illustrated sports artwork based on the supplied poster references. The generation prompt is saved in `creative/poster-generation-prompt.txt`; an Instagram caption is in `public/posters/olympia-2026-caption.txt`. The artwork shows the confirmed 5–13 December 2026 event dates and “Time: To be announced”, as the organiser confirmed no exact start times are available.
+## Identity, social and poster
 
-A pinned announcement at `/announcements`, the homepage notification preview and the navigation bell share the content in `lib/announcements.ts`. Poster and caption download links work without authentication. The illustrations are campaign artwork, not photos of Olympia participants. The known boys’ Tug of War morning window remains in the schedule and announcement text. This change does not publish to Instagram or deploy the website to production.
+The supplied AKTC emblem is used as a transparent cutout at `public/aktc-official-logo-transparent.png`; the original JPEG is retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
 
-Poster update checks: ESLint and strict TypeScript passed; the production build passed. Browser checks verified navigation from the notification bell, a loaded poster image, download targets, and no horizontal document overflow at the small-phone viewport. The announcement was also inspected at desktop size. Exact event times remain unannounced by the organiser’s confirmation.
+`lib/socials.ts` stores the supplied Instagram profile, **@olympiasportsweek**.
 
-Instagram: the organiser-supplied account `@olympiasportsweek` is linked from the footer and mobile menu. `lib/socials.ts` stores the canonical profile URL without share-tracking parameters. The downloadable Instagram caption also includes the handle. Links open in a separate tab with `noopener noreferrer`.
+The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. It appears on the homepage and announcements page alongside published database notices.
 
-Music players and sport soundtracks have been removed at the organiser’s request.
+Missing: final Olympia wordmark, separate AMU logo, committee roster, actual event photography, individual fixtures, detailed rules, exact match times and girls’ venues. None are fabricated.
