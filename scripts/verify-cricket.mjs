@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import ts from 'typescript';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const cricket={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/cricket.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(require,cricket);
+const {applyCricket,inningsScore,oversLabel,cricketSchema}=cricket;
+const setup={type:'setup',overs:2,players:3,firstBat:'a'};
+let state=applyCricket(null,setup,'Legacy practice text');
+const ball=(s,runs=0,extra='none',dismissal='none',outBatter='')=>{const score=inningsScore(s,s.innings.length-1);return {type:'ball',ball:{striker:score.striker||(score.batting.some(p=>p.name==='New batter'&&p.dismissal)?'Replacement':'New batter'),nonStriker:score.nonStriker||'Non striker',bowler:score.legal<6?'Faizan':'Rahim',runs,extra,dismissal,outBatter}};};
+state=applyCricket(state,ball(state,4));state=applyCricket(state,ball(state,0,'wide'));state=applyCricket(state,ball(state,2,'no-ball'));state=applyCricket(state,ball(state,2,'bye'));let score=inningsScore(state,0);
+assert.equal(score.total,10);assert.equal(score.legal,2);assert.equal(score.bowling[0].runs,8);assert.equal(score.batting[0].runs,6);assert.equal(score.extras.wide,1);assert.equal(score.extras['no-ball'],1);assert.equal(score.extras.bye,2);
+assert.throws(()=>applyCricket(state,ball(state,0,'no-ball','bowled')));
+assert.throws(()=>applyCricket(state,{...ball(state),ball:{...ball(state).ball,bowler:'Wrong bowler'}}));
+state=applyCricket(state,ball(state,0,'none','bowled'));score=inningsScore(state,0);assert.equal(score.wickets,1);assert.equal(score.bowling[0].wickets,1);assert.equal(score.striker,null);
+const before=structuredClone(state);state=applyCricket(state,ball(state,1));state=applyCricket(state,{type:'undo'});assert.deepEqual(state,before);assert.equal(state.legacySummary,'Legacy practice text');
+state=applyCricket(null,setup);for(let i=0;i<12;i++)state=applyCricket(state,ball(state));score=inningsScore(state,0);assert.equal(oversLabel(score.legal),'2.0');assert.equal(score.ended,true);assert.equal(score.bowling.reduce((n,b)=>n+b.maidens,0),2);assert.throws(()=>applyCricket(state,ball(state)));
+state=applyCricket(state,{type:'next'});assert.equal(inningsScore(state,1).target,1);state=applyCricket(state,ball(state,0,'wide'));assert.equal(inningsScore(state,1).ended,true);assert.equal(inningsScore(state,1).legal,0);assert.throws(()=>applyCricket(state,ball(state)));
+assert.equal(cricketSchema.safeParse({...state,overs:0}).success,false);assert.equal(cricketSchema.safeParse({...state,unexpected:true}).success,false);
+state=applyCricket(null,setup);state=applyCricket(state,ball(state,1));score=inningsScore(state,0);assert.equal(score.striker,'Non striker');assert.equal(score.nonStriker,'New batter');state=applyCricket(state,ball(state,0,'none','run-out','New batter'));assert.equal(inningsScore(state,0).bowling[0].wickets,0);assert.equal(inningsScore(state,0).nonStriker,null);
+console.log('Passed cricket scoring: extras, legal balls, strike, wickets, bowler figures, run-outs, undo, innings limits and chase target.');

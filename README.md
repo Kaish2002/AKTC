@@ -116,3 +116,11 @@ The supplied AKTC emblem is used as a transparent cutout at `public/aktc-officia
 The downloadable Instagram poster is `public/posters/olympia-2026-instagram.png` (1122 × 1402). Its caption is `public/posters/olympia-2026-caption.txt`. The built-in ImageGen prompt is recorded in `creative/poster-generation-prompt.txt`. The poster shows 5–13 December 2026 and “Time: To be announced”; it is campaign artwork, not participant photography. The old campaign poster has been cleared from the homepage and notifications. The organiser’s updated registration fee sheet is published on `/fees` at `public/documents/olympia-2026-official-fees.jpeg`; notification visitors see a text update linking to the revised fees.
 
 Missing: final Olympia wordmark, separate AMU logo, committee roster, actual event photography, individual fixtures, detailed rules, exact match times and committee details. None are fabricated.
+
+## Cricket scorecards
+
+Published cricket fixtures have a dedicated scorer: configure overs, players and the team batting first, then record each delivery with striker, non-striker and bowler. Runs, wides, no-balls (off the bat), byes, leg byes and common dismissals are supported. Strike rotates after odd runs and six legal balls. Start the chase after the first innings ends. Undo removes the latest delivery or an empty second-innings start. Previous free-text scores remain as a legacy note; no player statistics are inferred from them.
+
+The public Match Centre refreshes every 10 seconds and displays innings totals, recent balls, batting and bowling tables, extras, fall of wickets, run rates and chase result. It uses the score editors’ input, not an external Cricify data feed. Advanced playing conditions (free hits, DLS, penalty runs, retirements and no-ball byes/leg byes) are not automated.
+
+Apply `202612040003_cricket_scoring.sql` before deploying this version. The authenticated score-only RPC changes only the published cricket fixture’s score state and summary, checks the row timestamp and writes the existing audit trail. Direct fixture writes remain admin-only. Generic text updates are blocked once a structured cricket scorecard exists. The match’s published/live/completed administrative status remains organiser-controlled.

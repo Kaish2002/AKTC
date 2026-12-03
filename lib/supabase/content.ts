@@ -1,13 +1,14 @@
 import 'server-only';
 import {cache} from 'react';
 import {z} from 'zod';
+import {cricketSchema} from '@/lib/cricket';
 import {events as localEvents} from '@/lib/data';
 import type {PublicContent} from '@/lib/content-types';
 import {databaseClient} from './server';
 const category=z.enum(['Boys','Girls']);
 const eventRow=z.object({id:z.string(),sport:z.string(),category,start_day:z.number().int().min(5).max(13),end_day:z.number().int().min(5).max(13),label:z.string().nullable(),venue:z.string().nullable(),time_label:z.string().nullable(),event_status:z.enum(['scheduled','live','completed','cancelled'])});
 const noticeRow=z.object({id:z.string(),title:z.string(),body:z.string(),pinned:z.boolean(),published_at:z.string()});
-const matchRow=z.object({id:z.string(),sport:z.string(),category,team_a:z.string(),team_b:z.string(),stage:z.string().nullable(),starts_at:z.string().nullable(),venue:z.string().nullable(),score_summary:z.string().nullable(),match_status:z.enum(['upcoming','live','completed']),published:z.boolean()});
+const matchRow=z.object({id:z.string(),sport:z.string(),category,team_a:z.string(),team_b:z.string(),stage:z.string().nullable(),starts_at:z.string().nullable(),venue:z.string().nullable(),score_summary:z.string().nullable(),match_status:z.enum(['upcoming','live','completed']),published:z.boolean(),cricket_state:z.unknown().transform(value=>{const parsed=cricketSchema.safeParse(value);return parsed.success?parsed.data:null;})});
 const resultRow=z.object({id:z.string(),sport:z.string(),category,title:z.string(),winner:z.string(),runner_up:z.string().nullable(),summary:z.string().nullable(),published:z.boolean()});
 const galleryRow=z.object({id:z.string(),caption:z.string(),sport:z.string().nullable(),category:category.nullable(),image_path:z.string(),event_day:z.number().nullable(),published:z.boolean()});
 export const getPublicContent=cache(async():Promise<PublicContent>=>{
