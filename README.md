@@ -135,3 +135,6 @@ Versioned `OLYMPIA_SCORE:` JSON is stored within the existing 500-character `sco
 
 ### Editor fixture publishing
 Editors 1–5 can publish new confirmed pairings from `/admin` and then score them. Apply `202612040005_editor_fixtures.sql`: the narrow `create_olympia_fixture` RPC derives sport/category from a published event, validates names and any confirmed timestamp against the event window in IST, defaults the venue, and records the existing audit trail. New fixtures always start published with no scores. The form uses a request UUID so repeated submissions cannot insert the same request twice. Editors still cannot directly modify teams on existing matches, delete fixtures, manage accounts, change the event calendar, or edit other content. Use the main organiser to correct a fixture after publication. No time is invented when the optional timestamp is blank.
+
+### Same-day practice fixtures
+Migration `202612040006_practice_fixtures.sql` adds the bounded v2 creation RPC. Editors can select **Test today**; tests must use today’s India date, default to the current timestamp when no time is entered, and are forcibly labelled `TEST ONLY`. Official fixture date validation remains unchanged. A dated test with a declared winner remains in Live for its entire India calendar day and moves to Completed after midnight.

@@ -14,3 +14,7 @@ assert.equal(datedMatchBucket(match,events,on(3)),null);assert.equal(datedMatchB
 assert.equal(datedMatchBucket({...match,starts_at:null},events,on(5)),'live');assert.equal(datedMatchBucket({...match,starts_at:null},events,on(6)),'completed');
 for(let day=1;day<=15;day++){for(const e of list(day,'upcoming'))assert.equal(e.start,day+1);for(const e of list(day,'completed'))assert.ok(e.end<day);for(const e of list(day,'live'))assert.ok(e.start<=day&&e.end>=day);}
 console.log('Passed daily sports tabs: tomorrow-only line-up, 5/6 December handover, midnight IST, multi-day events, delayed completion, cancellations, fixture dates and week-end empty states.');
+
+// Declaring a winner must never send today's dated test into Upcoming or Completed.
+const testMatch={...match,sport:'carrom',category:'Girls',starts_at:'2026-12-04T12:30:00+05:30',score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'a',note:'TEST ONLY'},'carrom')};
+assert.equal(datedMatchBucket(testMatch,events,on(4)),'live');assert.equal(datedMatchBucket(testMatch,events,on(5)),'completed');
