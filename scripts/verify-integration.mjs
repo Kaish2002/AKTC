@@ -49,7 +49,7 @@ const form=new FormData();form.set('id',matchId);form.set('a','2');form.set('b',
 // Untrusted fields cannot escape the score-only RPC, even when forged in the request.
 form.set('published','false');form.set('team_a','Forged');form.set('module','events');
 assert.equal((await scoreActions.saveScore({},form)).ok,true);
-assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:sportScores.encodeSportScore({v:1,a:2,b:1,sets:[],outcome:'a',note:'Final',verified:true},'football'),expected_updated_at:version}]]);
+const declared=sportScores.readSportScore(calls[0][1].new_score);assert.ok(Math.abs(Date.now()-Date.parse(declared.declaredAt))<5000);assert.deepEqual({...declared,declaredAt:undefined},{v:1,a:2,b:1,sets:[],outcome:'a',note:'Final',verified:true,declaredAt:undefined});assert.equal(calls[0][0],'update_olympia_score');assert.equal(calls[0][1].match_id,matchId);assert.equal(calls[0][1].expected_updated_at,version);
 assert.equal(invalidations,1);
 allowed=false;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
 allowed=true;form.set('id','invalid');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
@@ -86,9 +86,9 @@ assert.equal(fees.girlsDecember5Fees.chess[0].amount,30);
 assert.equal(fees.girlsDecember5Fees.ludo[0].amount,30);
 assert.deepEqual(fees.entryFees.carrom.map(f=>f.amount),[50,100]);
 assert.ok(data.events.some(e=>e.sport==='volleyball'&&e.category==='Boys'&&e.start===5));
-const fixtureValidation=load('lib/fixture-validation.ts');
+const fixtureValidation=load('lib/fixture-validation.ts');const tournament=load('lib/tournament.ts');
 let fixtureAllowed=true;const fixtureCalls=[];let fixtureError=null;
-const fixtureActions=load('app/admin/fixture-actions.ts',{'next/cache':{revalidatePath:()=>{}},'@/lib/fixture-validation':fixtureValidation,'@/lib/event-days':{datedMatchBucket:()=>'upcoming',indiaDay:()=>0},'@/lib/data':data,'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!fixtureAllowed)throw Error('Forbidden');return {db:{from:table=>({select(){return this;},eq(){return this;},single:async()=>({data:{id:matchId,sport:'chess',category:'Girls',starts_at:null,score_summary:null,match_status:'upcoming'}}),then(resolve){return Promise.resolve({data:table==='olympia_events'?[{id:'g-chess',sport:'chess',category:'Girls',start_day:5,end_day:5,event_status:'scheduled'}]:[]}).then(resolve);}}),rpc:async(...args)=>{fixtureCalls.push(args);return {error:fixtureError};}}};}}});
+const fixtureActions=load('app/admin/fixture-actions.ts',{'next/cache':{revalidatePath:()=>{}},'@/lib/fixture-validation':fixtureValidation,'@/lib/tournament':tournament,'@/lib/event-days':{datedMatchBucket:()=>'upcoming',indiaDay:()=>0},'@/lib/data':data,'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!fixtureAllowed)throw Error('Forbidden');return {db:{from:table=>({select(){return this;},eq(){return this;},single:async()=>({data:{id:matchId,sport:'chess',category:'Girls',starts_at:null,score_summary:null,match_status:'upcoming'}}),then(resolve){return Promise.resolve({data:table==='olympia_events'?[{id:'g-chess',sport:'chess',category:'Girls',start_day:5,end_day:5,event_status:'scheduled'}]:[]}).then(resolve);}}),rpc:async(...args)=>{fixtureCalls.push(args);return {error:fixtureError};}}};}}});
 const fixtureForm=new FormData();for(const [key,value] of Object.entries({request_id:matchId,event_id:'g-chess',team_a:'  Batch 2024 ',team_b:'Batch 2025',stage:'League',starts_at:'',venue:'',published:'false',sport:'cricket',category:'Boys',cricket_state:'forged'}))fixtureForm.set(key,value);
 assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,true);
 assert.deepEqual(fixtureCalls[0],['create_olympia_fixture_v2',{request_id:matchId,event_id:'g-chess',team_a_name:'Batch 2024',team_b_name:'Batch 2025',match_stage:'League',confirmed_start:null,confirmed_venue:'',practice_mode:false}]);
@@ -104,3 +104,5 @@ fixtureError=null;fixtureForm.set('practice','on');fixtureForm.set('starts_at','
 
 form.set('a','2');form.delete('reverified');const unverifiedCalls=calls.length;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);form.set('outcome','draw');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);
 console.log('Passed mandatory re-verification checks: winner and draw declarations blocked before RPC without acknowledgement.');
+
+assert.equal(tournament.tournamentRound('TEST ONLY · Singles · Semi-final'),'Semi-final');assert.equal(tournament.tournamentRound('Quarter-final'),'Quarter-final');assert.equal(tournament.tournamentRound('Pre-quarter final'),'Round of 16');assert.equal(tournament.tournamentFormat('TEST ONLY · Doubles · Final'),'Doubles');assert.equal(tournament.fixtureStage('Final','Singles','Court 1'),'Singles · Final · Court 1');assert.throws(()=>tournament.fixtureStage('Invalid','Singles',''));

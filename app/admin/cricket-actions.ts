@@ -12,6 +12,7 @@ export async function scoreCricket(input:unknown):Promise<{ok:boolean;message:st
   if(match.updated_at!==request.expected)return {ok:false,message:'Another scorer updated this match. Reload before scoring.'};
   if(request.command.type==='verify'&&request.reverified!==true)return {ok:false,message:'Tick I HAVE REVERIFIED THE RESULT before declaring the result.'};
   const state=applyCricket(match.cricket_state?cricketSchema.parse(match.cricket_state):null,request.command,match.score_summary);
+  if(request.command.type==='verify')state.declaredAt=new Date().toISOString();
   const {data:updatedAt,error:saveError}=await db.rpc('update_olympia_cricket',{match_id:request.id,new_state:state,new_summary:cricketSummary(state,match.team_a,match.team_b),expected_updated_at:request.expected});
   if(saveError)return {ok:false,message:saveError.code==='40001'?'Match changed. Reload before scoring.':'Score was not saved. Check your connection and try again.'};
   revalidatePath('/','layout');return {ok:true,message:request.command.type==='undo'?'Last action undone.':'Score saved.',state,updatedAt:String(updatedAt)};

@@ -16,7 +16,7 @@ export async function saveScore(_:SaveState,form:FormData):Promise<SaveState>{
     const mode=scoreMode(fixture.sport);const count=Number(form.get('sets')||0);
     if(!Number.isInteger(count)||count<0||count>7)throw Error('Invalid sets');
     const number=(key:string)=>{const value=form.get(key);if(typeof value!=='string'||!value.trim())throw Error('Missing score');return Number(value);};
-    const summary=encodeSportScore({v:1,a:mode==='points'?number('a'):null,b:mode==='points'?number('b'):null,sets:mode==='sets'?Array.from({length:count},(_,i)=>[number('set'+i+'0'),number('set'+i+'1')]):[],outcome,note:form.get('note'),...(outcome!=='ongoing'?{verified:true}:{})},fixture.sport);
+    const summary=encodeSportScore({v:1,a:mode==='points'?number('a'):null,b:mode==='points'?number('b'):null,sets:mode==='sets'?Array.from({length:count},(_,i)=>[number('set'+i+'0'),number('set'+i+'1')]):[],outcome,note:form.get('note'),...(outcome!=='ongoing'?{verified:true,declaredAt:new Date().toISOString()}:{})},fixture.sport);
     const score=scoreSchema.parse({id,score_summary:summary,expected_updated_at:form.get('expected_updated_at')});
     const {error}=await db.rpc('update_olympia_score',{
       match_id:score.id,new_score:score.score_summary,expected_updated_at:score.expected_updated_at,

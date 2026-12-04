@@ -1,4 +1,5 @@
 'use server';
+import {fixtureStage} from '@/lib/tournament';
 import {revalidatePath} from 'next/cache';
 import {requireScoreEditor} from '@/lib/supabase/admin';
 import {fixtureSchema,confirmedStart} from '@/lib/fixture-validation';
@@ -9,7 +10,7 @@ export type FixtureSaveState={ok:boolean;message:string;href?:string};
 export async function createFixture(_:FixtureSaveState,form:FormData):Promise<FixtureSaveState>{
  try{
   const {db}=await requireScoreEditor();
-  const f=fixtureSchema.parse({request_id:form.get('request_id'),event_id:form.get('event_id'),team_a:form.get('team_a'),team_b:form.get('team_b'),stage:form.get('stage'),starts_at:confirmedStart(form.get('starts_at')),venue:form.get('venue'),practice:form.get('practice')==='on'});
+  const f=fixtureSchema.parse({request_id:form.get('request_id'),event_id:form.get('event_id'),team_a:form.get('team_a'),team_b:form.get('team_b'),stage:fixtureStage(form.get('round'),form.get('format'),String(form.get('stage')||'')),starts_at:confirmedStart(form.get('starts_at')),venue:form.get('venue'),practice:form.get('practice')==='on'});
   if(f.practice&&!f.starts_at)f.starts_at=new Date().toISOString();
   const {error}=await db.rpc('create_olympia_fixture_v2',{request_id:f.request_id,event_id:f.event_id,team_a_name:f.team_a,team_b_name:f.team_b,match_stage:f.stage,confirmed_start:f.starts_at,confirmed_venue:f.venue,practice_mode:f.practice});
   if(error&&error.code!=='23505')return {ok:false,message:error.code==='22023'?'For tests, select Test today and today’s India date. Official fixtures must use the published event dates and different team names.':'Fixture was not published. Check your connection and editing access.'};
