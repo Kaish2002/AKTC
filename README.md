@@ -109,7 +109,7 @@ Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen 
 
 ## Identity, social and poster
 
-The corrected supplied AKTC emblem is used in the header and footer at `public/aktc-corrected-crest.jpeg`. The corrected green-ring profile image is `public/olympia-profile-corrected.png`; earlier assets are retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
+The corrected supplied AKTC emblem is used in the header and footer as the transparent cutout `public/aktc-crest-transparent.png`. The corrected green-ring profile image is `public/olympia-profile-corrected.png`; earlier assets are retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
 
 `lib/socials.ts` stores the supplied Instagram profile, **@olympia.aktc**.
 
@@ -185,3 +185,7 @@ Apply `202612040013_editor_desk.sql` using `--editor-desk`. It associates fixtur
 Editors can open **Editor Desk → Team Members**, choose **Edit members** for an existing team or **Add team**, and save player names with Captain / Vice-captain roles. Saved rosters appear on `/sports/volleyball#team-members`. A maximum of 24 members, unique member names, and one captain and vice-captain are enforced on both server and database. The original four fixture workflows remain available.
 
 Migration `202612050001_team_rosters.sql` adds the public read-only roster table and authenticated editor RPC, seeds the supplied 2023 and 2026 squads without overwriting subsequent edits, and sets the three girls’ indoor events on 5 December to 10:30 AM onwards. Run `supabase/tests/team-rosters.sql` for rollback-only permission and mutation checks.
+
+### About Us and core team
+
+`/about` and `/team` share the About Us design and seven supplied portraits. Names and image crop positions are in `lib/core-team.ts`; unnamed portraits show Core Member. The homepage links to the page through a compact team preview. The header uses the green transparent crest; the footer applies a white filter to that same alpha image, without a circular background.
