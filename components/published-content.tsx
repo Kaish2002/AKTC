@@ -1,5 +1,9 @@
 'use client';
-import {useRef,useState} from 'react';
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {completedResultFixtures} from '@/lib/published-results';
+import {TournamentResult} from './tournament-result';
+import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {X} from 'lucide-react';
 import {sports} from '@/lib/data';
@@ -9,10 +13,11 @@ export function PublishedNotices({compact=false}:{compact?:boolean}){
  const {announcements}=usePublicContent();const list=compact?announcements.slice(0,3):announcements;
  return list.length?<div className="published-notices">{list.map(n=><article className="notice" key={n.id}><span className="eyebrow">{n.pinned?'PINNED · ':''}<time dateTime={n.published_at}>{new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium'}).format(new Date(n.published_at))}</time></span><h2>{n.title}</h2><p className="notice-body">{n.body}</p></article>)}</div>:null;
 }
-export function PublishedResults({champions=false}:{champions?:boolean}){
- const {results}=usePublicContent();const [category,setCategory]=useState('All');const [sport,setSport]=useState('All');
+export function PublishedResults({champions=false,initialNow}:{champions?:boolean;initialNow:number}){
+ const {results,matches,events}=usePublicContent();const [now,setNow]=useState(initialNow);const router=useRouter();useEffect(()=>{const clock=setInterval(()=>setNow(Date.now()),1000);const refresh=setInterval(()=>{if(document.visibilityState==='visible')router.refresh();},10000);return()=>{clearInterval(clock);clearInterval(refresh);};},[router]);const [category,setCategory]=useState('All');const [sport,setSport]=useState('All');
+ const fixtureList=completedResultFixtures(matches,events,now,champions).filter(m=>(category==='All'||m.category===category)&&(sport==='All'||m.sport===sport));
  const list=results.filter(r=>(category==='All'||r.category===category)&&(sport==='All'||r.sport===sport));
- return <><div className="directory-tools"><div className="chips">{['All','Boys','Girls'].map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='All'?'All results':c+'’ games'}</button>)}</div><label className="public-select">Sport<select value={sport} onChange={e=>setSport(e.target.value)}><option value="All">All sports</option>{sports.map(s=><option key={s.slug} value={s.slug}>{s.name}</option>)}</select></label></div>{list.length?<div className="results-grid">{list.map(r=><article className="winner-card" key={r.id}><span className="eyebrow">{sports.find(s=>s.slug===r.sport)?.name} · {r.category}’ games</span><h2>{r.title}</h2><span className="eyebrow">WINNER</span><h3>{r.winner}</h3>{r.runner_up&&<p>Runner-up · {r.runner_up}</p>}{r.summary&&<p className="notice-body">{r.summary}</p>}</article>)}</div>:<Empty title={champions?'Champions in the making.':'No results in this view yet.'} description="Only official results published by the organisers appear here."/>}</>;
+ return <><div className="directory-tools"><div className="chips">{['All','Boys','Girls'].map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='All'?'All results':c+'’ games'}</button>)}</div><label className="public-select">Sport<select value={sport} onChange={e=>setSport(e.target.value)}><option value="All">All sports</option>{sports.map(s=><option key={s.slug} value={s.slug}>{s.name}</option>)}</select></label></div>{fixtureList.length>0&&<div className="results-grid fixture-results">{fixtureList.map(m=><article className={'match-card game-colour game-'+m.sport} key={m.id}><span className="eyebrow">{sports.find(s=>s.slug===m.sport)?.name} · {m.category} · Completed</span>{/test only|practice/i.test(m.stage||'')&&<span className="result-trial-label">TEST ONLY · TRIAL RESULT</span>}<h2>{m.team_a} <span>vs</span> {m.team_b}</h2><TournamentResult match={m}/>{m.stage&&<p className="muted result-stage">{m.stage}</p>}<Link className="result-score-link" href={'/match-centre?tab=completed#match-'+m.id}>View full scorecard →</Link></article>)}</div>}{list.length?<div className="results-grid">{list.map(r=><article className="winner-card" key={r.id}><span className="eyebrow">{sports.find(s=>s.slug===r.sport)?.name} · {r.category}’ games</span><h2>{r.title}</h2><span className="eyebrow">WINNER</span><h3>{r.winner}</h3>{r.runner_up&&<p>Runner-up · {r.runner_up}</p>}{r.summary&&<p className="notice-body">{r.summary}</p>}</article>)}</div>:fixtureList.length?null:<Empty title={champions?'Champions in the making.':'No results in this view yet.'} description="Verified results appear here after their five-minute Live period. Try another filter if results are available."/>}</>;
 }
 export function PublishedGallery(){
  const {gallery}=usePublicContent();const [category,setCategory]=useState('All');const [sport,setSport]=useState('All');const [day,setDay]=useState('All');const [selected,setSelected]=useState<string|null>(null);const dialog=useRef<HTMLDialogElement>(null);

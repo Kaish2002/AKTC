@@ -25,3 +25,16 @@ assert.equal(datedMatchBucket(finalMatch,events,on(4),declarationMs),'live');ass
 assert.equal(datedMatchBucket({...finalMatch,score_summary:testMatch.score_summary},events,on(4),declarationMs+600000),'live');
 const legacyVerified={...testMatch,updated_at:declaration,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'draw',note:'',verified:true},'carrom')};assert.equal(datedMatchBucket(legacyVerified,events,on(4),declarationMs+300000),'completed');
 console.log('Passed exact five-minute verified result rollover, draw/legacy timestamps and unverified-result protection.');
+const tournament=load('lib/tournament.ts');
+const resultPublication=load('lib/published-results.ts',{'./event-days':{datedMatchBucket,indiaDay},'./match-result':resultHelpers,'./tournament':tournament});
+const completedTrial={...finalMatch,id:'trial',published:true,stage:'TEST ONLY · Final'};
+const completedOfficial={...finalMatch,id:'final',published:true,stage:'Singles · Final'};
+const semi={...completedOfficial,id:'semi',stage:'Semi-final'};
+const hidden={...completedOfficial,id:'hidden',published:false};
+const pending={...completedOfficial,id:'pending',score_summary:testMatch.score_summary};
+const resultTime=declarationMs+300000;
+assert.equal(resultPublication.completedResultFixtures([completedTrial],events,resultTime).length,1);
+assert.equal(resultPublication.completedResultFixtures([completedTrial],events,declarationMs+299999).length,0);
+assert.deepEqual(resultPublication.completedResultFixtures([completedTrial,completedOfficial,semi,hidden,pending],events,resultTime,true).map(m=>m.id),['final']);
+assert.equal(resultPublication.completedResultFixtures([pending,hidden],events,resultTime).length,0);
+console.log('Passed Results publication: completed verified trials included, five-minute window respected, pending/drafts excluded and trial/semifinal winners excluded from Champions.');
