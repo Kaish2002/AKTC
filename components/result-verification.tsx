@@ -1,0 +1,2 @@
+'use client';
+export function ResultVerification({checked,onChange,disabled=false}:{checked:boolean;onChange:(value:boolean)=>void;disabled?:boolean}){return <div className="result-verification full-field"><strong>Check carefully before declaring the result</strong><p>Confirm the winner and final score with the match officials. This declaration is published for everyone to see.</p><label><input type="checkbox" name="reverified" checked={checked} disabled={disabled} required onChange={e=>onChange(e.target.checked)}/><span>I HAVE REVERIFIED THE RESULT</span></label></div>;}

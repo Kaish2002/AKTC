@@ -45,11 +45,11 @@ const scoreActions=load('app/admin/score-actions.ts',{
  '@/lib/sport-score':sportScores,
  '@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!allowed)throw new Error('Forbidden');return {db:{from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:{sport:'football'}})}),rpc:async(...args)=>{calls.push(args);return {error:rpcError};}}};}},
 });
-const form=new FormData();form.set('id',matchId);form.set('a','2');form.set('b','1');form.set('outcome','a');form.set('note','Final');form.set('expected_updated_at',version);
+const form=new FormData();form.set('id',matchId);form.set('a','2');form.set('b','1');form.set('outcome','a');form.set('reverified','on');form.set('note','Final');form.set('expected_updated_at',version);
 // Untrusted fields cannot escape the score-only RPC, even when forged in the request.
 form.set('published','false');form.set('team_a','Forged');form.set('module','events');
 assert.equal((await scoreActions.saveScore({},form)).ok,true);
-assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:sportScores.encodeSportScore({v:1,a:2,b:1,sets:[],outcome:'a',note:'Final'},'football'),expected_updated_at:version}]]);
+assert.deepEqual(calls,[['update_olympia_score',{match_id:matchId,new_score:sportScores.encodeSportScore({v:1,a:2,b:1,sets:[],outcome:'a',note:'Final',verified:true},'football'),expected_updated_at:version}]]);
 assert.equal(invalidations,1);
 allowed=false;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
 allowed=true;form.set('id','invalid');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,1);
@@ -101,3 +101,6 @@ assert.throws(()=>fixtureValidation.confirmedStart('invalid date'));
 console.log('Passed Editor fixture action authorization, allowed fields, team validation, IST conversion, duplicate and event-window errors.');
 
 fixtureError=null;fixtureForm.set('practice','on');fixtureForm.set('starts_at','');assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,true);assert.equal(fixtureCalls.at(-1)[1].practice_mode,true);assert.ok(Math.abs(Date.now()-Date.parse(fixtureCalls.at(-1)[1].confirmed_start))<5000);
+
+form.set('a','2');form.delete('reverified');const unverifiedCalls=calls.length;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);form.set('outcome','draw');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);
+console.log('Passed mandatory re-verification checks: winner and draw declarations blocked before RPC without acknowledgement.');

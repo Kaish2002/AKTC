@@ -45,3 +45,9 @@ for(const ending of ['overs','wickets']){
  else{defended=applyCricket(defended,ball(defended,0,'none','bowled'));defended=applyCricket(defended,ball(defended,0,'none','bowled'));}
  assert.equal(status.matchStatus({...fixture,cricket_state:defended}),'completed');
 }
+
+let verified=applyCricket(game,{type:'verify'});assert.equal(verified.verified,true);verified=applyCricket(verified,{type:'undo'});assert.equal(verified.verified,undefined);assert.throws(()=>applyCricket(verified,{type:'verify'}));
+let verifyRpcCalls=0;const verifyVersion='2026-12-04T00:00:00.000Z';const actionExports={};new Function('require','exports',ts.transpileModule(fs.readFileSync('app/admin/cricket-actions.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='next/cache'?{revalidatePath:()=>{}}:name==='@/lib/cricket'?cricket:name==='@/lib/supabase/admin'?{requireScoreEditor:async()=>({db:{from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:{id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',sport:'cricket',team_a:'A',team_b:'B',score_summary:null,cricket_state:game,updated_at:verifyVersion}})}),rpc:async()=>{verifyRpcCalls++;return {data:verifyVersion,error:null};}}})}:require(name),actionExports);
+const verifyRequest={id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',expected:verifyVersion,command:{type:'verify'}};
+assert.equal((await actionExports.scoreCricket(verifyRequest)).ok,false);assert.equal(verifyRpcCalls,0);const verifiedAction=await actionExports.scoreCricket({...verifyRequest,reverified:true});assert.equal(verifiedAction.ok,true);assert.equal(verifiedAction.state.verified,true);assert.equal(verifyRpcCalls,1);
+console.log('Passed cricket result verification, unfinished-match rejection, server acknowledgement and undo revocation.');

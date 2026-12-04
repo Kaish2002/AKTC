@@ -138,3 +138,6 @@ Editors 1–5 can publish new confirmed pairings from `/admin` and then score th
 
 ### Same-day practice fixtures
 Migration `202612040006_practice_fixtures.sql` adds the bounded v2 creation RPC. Editors can select **Test today**; tests must use today’s India date, default to the current timestamp when no time is entered, and are forcibly labelled `TEST ONLY`. Official fixture date validation remains unchanged. A dated test with a declared winner remains in Live for its entire India calendar day and moves to Completed after midnight.
+
+### Reverified result stamps
+Non-cricket winner/draw declarations require the unchecked-by-default `I HAVE REVERIFIED THE RESULT` acknowledgement in the Editor form and server action. Verified declarations store a `verified` flag with the structured score; existing results without that flag display awaiting re-verification. Cricket results are calculated from deliveries, then separately confirmed through the same acknowledgement after the match ends. Undo clears cricket verification; publishing an ongoing non-cricket score removes the result stamp. The existing score audit trail records the acting Editor and changes. The stamp represents the Editor’s acknowledgement, not an external verification service.
