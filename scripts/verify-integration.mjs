@@ -91,7 +91,7 @@ let fixtureAllowed=true;const fixtureCalls=[];let fixtureError=null;
 const fixtureActions=load('app/admin/fixture-actions.ts',{'next/cache':{revalidatePath:()=>{}},'@/lib/fixture-validation':fixtureValidation,'@/lib/tournament':tournament,'@/lib/event-days':{datedMatchBucket:()=>'upcoming',indiaDay:()=>0},'@/lib/data':data,'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!fixtureAllowed)throw Error('Forbidden');return {db:{from:table=>({select(){return this;},eq(){return this;},single:async()=>({data:{id:matchId,sport:'chess',category:'Girls',starts_at:null,score_summary:null,match_status:'upcoming'}}),then(resolve){return Promise.resolve({data:table==='olympia_events'?[{id:'g-chess',sport:'chess',category:'Girls',start_day:5,end_day:5,event_status:'scheduled'}]:[]}).then(resolve);}}),rpc:async(...args)=>{fixtureCalls.push(args);return {error:fixtureError};}}};}}});
 const fixtureForm=new FormData();for(const [key,value] of Object.entries({request_id:matchId,event_id:'g-chess',team_a:'  Batch 2024 ',team_b:'Batch 2025',stage:'League',starts_at:'',venue:'',published:'false',sport:'cricket',category:'Boys',cricket_state:'forged'}))fixtureForm.set(key,value);
 assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,true);
-assert.deepEqual(fixtureCalls[0],['create_olympia_fixture_v2',{request_id:matchId,event_id:'g-chess',team_a_name:'Batch 2024',team_b_name:'Batch 2025',match_stage:'League',confirmed_start:null,confirmed_venue:'',practice_mode:false}]);
+assert.deepEqual(fixtureCalls[0],['create_olympia_fixture',{request_id:matchId,event_id:'g-chess',team_a_name:'Batch 2024',team_b_name:'Batch 2025',match_stage:'League',confirmed_start:null,confirmed_venue:''}]);
 fixtureAllowed=false;assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,false);assert.equal(fixtureCalls.length,1);fixtureAllowed=true;
 fixtureForm.set('team_b','batch 2024');assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,false);assert.equal(fixtureCalls.length,1);fixtureForm.set('team_b','Batch 2025');
 fixtureForm.set('starts_at','2026-12-05T10:00');assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,true);assert.equal(fixtureCalls.at(-1)[1].confirmed_start,'2026-12-05T04:30:00.000Z');
@@ -100,7 +100,7 @@ fixtureError={code:'22023'};assert.match((await fixtureActions.createFixture({},
 assert.throws(()=>fixtureValidation.confirmedStart('invalid date'));
 console.log('Passed Editor fixture action authorization, allowed fields, team validation, IST conversion, duplicate and event-window errors.');
 
-fixtureError=null;fixtureForm.set('practice','on');fixtureForm.set('starts_at','');assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,true);assert.equal(fixtureCalls.at(-1)[1].practice_mode,true);assert.ok(Math.abs(Date.now()-Date.parse(fixtureCalls.at(-1)[1].confirmed_start))<5000);
+fixtureError=null;fixtureForm.set('practice','on');fixtureForm.set('starts_at','');const beforeTrial=fixtureCalls.length;assert.equal((await fixtureActions.createFixture({},fixtureForm)).ok,false);assert.equal(fixtureCalls.length,beforeTrial);fixtureForm.delete('practice');
 
 form.set('a','2');form.delete('reverified');const unverifiedCalls=calls.length;assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);form.set('outcome','draw');assert.equal((await scoreActions.saveScore({},form)).ok,false);assert.equal(calls.length,unverifiedCalls);
 console.log('Passed mandatory re-verification checks: winner and draw declarations blocked before RPC without acknowledgement.');
@@ -108,3 +108,5 @@ console.log('Passed mandatory re-verification checks: winner and draw declaratio
 assert.equal(tournament.tournamentRound('TEST ONLY · Singles · Semi-final'),'Semi-final');assert.equal(tournament.tournamentRound('Quarter-final'),'Quarter-final');assert.equal(tournament.tournamentRound('Pre-quarter final'),'Round of 16');assert.equal(tournament.tournamentFormat('TEST ONLY · Doubles · Final'),'Doubles');assert.equal(tournament.fixtureStage('Final','Singles','Court 1'),'Singles · Final · Court 1');assert.throws(()=>tournament.fixtureStage('Invalid','Singles',''));
 
 assert.equal(tournament.tournamentRound('Singles · Final · Winner of quarter-final'),'Final');assert.equal(tournament.tournamentRound('Team · League / early rounds · Before semi-final'),'League / early rounds');
+
+await import('./verify-editor-desk.mjs');

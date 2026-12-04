@@ -1,0 +1,6 @@
+'use client';
+import {useActionState,useEffect} from 'react';
+import {useRouter} from 'next/navigation';
+import {manageFixture} from '@/app/admin/desk-actions';
+import type {Match} from '@/lib/content-types';
+export function FixtureManagementButton({fixture,operation}:{fixture:Match;operation:'remove'|'undo_result'}){const [state,action,pending]=useActionState(manageFixture,{ok:false,message:''});const router=useRouter();useEffect(()=>{if(state.ok)router.refresh();},[state.ok,router]);return <form action={action} onSubmit={e=>{if(!window.confirm(operation==='remove'?`Remove ${fixture.team_a} vs ${fixture.team_b} and its result from all public pages?`:`Undo the declared result for ${fixture.team_a} vs ${fixture.team_b}? Recorded scores will be kept.`))e.preventDefault();}}><input type="hidden" name="id" value={fixture.id}/><input type="hidden" name="expected_updated_at" value={fixture.updated_at}/><input type="hidden" name="operation" value={operation}/><button className={'desk-action'+(operation==='remove'?' is-danger':'')} disabled={pending}>{pending?'Saving…':operation==='remove'?'Remove fixture':'Undo result'}</button><p className={state.ok?'save-success':'save-error'} role="status">{state.message}</p></form>;}
