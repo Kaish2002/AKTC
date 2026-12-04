@@ -106,3 +106,5 @@ form.set('a','2');form.delete('reverified');const unverifiedCalls=calls.length;a
 console.log('Passed mandatory re-verification checks: winner and draw declarations blocked before RPC without acknowledgement.');
 
 assert.equal(tournament.tournamentRound('TEST ONLY · Singles · Semi-final'),'Semi-final');assert.equal(tournament.tournamentRound('Quarter-final'),'Quarter-final');assert.equal(tournament.tournamentRound('Pre-quarter final'),'Round of 16');assert.equal(tournament.tournamentFormat('TEST ONLY · Doubles · Final'),'Doubles');assert.equal(tournament.fixtureStage('Final','Singles','Court 1'),'Singles · Final · Court 1');assert.throws(()=>tournament.fixtureStage('Invalid','Singles',''));
+
+assert.equal(tournament.tournamentRound('Singles · Final · Winner of quarter-final'),'Final');assert.equal(tournament.tournamentRound('Team · League / early rounds · Before semi-final'),'League / early rounds');
