@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import {createRequire} from 'node:module';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+const require=createRequire(import.meta.url);
+function load(file,imports={}){const out={};new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText)(name=>imports[name]??require(name),out);return out;}
+const rosters=load('lib/team-rosters.ts');
+const members=load('components/scorecard-members.tsx',{'@/lib/team-rosters':rosters});
+const score=load('lib/sport-score.ts');
+const {SportScorecard}=load('components/sport-scorecard.tsx',{'./scorecard-members':members,'./winner-celebration':{WinnerCelebration:()=>null},'@/lib/sport-score':score});
+const teams=[{sport:'volleyball',category:'Boys',name:'2023',members:[{name:'Altaf Khan',role:'captain'},{name:'Mohd Zahid',role:'vice-captain'}]},{sport:'volleyball',category:'Girls',name:'2023',members:[{name:'Other category',role:'captain'}]}];
+const props={sport:'volleyball',teamA:'2023',teamB:'Teachers',category:'Boys',teams,summary:'OLYMPIA_SCORE:{"v":1,"a":null,"b":null,"sets":[[1,2],[3,0]],"outcome":"ongoing","note":"Saved scoring"}'};
+const render=extra=>renderToStaticMarkup(createElement(SportScorecard,{...props,...extra}));
+const upcoming=render({status:'upcoming'});
+assert.ok(upcoming.includes('Score not yet published'));assert.ok(!upcoming.includes('In progress'));assert.ok(!upcoming.includes('Points by set'));assert.ok(!upcoming.includes('Saved scoring'));
+for(const text of ['Team members','Altaf Khan','Captain','Mohd Zahid','Vice-captain','Teachers','Team members to be announced.'])assert.ok(upcoming.includes(text),text);
+assert.ok(!upcoming.includes('Other category'));
+const live=render({status:'live'});assert.ok(live.includes('In progress'));assert.ok(live.includes('Points by set'));assert.ok(live.includes('Altaf Khan'));
+assert.ok(render({summary:null,status:'upcoming'}).includes('Altaf Khan'));
+const completed=render({status:'completed',summary:props.summary.replace('"ongoing"','"a"')});assert.ok(completed.includes('Runner-up'));assert.ok(completed.includes('Team members'));
+assert.ok(!render({sport:'chess',status:'upcoming'}).includes('Altaf Khan'));
+console.log('Passed scorecard Upcoming/Live display, preserved live scoring, player lists without scores, captain roles, category isolation and runner-up display.');

@@ -112,3 +112,5 @@ assert.equal(tournament.tournamentRound('Singles · Final · Winner of quarter-f
 await import('./verify-editor-desk.mjs');
 
 await import('./verify-team-rosters.mjs');
+
+await import('./verify-scorecard-members.mjs');
