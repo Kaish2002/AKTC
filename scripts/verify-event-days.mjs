@@ -1,40 +1,32 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import ts from 'typescript';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);
 function load(file,imports={}){const out={};new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>imports[name]??require(name),out);return out;}
-const cricket=load('lib/cricket.ts'),sport=load('lib/sport-score.ts');const status=load('lib/match-status.ts',{'./cricket':cricket,'./sport-score':sport});const resultHelpers=load('lib/match-result.ts',{'./cricket':cricket,'./sport-score':sport});const {indiaDay,eventDay,eventBucket,datedMatchBucket}=load('lib/event-days.ts',{'./match-status':status,'./match-result':resultHelpers});const {events}=load('lib/data.ts');
-const on=day=>eventDay(day);const list=(day,tab)=>events.filter(e=>eventBucket(e,on(day))===tab);
-assert.equal(list(4,'upcoming').length,4);assert.deepEqual(list(4,'upcoming').map(e=>e.start),[5,5,5,5]);assert.equal(list(4,'live').length,0);assert.equal(list(4,'completed').length,0);
-assert.equal(list(5,'upcoming').length,5);assert.ok(list(5,'upcoming').every(e=>e.start===6));assert.equal(list(5,'live').length,4);assert.equal(list(5,'completed').length,0);
-assert.equal(list(6,'completed').length,4);assert.ok(list(6,'live').every(e=>e.start===6));
-const cricketEvent=events.find(e=>e.id==='b-cri');for(let day=7;day<=10;day++)assert.equal(eventBucket(cricketEvent,on(day)),'live');assert.equal(eventBucket(cricketEvent,on(11)),'completed');assert.equal(eventBucket(cricketEvent,on(8))==='upcoming',false);
-assert.equal(list(13,'upcoming').length,0);assert.equal(list(14,'completed').length,22);assert.equal(list(14,'live').length,0);
-assert.equal(indiaDay(new Date('2026-12-04T18:29:59Z')),on(4));assert.equal(indiaDay(new Date('2026-12-04T18:30:00Z')),on(5));assert.equal(indiaDay(new Date('2026-12-05T18:30:00Z')),on(6));
-assert.equal(eventBucket({...events[0],status:'completed'},on(5)),'live');assert.equal(eventBucket({...events[0],status:'cancelled'},on(5)),null);
-const match={sport:'volleyball',category:'Boys',match_status:'completed',score_summary:null,starts_at:'2026-12-05T08:00:00+05:30'};
-assert.equal(datedMatchBucket(match,events,on(3)),null);assert.equal(datedMatchBucket(match,events,on(4)),'upcoming');assert.equal(datedMatchBucket(match,events,on(5)),'live');assert.equal(datedMatchBucket(match,events,on(6)),'completed');
-assert.equal(datedMatchBucket({...match,starts_at:null},events,on(5)),'live');assert.equal(datedMatchBucket({...match,starts_at:null},events,on(6)),'completed');
-for(let day=1;day<=15;day++){for(const e of list(day,'upcoming'))assert.equal(e.start,day+1);for(const e of list(day,'completed'))assert.ok(e.end<day);for(const e of list(day,'live'))assert.ok(e.start<=day&&e.end>=day);}
-console.log('Passed daily sports tabs: tomorrow-only line-up, 5/6 December handover, midnight IST, multi-day events, delayed completion, cancellations, fixture dates and week-end empty states.');
-
-// Declaring a winner must never send today's dated test into Upcoming or Completed.
-const testMatch={...match,sport:'carrom',category:'Girls',starts_at:'2026-12-04T12:30:00+05:30',score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'a',note:'TEST ONLY'},'carrom')};
-assert.equal(datedMatchBucket(testMatch,events,on(4)),'live');assert.equal(datedMatchBucket(testMatch,events,on(5)),'completed');
-
-const declaration='2026-12-04T08:00:00.000Z';const declarationMs=Date.parse(declaration);
-const finalMatch={...testMatch,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'a',note:'TEST ONLY',verified:true,declaredAt:declaration},'carrom')};
-assert.equal(datedMatchBucket(finalMatch,events,on(4),declarationMs),'live');assert.equal(datedMatchBucket(finalMatch,events,on(4),declarationMs+299999),'live');assert.equal(datedMatchBucket(finalMatch,events,on(4),declarationMs+300000),'completed');
-assert.equal(datedMatchBucket({...finalMatch,score_summary:testMatch.score_summary},events,on(4),declarationMs+600000),'live');
-const legacyVerified={...testMatch,updated_at:declaration,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[],outcome:'draw',note:'',verified:true},'carrom')};assert.equal(datedMatchBucket(legacyVerified,events,on(4),declarationMs+300000),'completed');
-console.log('Passed exact five-minute verified result rollover, draw/legacy timestamps and unverified-result protection.');
-const tournament=load('lib/tournament.ts');
-const resultPublication=load('lib/published-results.ts',{'./event-days':{datedMatchBucket,indiaDay},'./match-result':resultHelpers,'./tournament':tournament});
-const completedTrial={...finalMatch,id:'trial',published:true,stage:'TEST ONLY · Final'};
-const completedOfficial={...finalMatch,id:'final',published:true,stage:'Singles · Final'};
-const semi={...completedOfficial,id:'semi',stage:'Semi-final'};
-const hidden={...completedOfficial,id:'hidden',published:false};
-const pending={...completedOfficial,id:'pending',score_summary:testMatch.score_summary};
-const resultTime=declarationMs+300000;
-assert.equal(resultPublication.completedResultFixtures([completedTrial],events,resultTime).length,1);
-assert.equal(resultPublication.completedResultFixtures([completedTrial],events,declarationMs+299999).length,0);
-assert.deepEqual(resultPublication.completedResultFixtures([completedTrial,completedOfficial,semi,hidden,pending],events,resultTime,true).map(m=>m.id),['final']);
-assert.equal(resultPublication.completedResultFixtures([pending,hidden],events,resultTime).length,0);
-console.log('Passed Results publication: completed verified trials included, five-minute window respected, pending/drafts excluded and trial/semifinal winners excluded from Champions.');
+const cricket=load('lib/cricket.ts'),sport=load('lib/sport-score.ts');const result=load('lib/match-result.ts',{'./cricket':cricket,'./sport-score':sport});const helpers=load('lib/event-days.ts',{'./match-result':result});const {indiaDay,eventDay,eventBucket,datedMatchBucket,upcomingDay,latestWinner}=helpers;const {events}=load('lib/data.ts');
+const now=Date.parse('2026-12-05T06:30:00Z'),today=eventDay(5);
+const fixture={id:'m1',sport:'volleyball',category:'Boys',team_a:'2023',team_b:'Teachers',stage:'Team · Quarter-final · A',published:true,match_status:'upcoming',score_summary:null,starts_at:'2026-12-05T10:30:00+05:30'};
+assert.equal(indiaDay(new Date('2026-12-04T18:29:59Z')),eventDay(4));assert.equal(indiaDay(new Date('2026-12-04T18:30:00Z')),today);
+assert.equal(upcomingDay(events,[fixture],eventDay(4),now-86400000),today);assert.equal(upcomingDay(events,[fixture],today,now),today);
+// Passing a start time/date does not invent live coverage or a result.
+assert.equal(datedMatchBucket(fixture,events,today,now),'upcoming');assert.equal(datedMatchBucket(fixture,events,eventDay(6),now+86400000),'upcoming');assert.equal(datedMatchBucket({...fixture,match_status:'live'},events,today,now),'live');
+const scored={...fixture,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[[25,18]],outcome:'ongoing',note:''},'volleyball')};assert.equal(datedMatchBucket(scored,events,today,now),'upcoming');
+assert.equal(datedMatchBucket({...fixture,match_status:'live',starts_at:null},events,today,now),'live');
+const declaration='2026-12-05T06:00:00.000Z',declared=Date.parse(declaration);
+function winner(base,time=declaration){return {...base,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[[25,18]],outcome:'a',note:'',verified:true,declaredAt:time},'volleyball')};}
+const final=winner(fixture);
+assert.equal(datedMatchBucket(final,events,today,declared),'live');assert.equal(datedMatchBucket(final,events,today,declared+299999),'live');assert.equal(datedMatchBucket(final,events,today,declared+300000),'completed');assert.equal(datedMatchBucket(final,events,eventDay(13),declared+8*86400000),'completed');
+assert.equal(datedMatchBucket({...final,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[[25,18]],outcome:'a',note:''},'volleyball')},events,today,now),'upcoming');
+// A sport with no fixtures remains on the next day's event list. A live fixture leaves Upcoming.
+assert.equal(upcomingDay([events[0]],[{...fixture,match_status:'live'}],today,now),null);assert.equal(upcomingDay([events[0]],[final],today,now),null);assert.equal(upcomingDay([events[0]],[],eventDay(4),now-86400000),today);
+assert.equal(eventBucket({...events[0],status:'cancelled'},today),null);assert.equal(eventBucket(events[0],today),'upcoming');
+const next={...fixture,id:'m2',team_a:'2022',team_b:'2025',starts_at:'2026-12-05T13:00:00+05:30'};
+assert.equal(latestWinner([final,next],events,declared+299999).match.id,'m1');assert.equal(latestWinner([final,next],events,declared+300000),null);
+// Last result stays for the day, but expires at midnight IST.
+assert.equal(latestWinner([final],events,now).lastOfDay,true);assert.equal(latestWinner([final],events,Date.parse('2026-12-05T18:29:59Z')).match.id,'m1');assert.equal(latestWinner([final],events,Date.parse('2026-12-05T18:30:00Z')),null);
+const later=winner(next,'2026-12-05T06:29:00.000Z');assert.equal(latestWinner([final,later],events,now).match.id,'m2');
+const trial=winner({...fixture,id:'trial',stage:'TEST ONLY · Final'},'2026-12-05T06:29:30.000Z');assert.equal(latestWinner([final,trial],events,now).match.id,'m1');assert.equal(latestWinner([trial],events,now).trial,true);
+const draw={...final,score_summary:sport.encodeSportScore({v:1,a:null,b:null,sets:[[25,25]],outcome:'draw',note:'',verified:true,declaredAt:declaration},'volleyball')};assert.equal(latestWinner([draw],events,now),null);
+const tournament=load('lib/tournament.ts');const publication=load('lib/published-results.ts',{'./event-days':helpers,'./match-result':result,'./tournament':tournament});assert.equal(publication.completedResultFixtures([trial],events,now,true).length,0);assert.equal(publication.completedResultFixtures([final],events,declared+300000).length,1);assert.equal(publication.completedResultFixtures([final],events,declared+299999).length,0);
+console.log('Passed explicit live start/pause, pending-date safety, next-day event selection, exact five-minute transition, permanent Completed results, winner replacement, final-result day pin, midnight expiry and trial separation.');
+// Server action rejects unauthorised and invalid status changes and preserves concurrency guard.
+let authorised=false,calls=[],rpcError=null;const actions=load('app/admin/live-actions.ts',{'next/cache':{revalidatePath(){}},'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!authorised)throw Error('Denied');return {db:{rpc:async(name,args)=>{calls.push([name,args]);return {error:rpcError};}}};}}});
+function command(status='live'){const f=new FormData();f.set('id','dec04010-0000-4000-8000-000000000001');f.set('expected_updated_at',declaration);f.set('status',status);return f;}
+assert.equal((await actions.changeLiveStatus({},command())).ok,false);assert.equal(calls.length,0);authorised=true;assert.equal((await actions.changeLiveStatus({},command('completed'))).ok,false);assert.equal(calls.length,0);assert.equal((await actions.changeLiveStatus({},command())).ok,true);assert.equal(calls[0][0],'set_olympia_match_live');assert.equal(calls[0][1].expected_updated_at,declaration);rpcError={code:'40001'};assert.match((await actions.changeLiveStatus({},command('upcoming'))).message,/Reload/);console.log('Passed live-control action authorisation, invalid status rejection, bounded RPC arguments and stale-update handling.');

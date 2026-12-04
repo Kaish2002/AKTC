@@ -20,6 +20,6 @@ export async function createFixture(_:FixtureSaveState,form:FormData):Promise<Fi
   const datedEvents=calendar?.map(e=>({id:e.id,sport:e.sport,category:e.category,start:e.start_day,end:e.end_day,status:e.event_status}))||events;
   const bucket=datedMatchBucket(saved as Match,datedEvents,indiaDay(new Date()));
   revalidatePath('/','layout');
-  return {ok:true,message:bucket==='live'?'Fixture published under Live for today.':bucket==='upcoming'?'Fixture published under Upcoming for tomorrow. It moves to Live on its event day.':bucket==='completed'?'Fixture published under Completed because its event day has passed.':'Fixture saved. Its event is more than one day away, so it will appear under Upcoming the day before the event.',href:bucket?'/match-centre?tab='+bucket+'#match-'+saved.id:'/admin#fixture-'+saved.id};
+  return {ok:true,message:bucket==='live'?'Fixture published under Live.':bucket==='upcoming'?'Fixture published under Upcoming. Use Start live when play begins.':bucket==='completed'?'Fixture published under Completed.':'Fixture saved. Upcoming shows the current or next event day; use Start live when play begins.',href:bucket?'/match-centre?tab='+bucket+'#match-'+saved.id:'/admin#fixture-'+saved.id};
  }catch{return {ok:false,message:'Check your sign-in, select an event, enter two different teams, and leave unconfirmed time blank.'};}
 }

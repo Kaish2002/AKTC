@@ -160,3 +160,12 @@ Migration `202612040008_clear_carrom_tests.sql` withdraws the organiser-confirme
 
 ### Replacement volleyball poster
 Migration `202612040009_revised_volleyball_bracket.sql` supersedes the earlier 5 December bracket: A = 2023/Teachers at 10:30 AM, B = 2022/2025 at 11:20 AM, C = 2024/2026 at 12:10 PM, D = 2021/PG at 1:00 PM. Semifinals are winners A/D at 2:00 PM and B/C at 2:50 PM; the final remains 3:40 PM. All times are IST at College Campus. The migration withdraws other Boys’ volleyball fixtures on that date and preserves existing fixture IDs/scores. Use the explicit helper flag `--revised-volleyball`. Volleyball’s tracker displays only populated rounds, with match letters and time windows.
+
+### Explicit live coverage and winner bulletin (current behavior)
+This replaces the earlier automatic day-based Live/Completed rules. Upcoming shows remaining fixtures on the current event day, or the next scheduled day if none remain today. Time passing never starts a match or invents a result. Editors use **Start live**, or **Pause / return to Upcoming**; `set_olympia_match_live` permits only those two status changes on published fixtures, checks staff membership and row timestamps, and protects verified results. Verified results stay Live for five minutes, then stay in Completed across dates.
+
+The homepage has a blinking Live link and coverage panel. Its latest verified winner replaces the previous announcement, normally expires after five minutes, and stays until midnight IST when no other unfinished published fixtures remain for that day. Trials never replace official winner announcements or enter champion awards. Fees remain on sport pages; the separate fee navigation item and repeated home/noticeboard fee panels are removed. Existing `/fees` links remain available.
+
+Apply `202612040010_live_coverage.sql` using `--live-coverage`. It adds the bounded coverage RPC and four labelled TEST ONLY fixtures (upcoming, running, winner announced, completed). `supabase/tests/live-coverage.sql` checks permissions, exact-field changes, stale writes and verified-result protection in a rolled-back transaction. `npm test` checks manual start, next event-day selection, exact five-minute completion, permanent results, winner replacement and midnight expiry.
+
+`/demo` is a browser-local TEST ONLY preview: Start live → Declare demo winner → Preview after 5 minutes → Last result of the day. Reset restarts it. It uses the same display components; its controls never write to the database or modify official fixtures.

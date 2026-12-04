@@ -1,9 +1,10 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -13,10 +14,15 @@ const client=new pg.Client({connectionString:databaseUrl.toString(),ssl:{ca,reje
 try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
- const {rows:[state]}=await client.query(`select count(*) filter(where published and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
+ const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
  if(state.trials!==0||state.volleyball!==7)throw Error('Fixture verification failed');
- if(revised){
- const {rows}=await client.query("select team_a,team_b,starts_at from public.olympia_matches where published and sport='volleyball' and category='Boys' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05' order by starts_at");
+ if(coverage){
+ const {rows:[demo]}=await client.query("select count(*)::int as count from public.olympia_matches where published and id in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004')");
+ if(demo.count!==4)throw Error('Coverage demos missing');
+ await client.query(readFileSync(new URL('../supabase/tests/live-coverage.sql',import.meta.url),'utf8'));
+ console.log('Coverage controls installed; four labelled demos published; editor permissions, stale writes and result protection passed rollback probes.');
+ }else if(revised){
+ const {rows}=await client.query("select team_a,team_b,starts_at from public.olympia_matches where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05' order by starts_at");
  const expected=[['2023','Teachers','10:30'],['2022','2025','11:20'],['2024','2026','12:10'],['2021','PG','13:00'],['Winner of A','Winner of D','14:00'],['Winner of B','Winner of C','14:50'],['Winner of SF1','Winner of SF2','15:40']];
  for(let i=0;i<expected.length;i++){const [a,b,time]=expected[i];if(rows[i]?.team_a!==a||rows[i]?.team_b!==b||Date.parse(rows[i].starts_at)!==Date.parse('2026-12-05T'+time+':00+05:30'))throw Error('Revised bracket verification failed');}
  console.log('Revised poster verified: A/D and B/C semifinals, seven fixtures only.');
