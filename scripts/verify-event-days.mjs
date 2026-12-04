@@ -1,0 +1,16 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import ts from 'typescript';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);
+function load(file,imports={}){const out={};new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>imports[name]??require(name),out);return out;}
+const cricket=load('lib/cricket.ts'),sport=load('lib/sport-score.ts');const status=load('lib/match-status.ts',{'./cricket':cricket,'./sport-score':sport});const {indiaDay,eventDay,eventBucket,datedMatchBucket}=load('lib/event-days.ts',{'./match-status':status});const {events}=load('lib/data.ts');
+const on=day=>eventDay(day);const list=(day,tab)=>events.filter(e=>eventBucket(e,on(day))===tab);
+assert.equal(list(4,'upcoming').length,4);assert.deepEqual(list(4,'upcoming').map(e=>e.start),[5,5,5,5]);assert.equal(list(4,'live').length,0);assert.equal(list(4,'completed').length,0);
+assert.equal(list(5,'upcoming').length,5);assert.ok(list(5,'upcoming').every(e=>e.start===6));assert.equal(list(5,'live').length,4);assert.equal(list(5,'completed').length,0);
+assert.equal(list(6,'completed').length,4);assert.ok(list(6,'live').every(e=>e.start===6));
+const cricketEvent=events.find(e=>e.id==='b-cri');for(let day=7;day<=10;day++)assert.equal(eventBucket(cricketEvent,on(day)),'live');assert.equal(eventBucket(cricketEvent,on(11)),'completed');assert.equal(eventBucket(cricketEvent,on(8))==='upcoming',false);
+assert.equal(list(13,'upcoming').length,0);assert.equal(list(14,'completed').length,22);assert.equal(list(14,'live').length,0);
+assert.equal(indiaDay(new Date('2026-12-04T18:29:59Z')),on(4));assert.equal(indiaDay(new Date('2026-12-04T18:30:00Z')),on(5));assert.equal(indiaDay(new Date('2026-12-05T18:30:00Z')),on(6));
+assert.equal(eventBucket({...events[0],status:'completed'},on(5)),'live');assert.equal(eventBucket({...events[0],status:'cancelled'},on(5)),null);
+const match={sport:'volleyball',category:'Boys',match_status:'completed',score_summary:null,starts_at:'2026-12-05T08:00:00+05:30'};
+assert.equal(datedMatchBucket(match,events,on(3)),null);assert.equal(datedMatchBucket(match,events,on(4)),'upcoming');assert.equal(datedMatchBucket(match,events,on(5)),'live');assert.equal(datedMatchBucket(match,events,on(6)),'completed');
+assert.equal(datedMatchBucket({...match,starts_at:null},events,on(5)),'live');assert.equal(datedMatchBucket({...match,starts_at:null},events,on(6)),'completed');
+for(let day=1;day<=15;day++){for(const e of list(day,'upcoming'))assert.equal(e.start,day+1);for(const e of list(day,'completed'))assert.ok(e.end<day);for(const e of list(day,'live'))assert.ok(e.start<=day&&e.end>=day);}
+console.log('Passed daily sports tabs: tomorrow-only line-up, 5/6 December handover, midnight IST, multi-day events, delayed completion, cancellations, fixture dates and week-end empty states.');

@@ -8,7 +8,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node scripts/verify-integration.mjs && node scripts/verify-cricket.mjs"
+    "test": "node scripts/verify-integration.mjs && node scripts/verify-cricket.mjs && node scripts/verify-event-days.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "7.10.13",
