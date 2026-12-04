@@ -109,7 +109,7 @@ Mobile layouts have touch-friendly controls, swipeable date tabs, a full-screen 
 
 ## Identity, social and poster
 
-The supplied AKTC emblem is used as a transparent cutout at `public/aktc-official-logo-transparent.png`; the original JPEG is retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
+The corrected supplied AKTC emblem is used in the header and footer at `public/aktc-corrected-crest.jpeg`. The corrected green-ring profile image is `public/olympia-profile-corrected.png`; earlier assets are retained. The Olympia wordmark remains temporary text. Sports illustrations are original campaign graphics. No audio players or songs are included.
 
 `lib/socials.ts` stores the supplied Instagram profile, **@olympia.aktc**.
 
@@ -179,3 +179,9 @@ Migration `202612040011_remove_demos.sql` withdraws published demo/test fixtures
 Start Live lists only today’s fixtures, with Start live, Undo start and a score editor for the selected running match. Result declaration is in its own section; all verified declarations remain listed with Review and Undo result. Undo retracts the declaration from public results, Completed, champion awards and the homepage bulletin while keeping points/sets or cricket deliveries. Removing a fixture withdraws it and any explicitly linked curated result from public coverage regardless of whether it has a result. Audit history is retained. The main organiser’s other modules remain unchanged.
 
 Apply `202612040013_editor_desk.sql` using `--editor-desk`. It associates fixtures with published events, adds optional curated-result linkage, disables the old practice creation RPC, and grants only bounded staff RPCs for editing/removing/undoing. Today-only Live starts, date-window validation, staff authorisation, reset acknowledgement and stale-write checks are independently enforced in the database. `supabase/tests/editor-desk.sql` runs isolated, rolled-back probes for these operations; `npm test` covers the matching server actions and date/table helpers. No demonstration records are inserted by this migration.
+
+### Volleyball team members
+
+Editors can open **Editor Desk → Team Members**, choose **Edit members** for an existing team or **Add team**, and save player names with Captain / Vice-captain roles. Saved rosters appear on `/sports/volleyball#team-members`. A maximum of 24 members, unique member names, and one captain and vice-captain are enforced on both server and database. The original four fixture workflows remain available.
+
+Migration `202612050001_team_rosters.sql` adds the public read-only roster table and authenticated editor RPC, seeds the supplied 2023 and 2026 squads without overwriting subsequent edits, and sets the three girls’ indoor events on 5 December to 10:30 AM onwards. Run `supabase/tests/team-rosters.sql` for rollback-only permission and mutation checks.

@@ -110,3 +110,5 @@ assert.equal(tournament.tournamentRound('TEST ONLY · Singles · Semi-final'),'S
 assert.equal(tournament.tournamentRound('Singles · Final · Winner of quarter-final'),'Final');assert.equal(tournament.tournamentRound('Team · League / early rounds · Before semi-final'),'League / early rounds');
 
 await import('./verify-editor-desk.mjs');
+
+await import('./verify-team-rosters.mjs');
