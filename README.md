@@ -73,15 +73,15 @@ node scripts/provision-editors.mjs --generate
 node scripts/provision-editors.mjs --create
 ```
 
-The first command prepares five independent random passwords in `.env.editor-credentials.json` with owner-only permissions. Do not regenerate an existing file. The second creates `editor1` through `editor5` in the intended **production** instance, displayed as Editor 1 through Editor 5. It refuses username collisions and never resets existing passwords. It writes `.env.editor-memberships.sql`; apply that file as database owner to grant the five score-only memberships. Both files are ignored by Git and must never be served from `public/` or attached to an issue/PR. Share each password only with the intended editor.
+The first command prepares five independent random passwords in `.env.editor-credentials.json` with owner-only permissions. Do not regenerate an existing file. The second creates `editor1` through `editor5` in the intended **production** instance, displayed as Editor 1 through Editor 5. It refuses username collisions and never resets existing passwords. It writes `.env.editor-memberships.sql`; apply that file as database owner to grant the five editor memberships. Both files are ignored by Git and must never be served from `public/` or attached to an issue/PR. Share each password only with the intended editor.
 
-Editors can read published fixtures and update **only `score_summary`**. They cannot create fixtures, change teams, status, dates, publishing, results, schedule, notices, gallery or accounts. Full-content actions remain admin-only. The database enforces the same restrictions even if the browser form is bypassed. A timestamp check prevents overwriting another editor's newer update; changes are audited.
+Editors can read published fixtures, create and publish new pairings through `create_olympia_fixture` after the editor-fixtures migration, and update scores through the narrow score RPCs. They cannot directly change existing fixture teams, status, dates or publishing, or manage the event schedule, notices, gallery or accounts. Full-content actions remain admin-only. The database enforces these boundaries even if the browser form is bypassed. Score timestamp checks prevent overwriting another editor’s newer update; changes are audited.
 
 Run `supabase/tests/rls.sql` and `supabase/tests/score-editors.sql` as owner in the connected database. Both roll back their probes. Revoke an editor immediately by setting its `olympia_editors.active` to false; subsequent score writes fail even with an existing Clerk session.
 
 ## Organiser dashboard
 
-`/admin` checks both Clerk authentication and Supabase staff membership on the server. Editors see only the score desk; admins see the full organiser dashboard. Every write repeats the permission check, validates form input and is independently enforced by database policies. Supported modules:
+`/admin` checks both Clerk authentication and Supabase staff membership on the server. Editors see fixture creation and the score desk; admins see the full organiser dashboard. Every write repeats the permission check, validates form input and is independently enforced by database policies. Supported modules:
 
 - Schedule: confirmed dates, venues, time labels and explicit event status.
 - Fixtures & scores: teams/participants, stage, date/time, scores and upcoming/live/completed state.
@@ -132,3 +132,6 @@ Versioned `OLYMPIA_SCORE:` JSON is stored within the existing 500-character `sco
 
 ### Match Centre daily rollover
 `lib/event-days.ts` uses Asia/Kolkata calendar dates. Upcoming includes only events starting tomorrow, Live includes the entire current event-day window, and Completed includes events whose final day has passed. Multi-day events stay Live through their end date. Cancelled events are excluded. Dated fixtures follow their own date; undated fixtures follow the matching sport/category event window, falling back to scoring status only when no event date exists. No winners or start times are inferred. The client checks every 10 seconds and on returning to the tab; the server supplies the initial India date to avoid hydration differences. The full week remains on `/schedule`.
+
+### Editor fixture publishing
+Editors 1–5 can publish new confirmed pairings from `/admin` and then score them. Apply `202612040005_editor_fixtures.sql`: the narrow `create_olympia_fixture` RPC derives sport/category from a published event, validates names and any confirmed timestamp against the event window in IST, defaults the venue, and records the existing audit trail. New fixtures always start published with no scores. The form uses a request UUID so repeated submissions cannot insert the same request twice. Editors still cannot directly modify teams on existing matches, delete fixtures, manage accounts, change the event calendar, or edit other content. Use the main organiser to correct a fixture after publication. No time is invented when the optional timestamp is blank.

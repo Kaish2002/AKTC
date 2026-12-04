@@ -1,0 +1,3 @@
+import {z} from 'zod';
+export const fixtureSchema=z.object({request_id:z.uuid(),event_id:z.string().regex(/^[a-zA-Z0-9-]{1,80}$/),team_a:z.string().trim().min(1).max(120),team_b:z.string().trim().min(1).max(120),stage:z.string().trim().max(120),starts_at:z.string().datetime({offset:true}).nullable(),venue:z.string().trim().max(180)}).strict().refine(f=>f.team_a.toLowerCase()!==f.team_b.toLowerCase(),'Choose different teams or participants.');
+export function confirmedStart(value:FormDataEntryValue|null){if(value===null||value==='')return null;if(typeof value!=='string'||!/^2026-12-\d{2}T\d{2}:\d{2}$/.test(value))throw Error('Invalid confirmed date and time');return new Date(value+':00+05:30').toISOString();}

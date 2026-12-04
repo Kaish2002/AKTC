@@ -16,4 +16,4 @@ export async function getOrganiser(){
   return {kind:'editor' as const,userId:session.userId,displayName:String(editor.data.display_name),db};
 }
 export async function requireOrganiser(){const organiser=await getOrganiser();if(organiser.kind!=='admin')throw new Error('Only approved organisers can make changes.');return organiser;}
-export async function requireScoreEditor(){const organiser=await getOrganiser();if(organiser.kind!=='admin'&&organiser.kind!=='editor')throw new Error('Only approved score editors can update scores.');return organiser;}
+export async function requireScoreEditor(){const organiser=await getOrganiser();if(organiser.kind!=='admin'&&organiser.kind!=='editor')throw new Error('Only approved editors or organisers can manage fixtures and scores.');return organiser;}
