@@ -1,0 +1,2 @@
+import {Trophy} from 'lucide-react';
+export function WinnerCelebration({name,detail}:{name:string;detail?:string}){return <div className="winner-celebration" role="status"><div className="winner-sparks" aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} style={{'--spark':i} as React.CSSProperties}/>)}</div><Trophy className="winner-trophy" size={30} aria-hidden="true"/><div><span className="eyebrow">WINNER</span><strong>{name}</strong>{detail&&<p>{detail}</p>}</div></div>;}
