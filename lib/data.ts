@@ -26,7 +26,7 @@ export const events:Event[] = [
 {id:'b-tt',sport:'table-tennis',category:'Boys',start:12,end:12,venue:'NRSC'},
 {id:'b-bad',sport:'badminton',category:'Boys',start:12,end:12,venue:'NRSC'},
 {id:'b-foot',sport:'football',category:'Boys',start:13,end:13,venue:'NRSC'},
-...['chess','carrom','ludo'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:5,end:5,label:sports.find(s=>s.slug===sport)?.name+' · Indoor Games',venue:'Room No. 26'})),
+...['chess','carrom','ludo'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:5,end:5,label:sports.find(s=>s.slug===sport)?.name+' · Indoor Games',venue:'COLLEGE ROOM NO 26'})),
 {id:'g-kho',sport:'kho-kho',category:'Girls',start:6,end:6,venue:'IG Hall Ground'},
 {id:'g-tt',sport:'table-tennis',category:'Girls',start:6,end:6,venue:'IG Hall Ground'},
 {id:'g-dod',sport:'dodgeball',category:'Girls',start:7,end:7,venue:'IG Hall Ground'},

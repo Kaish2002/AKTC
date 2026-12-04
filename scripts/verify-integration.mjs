@@ -80,7 +80,7 @@ form.set('a','-1');const priorCalls=calls.length;assert.equal((await scoreAction
 console.log('Passed all-sports scoring modes, result display status, legacy compatibility and invalid score checks.');
 const fees=load('lib/fees.ts');
 assert.deepEqual(data.events.filter(e=>e.category==='Girls'&&e.start===5).map(e=>e.sport).sort(),['carrom','chess','ludo']);
-assert.ok(data.events.filter(e=>e.category==='Girls'&&e.start===5).every(e=>e.venue==='Room No. 26'));
+assert.ok(data.events.filter(e=>e.category==='Girls'&&e.start===5).every(e=>e.venue==='COLLEGE ROOM NO 26'));
 assert.deepEqual(fees.girlsDecember5Fees.carrom.map(f=>f.amount),[30,50]);
 assert.equal(fees.girlsDecember5Fees.chess[0].amount,30);
 assert.equal(fees.girlsDecember5Fees.ludo[0].amount,30);
