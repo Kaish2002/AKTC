@@ -1,8 +1,9 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -14,7 +15,12 @@ try{
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
  if(state.trials!==0||state.volleyball!==7)throw Error('Fixture verification failed');
- if(cleanup){
+ if(revised){
+ const {rows}=await client.query("select team_a,team_b,starts_at from public.olympia_matches where published and sport='volleyball' and category='Boys' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05' order by starts_at");
+ const expected=[['2023','Teachers','10:30'],['2022','2025','11:20'],['2024','2026','12:10'],['2021','PG','13:00'],['Winner of A','Winner of D','14:00'],['Winner of B','Winner of C','14:50'],['Winner of SF1','Winner of SF2','15:40']];
+ for(let i=0;i<expected.length;i++){const [a,b,time]=expected[i];if(rows[i]?.team_a!==a||rows[i]?.team_b!==b||Date.parse(rows[i].starts_at)!==Date.parse('2026-12-05T'+time+':00+05:30'))throw Error('Revised bracket verification failed');}
+ console.log('Revised poster verified: A/D and B/C semifinals, seven fixtures only.');
+ }else if(cleanup){
  const {rows:[testState]}=await client.query("select count(*)::int as remaining from public.olympia_matches where published and id in ('ad1a97a8-3760-4103-b790-94092582265d','e89838e2-ecf7-406c-bcac-3980261f12b9','cd6580d7-1689-451f-8330-708deee60b36')");
  if(testState.remaining!==0)throw Error('Carrom cleanup verification failed');
  console.log('Olympia cleanup verified: completed G/H and T/F tests and upcoming C/D withdrawn.');

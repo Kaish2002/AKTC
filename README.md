@@ -157,3 +157,6 @@ Migration `202612040007_volleyball_fixtures.sql` withdraws labelled trial/practi
 
 ### Clear organiser practice results
 Migration `202612040008_clear_carrom_tests.sql` withdraws the organiser-confirmed completed Carrom experiments G/H and T/F, and the upcoming C/D fixture. Run the explicit production migration helper with `--clear-carrom-tests` to apply this cleanup without rerunning the volleyball update. Public scorecards and editor guidance call the non-winning participant “Runner-up”.
+
+### Replacement volleyball poster
+Migration `202612040009_revised_volleyball_bracket.sql` supersedes the earlier 5 December bracket: A = 2023/Teachers at 10:30 AM, B = 2022/2025 at 11:20 AM, C = 2024/2026 at 12:10 PM, D = 2021/PG at 1:00 PM. Semifinals are winners A/D at 2:00 PM and B/C at 2:50 PM; the final remains 3:40 PM. All times are IST at College Campus. The migration withdraws other Boys’ volleyball fixtures on that date and preserves existing fixture IDs/scores. Use the explicit helper flag `--revised-volleyball`. Volleyball’s tracker displays only populated rounds, with match letters and time windows.
