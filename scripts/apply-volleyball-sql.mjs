@@ -1,13 +1,14 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const resetFinal=process.argv.includes('--reset-final');
 const editorDesk=process.argv.includes('--editor-desk');
 const girlsVenue=process.argv.includes('--girls-venue');
 const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -18,8 +19,12 @@ try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!editorDesk&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(editorDesk){
+ if(!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(resetFinal){
+ const {rows:[fixture]}=await client.query("select match_status,score_summary,cricket_state,published from public.olympia_matches where id='06a97232-1ce0-4543-bd6f-9f7ed3ac2b25'");
+ if(!fixture?.published||fixture.match_status!=='upcoming'||fixture.score_summary!==null||fixture.cricket_state!==null)throw Error('Final reset verification failed');
+ console.log('Volleyball final verified Upcoming with no leftover score.');
+ }else if(editorDesk){
  await client.query(readFileSync(new URL('../supabase/tests/editor-desk.sql',import.meta.url),'utf8'));
  console.log('Editor desk installed: official creation, full fixture editing, today-only live, result undo and removal passed rollback database probes.');
  }else if(girlsVenue){
