@@ -19,7 +19,7 @@ export const sports: Sport[] = [
 ].map(([slug,name,headline,setting,format,art])=>({slug,name,headline,setting,format,art}) as Sport);
 export type Event = { id:string; sport:string; category:Category; start:number; end:number; label?:string; venue?:string; time?:string; status?:'scheduled'|'live'|'completed'|'cancelled' };
 export const events:Event[] = [
-{id:'b-vol',sport:'volleyball',category:'Boys',start:5,end:5,label:'Inauguration & Volleyball',venue:'College'},
+{id:'b-vol',sport:'volleyball',category:'Boys',start:5,end:5,label:'Inauguration & Volleyball',venue:'College Campus',time:'Inauguration 10:00 AM · Matches 10:30 AM–4:20 PM'},
 ...['ludo','carrom','chess'].map(sport=>({id:'b-'+sport,sport,category:'Boys' as Category,start:6,end:6,venue:'S.S. Hall Common Room'})),
 {id:'b-cri',sport:'cricket',category:'Boys',start:7,end:10,venue:'Willingdon Cricket Ground'},
 {id:'b-tug',sport:'tug-of-war',category:'Boys',start:11,end:11,venue:'College',time:'Morning'},

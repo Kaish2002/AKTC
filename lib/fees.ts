@@ -9,7 +9,7 @@ export const entryFees: Record<string, readonly EntryFee[]> = {
   football: [{label:'UG',amount:300},{label:'Interns',amount:400},{label:'PG',amount:800},{label:'Teachers',amount:800}],
   'tug-of-war': [{label:'UG',amount:100},{label:'Interns',amount:100},{label:'PG',amount:300},{label:'Teachers',amount:300}],
   volleyball: [{label:'UG',amount:100},{label:'Interns',amount:150},{label:'PG',amount:300},{label:'Teachers',amount:300}],
-  badminton: [{label:'Singles (UG)',amount:50},{label:'Doubles',amount:100},{label:'Re-entry',amount:50}],
+  badminton: [{label:'Singles (UG)',amount:50},{label:'Doubles',amount:100}],
 };
 export const officialFeeSheet='/documents/olympia-2026-official-fees.jpeg';
 export const rupees=(amount:number)=>'₹'+amount.toLocaleString('en-IN');

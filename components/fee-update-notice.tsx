@@ -1,3 +1,3 @@
 import Link from 'next/link';
-const update='5 December: girls’ Chess ₹30, Ludo ₹30, Carrom singles ₹30 and doubles ₹50, all at Room No. 26. Boys’ Volleyball at College. Start times to be announced.';
+const update='5 December: girls’ Chess ₹30, Ludo ₹30, Carrom singles ₹30 and doubles ₹50, all at Room No. 26. Volleyball at College Campus: inauguration 10:00 AM, matches 10:30 AM–4:20 PM. Badminton re-entry fee removed.';
 export function FeeUpdateNotice({compact=false}:{compact?:boolean}={}){return compact?<aside className="home-update"><span className="eyebrow">5 DECEMBER UPDATE</span><p>{update}</p><Link href="/fees">Fees & details →</Link></aside>:<section className="notice"><span className="eyebrow">OFFICIAL UPDATE · REGISTRATION FEES</span><h2>Updated sports entry fees</h2><p>{update}</p><Link className="button" href="/fees">View updated entry fees</Link></section>;}

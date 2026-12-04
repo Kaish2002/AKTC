@@ -149,3 +149,8 @@ The tournament tracker groups published fixtures by sport, Boys/Girls and format
 
 ### Results page fixture source
 `/results` includes verified completed fixtures directly from the same published match state used by Match Centre, after the five-minute completion delay. Trials are visibly labelled TEST ONLY; no duplicate result entry is required. Existing curated awards remain available. The Champions page accepts official verified finals only from fixture results, excluding trials/practice, draws and earlier rounds. Filters and automatic refresh apply to the derived match results.
+
+### Confirmed 5 December volleyball bracket
+Migration `202612040007_volleyball_fixtures.sql` withdraws labelled trial/practice fixtures and results while retaining audit history. It corrects the seven existing Boys’ volleyball fixtures to the organiser’s poster: College Campus, inauguration at 10:00 AM, quarter-finals at 10:30 AM, 11:20 AM, 12:10 PM and 1:00 PM, semifinals at 2:00 PM and 2:50 PM, and final at 3:40 PM (IST). Match 3 is 2023 vs Teachers; Match 4 is 2021 vs PG. Semifinals use winners of 1/2 and 3/4. Existing scores and match statuses are preserved. Later-round placeholders require organiser updates after results are confirmed.
+
+`scripts/apply-volleyball-sql.mjs` is an explicit one-off deployment helper for that migration, requiring `pg` and the existing production `POSTGRES_URL`. It verifies the database TLS certificate against Supabase’s official CA and checks publication counts. Normal builds do not run this helper. Badminton’s current fee list excludes re-entry; the historical original sheet is labelled as superseded.
