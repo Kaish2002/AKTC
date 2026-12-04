@@ -13,3 +13,7 @@ export const entryFees: Record<string, readonly EntryFee[]> = {
 };
 export const officialFeeSheet='/documents/olympia-2026-official-fees.jpeg';
 export const rupees=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
+
+/** Organiser update: applies only to girls' indoor events on 5 December. */
+export const girlsDecember5Fees:Record<string,readonly EntryFee[]>={chess:[{label:'Individual',amount:30}],ludo:[{label:'Individual',amount:30}],carrom:[{label:'Singles',amount:30},{label:'Doubles',amount:50}]};
+export function girlsDecember5FeeText(slug:string){return girlsDecember5Fees[slug]?.map(f=>f.label+' '+rupees(f.amount)).join(' · ');}
