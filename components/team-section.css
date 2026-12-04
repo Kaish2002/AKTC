@@ -1,0 +1,31 @@
+.ts-a{--d:var(--font-team-display),Impact,sans-serif;--s:var(--font-team-serif),Georgia,serif;background:#041a13;color:#f7f4e9;overflow:hidden;position:relative;scroll-margin-top:24px}
+.ts-a-inner{padding-top:40px;padding-bottom:90px}
+.ts-a-top{display:flex;justify-content:space-between;gap:20px;font-size:10px;letter-spacing:.2em;font-weight:700;color:#d6b46a;border-bottom:1px solid #ffffff22;padding-bottom:18px}
+.ts-a-hero{position:relative;display:grid;grid-template-columns:1.15fr 1fr;align-items:end;min-height:720px}
+.ts-a-spot{position:absolute;left:8%;top:-40px;width:60%;height:calc(100% + 40px);background:radial-gradient(ellipse 50% 22% at 50% 100%,#d6b46a55,transparent 70%),linear-gradient(180deg,#d6b46a00,#d6b46a2a);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(2px)}
+.ts-a-type{position:absolute;inset:60px 0 auto 0;display:flex;flex-direction:column;font:400 clamp(130px,17vw,260px)/.82 var(--d);color:transparent;-webkit-text-stroke:2px #d6b46a66;letter-spacing:-.01em;pointer-events:none}
+.ts-a-type span:last-child{align-self:flex-end;-webkit-text-stroke:0;color:#d6b46a;opacity:.95}
+.ts-a-no{position:absolute;left:43%;top:150px;font:italic 400 clamp(180px,22vw,340px)/.8 var(--s);color:#801d35;opacity:.9;z-index:1}
+.ts-a-head-photo{position:relative;grid-column:1;height:680px;z-index:2;filter:drop-shadow(0 30px 40px #000c) drop-shadow(0 0 1px #d6b46a)}
+.ts-a-head-photo img{object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.ts-a-head-card{position:relative;z-index:3;grid-column:2;align-self:end;margin-bottom:60px;display:flex;gap:22px;align-items:flex-start;background:#f7f4e9;color:#06241b;padding:28px 30px;box-shadow:12px 12px 0 #d6b46a;transform:rotate(-1.5deg)}
+.ts-a-armband{flex:0 0 64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#801d35;color:#f7f4e9;font:400 34px/1 var(--d);border:3px solid #d6b46a}
+.ts-a-label{font-size:10px;font-weight:700;letter-spacing:.22em;color:#801d35}
+.ts-a-head-card h2{font:400 clamp(64px,8vw,120px)/.85 var(--d);margin:6px 0 10px;text-transform:uppercase;letter-spacing:0}
+.ts-a-head-card p{font:italic 400 20px/1.3 var(--s);margin:0;color:#3b4a40}
+.ts-a-crew-head{display:flex;justify-content:space-between;align-items:end;gap:20px;border-top:1px solid #ffffff22;padding-top:34px;margin:40px 0 28px}
+.ts-a-crew-head h3{font:400 clamp(44px,6vw,84px)/.9 var(--d);text-transform:uppercase;margin:0;letter-spacing:0}
+.ts-a-crew-head em{font:italic 400 .75em var(--s);color:#d6b46a;text-transform:none;margin-right:.15em}
+.ts-a-crew-head>span{font-size:10px;letter-spacing:.2em;font-weight:700;color:#bfcfbc}
+.ts-a-crew{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.ts-a-crew figure{margin:0}
+.ts-a-crew-photo{position:relative;aspect-ratio:3/4;background:linear-gradient(180deg,#0d3a2c,#0a2c21);border-top:3px solid #d6b46a;overflow:hidden}
+.ts-a-crew-photo>span{position:absolute;top:6px;left:10px;font:400 64px/1 var(--d);color:#d6b46a33;z-index:0}
+.ts-a-crew-photo img{object-fit:cover;object-position:50% 0;filter:grayscale(1) contrast(1.1);transition:filter .4s,transform .4s;z-index:1}
+.ts-a-crew li:hover img{filter:none;transform:scale(1.05)}
+.ts-a-crew figcaption{padding:12px 0;border-bottom:1px solid #ffffff22}
+.ts-a-crew b{display:block;font:400 24px/1 var(--d);text-transform:uppercase;font-weight:400}
+.ts-a-crew small{font-size:9px;letter-spacing:.18em;color:#bfcfbc;font-weight:700}
+@media(max-width:900px){.ts-a-hero{grid-template-columns:1fr;min-height:0}.ts-a-head-photo{height:520px}.ts-a-head-card{grid-column:1;margin:-60px 10px 20px}.ts-a-crew{grid-template-columns:repeat(3,minmax(0,1fr))}.ts-a-type{font-size:clamp(100px,24vw,180px)}}
+@media(max-width:600px){.ts-a-top{font-size:8px}.ts-a-head-photo{height:430px}.ts-a-head-card{padding:20px;gap:14px}.ts-a-armband{flex-basis:46px;height:46px;font-size:24px}.ts-a-head-card h2{font-size:64px}.ts-a-head-card p{font-size:17px}.ts-a-no{font-size:150px;left:auto;right:0;top:120px}.ts-a-crew{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ts-a-crew-head{display:block}.ts-a-crew-head>span{display:block;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.ts-a-crew-photo img{transition:none}}
