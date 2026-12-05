@@ -30,3 +30,25 @@ console.log('Passed explicit live start/pause, pending-date safety, next-day eve
 let authorised=false,calls=[],rpcError=null;const actions=load('app/admin/live-actions.ts',{'next/cache':{revalidatePath(){}},'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!authorised)throw Error('Denied');return {db:{rpc:async(name,args)=>{calls.push([name,args]);return {error:rpcError};}}};}}});
 function command(status='live'){const f=new FormData();f.set('id','dec04010-0000-4000-8000-000000000001');f.set('expected_updated_at',declaration);f.set('status',status);return f;}
 assert.equal((await actions.changeLiveStatus({},command())).ok,false);assert.equal(calls.length,0);authorised=true;assert.equal((await actions.changeLiveStatus({},command('completed'))).ok,false);assert.equal(calls.length,0);assert.equal((await actions.changeLiveStatus({},command())).ok,true);assert.equal(calls[0][0],'set_olympia_match_live');assert.equal(calls[0][1].expected_updated_at,declaration);rpcError={code:'40001'};assert.match((await actions.changeLiveStatus({},command('upcoming'))).message,/Reload/);console.log('Passed live-control action authorisation, invalid status rejection, bounded RPC arguments and stale-update handling.');
+
+// Tournament level outranks recording time, including finals recorded before early rounds.
+const stages=['Singles · League / early rounds · Round 1','Singles · Round of 16','Team · Quarter-final · A','Team · Semi-final · SF1','Singles · Third-place play-off','Doubles · Final'];
+const roundFixtures=stages.map((stage,i)=>winner({...fixture,id:'round-'+i,stage},new Date(declared-i*60000).toISOString()));
+const ranked=publication.completedResultFixtures(roundFixtures,events,now);
+assert.deepEqual(ranked.map(m=>m.id),['round-5','round-4','round-3','round-2','round-1','round-0']);
+assert.deepEqual([...roundFixtures].sort(publication.compareCompletedRounds).map(m=>m.id),ranked.map(m=>m.id));
+const newerFinal=winner({...fixture,id:'new-final',stage:'Team · Final'},new Date(declared+60000).toISOString());
+assert.equal(publication.completedResultFixtures([...roundFixtures,newerFinal],events,now)[0].id,'new-final');
+assert.equal(roundFixtures[0].id,'round-0');
+console.log('Passed final-first round ordering regardless of declaration time and newest-first ordering within the same round.');
+
+const homeSchedule=load('lib/home-schedule.ts',{'./event-days':helpers});
+assert.equal(homeSchedule.homeScheduleDay(events,now),6);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-05T18:30:00Z')),7);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-01T06:00:00Z')),5);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-13T06:00:00Z')),null);
+const planned=[{...events[0],start:6,end:6,status:'cancelled'},{...events[0],start:7,end:7,status:'completed'},{...events[0],start:8,end:10,status:'scheduled'}];
+assert.equal(homeSchedule.homeScheduleDay(planned,now),8);
+assert.equal(homeSchedule.homeScheduleDay(planned,Date.parse('2026-12-08T06:00:00Z')),9);
+assert.equal(homeSchedule.homeScheduleDay([],now),null);
+console.log('Passed homepage tomorrow selection, IST midnight rollover, skipped empty/cancelled/completed days, ongoing event windows and festival end.');
