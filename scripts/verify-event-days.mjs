@@ -30,3 +30,14 @@ console.log('Passed explicit live start/pause, pending-date safety, next-day eve
 let authorised=false,calls=[],rpcError=null;const actions=load('app/admin/live-actions.ts',{'next/cache':{revalidatePath(){}},'@/lib/supabase/admin':{requireScoreEditor:async()=>{if(!authorised)throw Error('Denied');return {db:{rpc:async(name,args)=>{calls.push([name,args]);return {error:rpcError};}}};}}});
 function command(status='live'){const f=new FormData();f.set('id','dec04010-0000-4000-8000-000000000001');f.set('expected_updated_at',declaration);f.set('status',status);return f;}
 assert.equal((await actions.changeLiveStatus({},command())).ok,false);assert.equal(calls.length,0);authorised=true;assert.equal((await actions.changeLiveStatus({},command('completed'))).ok,false);assert.equal(calls.length,0);assert.equal((await actions.changeLiveStatus({},command())).ok,true);assert.equal(calls[0][0],'set_olympia_match_live');assert.equal(calls[0][1].expected_updated_at,declaration);rpcError={code:'40001'};assert.match((await actions.changeLiveStatus({},command('upcoming'))).message,/Reload/);console.log('Passed live-control action authorisation, invalid status rejection, bounded RPC arguments and stale-update handling.');
+
+// Tournament level outranks recording time, including finals recorded before early rounds.
+const stages=['Singles · League / early rounds · Round 1','Singles · Round of 16','Team · Quarter-final · A','Team · Semi-final · SF1','Singles · Third-place play-off','Doubles · Final'];
+const roundFixtures=stages.map((stage,i)=>winner({...fixture,id:'round-'+i,stage},new Date(declared-i*60000).toISOString()));
+const ranked=publication.completedResultFixtures(roundFixtures,events,now);
+assert.deepEqual(ranked.map(m=>m.id),['round-5','round-4','round-3','round-2','round-1','round-0']);
+assert.deepEqual([...roundFixtures].sort(publication.compareCompletedRounds).map(m=>m.id),ranked.map(m=>m.id));
+const newerFinal=winner({...fixture,id:'new-final',stage:'Team · Final'},new Date(declared+60000).toISOString());
+assert.equal(publication.completedResultFixtures([...roundFixtures,newerFinal],events,now)[0].id,'new-final');
+assert.equal(roundFixtures[0].id,'round-0');
+console.log('Passed final-first round ordering regardless of declaration time and newest-first ordering within the same round.');
