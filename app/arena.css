@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Sports ticker tape (home) and the site footer.
+   Uses Anton + Instrument Serif, loaded in app/layout.tsx.
+   ========================================================================== */
+:root{--arena-display:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;--arena-serif:var(--font-arena-serif),Georgia,serif;--arena-maroon:#801d35}
+#main{overflow-x:clip}
+
+/* ---------- Ticker tape under the home hero ---------- */
+.hero:has(+.arena-tape){padding-bottom:20px}
+.arena-tape{position:relative;z-index:2;overflow:hidden;background:var(--gold);color:var(--dark);border-block:3px solid var(--dark);transform:rotate(-1.2deg);margin:-14px -2% 0;padding:10px 0;box-shadow:0 10px 0 #08271e22}
+.arena-tape>div{display:flex;width:max-content;animation:arena-tape 40s linear infinite}
+.arena-tape span{font:400 26px/1 var(--arena-display);letter-spacing:.04em;white-space:nowrap;padding-right:.6em}
+.arena-tape i{font-style:normal;color:var(--arena-maroon);margin:0 .35em}
+
+/* ---------- Footer ---------- */
+footer.site-footer{position:relative;overflow:hidden;background:#082e24;color:#f7f4e9;padding:0 max(24px,4vw)}
+footer.site-footer::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.5' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.site-footer>*{position:relative;max-width:1248px;margin-inline:auto}
+.site-footer a{transition:color .2s}
+
+.sf-band{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px 0;border-bottom:1px solid #ffffff1f}
+.sf-tagline{margin:0;font:400 clamp(28px,3.2vw,44px)/1 var(--arena-display);letter-spacing:.01em;text-transform:uppercase}
+.sf-tagline em{font:italic 400 1.12em/1 var(--arena-serif);text-transform:none;color:var(--gold);letter-spacing:0}
+.sf-band-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sf-pill{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 22px;border:1px solid #f7f4e966;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.sf-pill:hover{border-color:var(--gold);color:var(--gold)}
+.sf-pill-gold{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.sf-pill-gold:hover{background:#e6c785;color:var(--dark)}
+.sf-dot{width:8px;height:8px;border-radius:50%;background:var(--arena-maroon);box-shadow:0 0 0 0 #801d3599;animation:sf-pulse 1.8s infinite}
+
+.sf-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:40px;padding:48px 0 40px}
+.sf-logo{display:inline-block;font:400 58px/.9 var(--arena-display);letter-spacing:.01em;color:#f7f4e9}
+.sf-logo span{display:block;font-size:.42em;color:var(--gold);letter-spacing:.3em;margin-top:6px}
+.sf-brand p{max-width:330px;margin:16px 0 18px;font:italic 400 18px/1.4 var(--arena-serif);color:#d5dfd7}
+.sf-insta{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff12;font-size:14px;font-weight:700;color:var(--gold)}
+.sf-insta:hover{background:#ffffff22;color:#f2d896}
+.sf-col{display:flex;flex-direction:column;align-items:flex-start}
+.sf-head{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--arena-maroon)}
+.sf-col a{display:flex;align-items:center;min-height:40px;font-size:14px;color:#e8eee6}
+.sf-col a:hover{color:var(--gold)}
+.sf-col a::before{content:'';width:0;height:1px;background:var(--gold);margin-right:0;transition:width .2s,margin .2s}
+.sf-col a:hover::before{width:12px;margin-right:8px}
+.sf-crest{width:62px;height:62px;object-fit:contain;filter:brightness(0) invert(1);margin:4px 0 12px}
+.sf-inst p{margin:0;font-size:14px;line-height:1.75;color:#d5dfd7}
+
+.sf-giant{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:14px 0 6px;border-top:1px solid #ffffff1f;user-select:none;pointer-events:none}
+.sf-giant span{font:400 min(13.5vw,205px)/.85 var(--arena-display);letter-spacing:.01em;white-space:nowrap}
+.sf-giant-word{color:transparent;-webkit-text-stroke:1.5px #d6b46a88}
+.sf-giant-year{color:var(--gold)}
+.sf-giant i{font:normal 400 min(6vw,96px)/1 Arial,sans-serif;color:var(--arena-maroon);animation:arena-spin 22s linear infinite}
+
+.sf-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:16px 0 20px;border-top:1px solid #ffffff1f;font-size:12px;letter-spacing:.04em;color:#c9d4cb}
+.sf-bottom .codixly-credit{min-height:32px}
+.sf-top{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #ffffff33;font-weight:700;color:#f7f4e9}
+.sf-top:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- Motion ---------- */
+@keyframes arena-tape{to{transform:translateX(-50%)}}
+@keyframes arena-spin{to{transform:rotate(360deg)}}
+@keyframes sf-pulse{70%{box-shadow:0 0 0 8px #801d3500}100%{box-shadow:0 0 0 0 #801d3500}}
+@media (prefers-reduced-motion:reduce){.arena-tape>div,.sf-giant i,.sf-dot{animation:none}}
+
+/* ---------- Tablet ---------- */
+@media (max-width:980px){
+ .sf-grid{grid-template-columns:1fr 1fr;gap:36px 28px}
+ .sf-brand{grid-column:1/-1}
+ .sf-inst{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 16px}
+ .sf-inst .sf-head{flex-basis:100%}
+ .sf-crest{margin:0}
+}
+/* ---------- Phone ---------- */
+@media (max-width:700px){
+ .arena-tape{margin-top:-8px}
+ .arena-tape span{font-size:19px}
+ footer.site-footer{padding:0 20px}
+ .sf-band{flex-direction:column;align-items:stretch;gap:18px;padding:28px 0}
+ .sf-tagline{font-size:30px}
+ .sf-band-actions{display:grid;grid-template-columns:1fr 1fr}
+ .sf-pill{justify-content:center;padding:0 12px}
+ .sf-grid{gap:30px 20px;padding:32px 0 28px}
+ .sf-logo{font-size:52px}
+ .sf-brand p{font-size:17px}
+ .sf-col a{min-height:44px}
+ .sf-giant{gap:6px}
+ .sf-giant span{font-size:14vw}
+ .sf-giant i{font-size:8vw}
+ .sf-giant-word{-webkit-text-stroke-width:1px}
+ .sf-bottom{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
+ .sf-top{margin-top:8px}
+}
+@media print{footer.site-footer{display:none!important}}
