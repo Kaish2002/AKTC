@@ -1,13 +1,38 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
-import {Headset,Phone,X} from 'lucide-react';
+import {Copy,Headset,Phone,X} from 'lucide-react';
 
 const PHONE_DISPLAY='+91 76689 76917';
+const PHONE_TEL='tel:+917668976917';
+const PHONE_RAW='+917668976917';
 
 export function SupportContact(){
  const ref=useRef<HTMLDetailsElement>(null);
  const [lift,setLift]=useState(0);
+ const [note,setNote]=useState('');
+
+ const copyNumber=async()=>{
+  try{await navigator.clipboard.writeText(PHONE_RAW);return true;}catch{return false;}
+ };
+
+ // Some in-app browsers (Instagram, Facebook, etc.) silently ignore tel: links.
+ // Try the link, then if the page never lost focus, copy the number and say so.
+ const onCall=()=>{
+  setNote('');
+  let left=false;
+  const mark=()=>{left=true;};
+  window.addEventListener('blur',mark,{once:true});
+  document.addEventListener('visibilitychange',mark,{once:true});
+  window.setTimeout(async()=>{
+   window.removeEventListener('blur',mark);document.removeEventListener('visibilitychange',mark);
+   if(left||document.hidden)return;
+   const ok=await copyNumber();
+   setNote(ok?`Your browser didn't open the dialer, so we copied ${PHONE_DISPLAY}. Paste it in your Phone app, or open this page in Chrome or Safari.`:`Your browser didn't open the dialer. Dial ${PHONE_DISPLAY}, or open this page in Chrome or Safari.`);
+  },1200);
+ };
+
+ const onCopy=async()=>{setNote(await copyNumber()?'Number copied.':`Dial ${PHONE_DISPLAY}`);};
 
  // Close on outside tap and Escape.
  useEffect(()=>{
@@ -46,13 +71,14 @@ export function SupportContact(){
    <p className="sc-lede">Lost, late, or stuck on a fixture? Contact Arif for Olympia enquiries.</p>
    <div className="sc-ticket">
     <Image className="sc-avatar" src="/support/arif.webp" alt="Arif" width={160} height={160} sizes="56px"/>
-    <div><span className="sc-label">Your contact</span><strong className="sc-name">Arif</strong><span className="support-phone">{PHONE_DISPLAY}</span></div>
+    <div><span className="sc-label">Your contact</span><strong className="sc-name">Arif</strong><span className="sc-phone-row"><a className="support-phone" href={PHONE_TEL}>{PHONE_DISPLAY}</a><button type="button" className="sc-copy" onClick={onCopy} aria-label="Copy Arif's number"><Copy size={14} aria-hidden="true"/></button></span></div>
     <span className="sc-ticket-star" aria-hidden="true">✳</span>
    </div>
    <div className="support-actions">
     <a className="sc-wa" href="https://wa.me/917668976917" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Arif (opens in a new tab)"><WhatsAppIcon/>WhatsApp Arif</a>
-    <a className="sc-call" href="tel:+917668976917"><Phone size={18} aria-hidden="true"/>Call Arif</a>
+    <a className="sc-call" href={PHONE_TEL} onClick={onCall}><Phone size={18} aria-hidden="true"/>Call Arif</a>
    </div>
+   <p className="sc-note" role="status" aria-live="polite">{note}</p>
   </section>
  </details>;
 }

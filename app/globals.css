@@ -234,8 +234,14 @@ footer{background:#082e24;color:#f7f4e9;padding:52px max(24px,4vw) 0}.footer-top
 .sc-avatar{flex:0 0 60px;width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center 30%;background:var(--gold);border:3px solid var(--green);box-shadow:0 0 0 2px var(--gold);transform:rotate(-4deg)}
 .sc-label{display:block;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .sc-name{display:block;font:400 26px/1.05 var(--arena-display,var(--display));text-transform:uppercase;letter-spacing:.02em;color:var(--green)}
-.support-phone{display:block;margin-top:2px;font-size:15px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.support-phone{display:inline-block;font-size:15px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .sc-ticket-star{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:400 44px/1 Arial,sans-serif;color:var(--arena-maroon,#801d35);opacity:.9}
+.sc-phone-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.support-phone{color:var(--ink);text-decoration:underline;text-decoration-color:#d6b46a;text-underline-offset:3px}
+.sc-copy{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--green);position:relative;z-index:1}
+.sc-copy:hover{border-color:var(--green)}
+.support-contact-card .sc-note{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--gold)}
+.support-contact-card .sc-note:empty{display:none}
 .support-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .support-actions a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-size:14px;font-weight:700;transition:transform .15s,background .15s}
 .support-actions a:hover{transform:translateY(-2px)}
