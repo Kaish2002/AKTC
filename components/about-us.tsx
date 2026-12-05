@@ -7,11 +7,11 @@ const serif=Instrument_Serif({weight:'400',style:['italic'],subsets:['latin'],di
 const tones=['gold','maroon','pitch','cream'] as const;
 const nameRoll=[...coreTeam.map(m=>m.name||'Core Member'),'Batch of 2022'];
 function TeamSection(){return <section id="core-team" className={'team-x '+anton.variable+' '+serif.variable} aria-labelledby="team-x-title">
- <div className="team-x-rail" aria-hidden="true"><div>{[0,1].map(r=><span key={r}>CORE TEAM <i>✳</i> OLYMPIA 2026 <i>✳</i> THE STARTING SEVEN <i>✳</i> AKTC · AMU <i>✳</i> </span>)}</div></div>
+ <div className="team-x-rail" aria-hidden="true"><div>{[0,1].map(r=><span key={r}>CORE TEAM <i>✳</i> OLYMPIA 2026 <i>✳</i> THE CORE TEAM <i>✳</i> AKTC · AMU <i>✳</i> </span>)}</div></div>
  <div className="container team-x-inner">
   <header className="team-x-head">
-   <div><span className="team-x-kicker">THE ENERGY BEHIND THE EVENT · SQUAD SHEET 2026</span><h2 id="team-x-title"><span className="team-x-line">THE</span><span className="team-x-line team-x-line-serif">starting</span><span className="team-x-line team-x-line-big">SEVEN<sup>07</sup></span></h2></div>
-   <div className="team-x-note"><span className="team-x-stamp" aria-hidden="true"><b>07</b>CORE<br/>TEAM</span><p>Seven people. Nine days. One arena. The squad that turned a batch idea into Olympia.</p></div>
+   <div><span className="team-x-kicker">THE ENERGY BEHIND THE EVENT · SQUAD SHEET 2026</span><h2 id="team-x-title"><span className="team-x-line">THE</span><span className="team-x-line team-x-line-serif">starting</span><span className="team-x-line team-x-line-big">THREE<sup>03</sup></span></h2></div>
+   <div className="team-x-note"><span className="team-x-stamp" aria-hidden="true"><b>03</b>CORE<br/>TEAM</span><p>Three people. Nine days. One arena. The squad that turned a batch idea into Olympia.</p></div>
   </header>
   <ol className="team-x-grid">{coreTeam.map((member,index)=>{const no=String(index+1).padStart(2,'0');const name=member.name||'Core Member';return <li className={'team-x-card tone-'+tones[index%tones.length]} key={member.cutout}>
    <figure>
@@ -32,14 +32,14 @@ export function AboutUs(){return <div className="about-us">
  <TeamSection/>
  <section className="container about-purpose"><div><span className="eyebrow">WHY WE COME TOGETHER</span><h2>FOR THE GAME.<br/><em>FOR OUR CAMPUS.</em></h2></div><div><p>From the first fixture to the final cheer, Olympia is a celebration of participation, teamwork and respect. Every sport is another chance to connect beyond the classroom.</p><div className="about-purpose-links"><Link className="button" href="/sports">Explore the sports</Link><Link className="button outline" href="/schedule">See the schedule ↗</Link></div></div></section>
  </div>;}
-export function AboutPreview(){const head=coreTeam.find(m=>m.name==='Arif')||coreTeam[0];const rest=coreTeam.filter(m=>m!==head);const hand=[...rest.slice(0,3),head,...rest.slice(3)];return <section className={'people-play '+anton.variable+' '+serif.variable} aria-labelledby="people-play-title">
+export function AboutPreview(){const head=coreTeam.find(m=>m.name==='Arif')||coreTeam[0];const hand=coreTeam;const center=(hand.length-1)/2;return <section className={'people-play '+anton.variable+' '+serif.variable} aria-labelledby="people-play-title">
  <div className="people-play-copy">
   <span className="people-play-kicker"><i aria-hidden="true">✳</i> BATCH OF 2022 · AKTC</span>
   <h2 id="people-play-title"><span>THE PEOPLE</span><em>behind</em><span>THE PLAY<b>.</b></span></h2>
-  <p>A shared vision. A collective effort. Seven people bringing Olympia to life, led by our Core Head.</p>
-  <div className="people-play-actions"><Link className="people-play-cta" href="/about#core-team">Meet the team <span aria-hidden="true">↗</span></Link><span className="people-play-count"><strong>07</strong>CORE<br/>MEMBERS</span></div>
+  <p>A shared vision. A collective effort. Three people bringing Olympia to life, led by our Core Head.</p>
+  <div className="people-play-actions"><Link className="people-play-cta" href="/about#core-team">Meet the team <span aria-hidden="true">↗</span></Link><span className="people-play-count"><strong>03</strong>CORE<br/>MEMBERS</span></div>
  </div>
- <div className="people-play-hand" aria-hidden="true">{hand.map((m,i)=>{const isHead=m===head;return <div key={m.cutout} className={'people-play-card'+(isHead?' is-head':'')} style={{'--i':i-3,zIndex:10-Math.abs(i-3)} as React.CSSProperties}>
+ <div className="people-play-hand" aria-hidden="true">{hand.map((m,i)=>{const isHead=m===head;return <div key={m.cutout} className={'people-play-card'+(isHead?' is-head':'')} style={{'--i':i-center,zIndex:10-Math.abs(i-center)} as React.CSSProperties}>
   <Image src={m.cutout} alt="" fill sizes="(max-width: 600px) 30vw, 200px"/>
   <span className="people-play-name">{m.name||'Core'}</span>
   {isHead&&<span className="people-play-head"><i>C</i>CORE HEAD</span>}
