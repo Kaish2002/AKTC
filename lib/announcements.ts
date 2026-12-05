@@ -10,3 +10,8 @@ export const festivalAnnouncement = {
   imageHeight: 1402,
   imageAlt: 'Olympia 2026 Sports Week poster for Ajmal Khan Tibbiya College, Aligarh Muslim University, with illustrated cricket, football, badminton and volleyball players. 5–13 December 2026, Aligarh, India. Time to be announced. Organised by Batch of 2022, AKTC.',
 } as const;
+
+export const resultPosters:Record<string,{src:string;alt:string;width:number;height:number}>={
+ 'dec05002-0000-4000-8000-000000000001':{src:'/posters/volleyball-match-a-2023-result.png',width:2160,height:2700,alt:'Match A, boys’ volleyball, 5 December 2026: 2023 beat Teachers 2–0. Set scores 15–6 and 15–12. 2023 advance to semifinal 1 at 2:00 PM against the winner of Match D.'},
+ 'dec05002-0000-4000-8000-000000000002':{src:'/posters/volleyball-match-b-2022-result.png',width:2160,height:2700,alt:'Match B, boys’ volleyball, 5 December 2026: 2022 beat 2025 2–0. Set scores 15–5 and 15–6. 2022 advance to semifinal 2 at 2:50 PM against the winner of Match C.'},
+};

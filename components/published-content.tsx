@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
+import {resultPosters} from '@/lib/announcements';
 import {completedResultFixtures} from '@/lib/published-results';
 import {TournamentResult} from './tournament-result';
 import {useEffect,useRef,useState} from 'react';
@@ -11,7 +12,7 @@ import {usePublicContent} from './event-provider';
 import {Empty} from './ui';
 export function PublishedNotices({compact=false}:{compact?:boolean}){
  const {announcements}=usePublicContent();const list=compact?announcements.slice(0,3):announcements;
- return list.length?<div className="published-notices">{list.map(n=><article className="notice" key={n.id}><span className="eyebrow">{n.pinned?'PINNED · ':''}<time dateTime={n.published_at}>{new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium'}).format(new Date(n.published_at))}</time></span><h2>{n.title}</h2><p className="notice-body">{n.body}</p></article>)}</div>:null;
+ return list.length?<div className="published-notices">{list.map(n=><article className="notice" id={'notice-'+n.id} key={n.id}><span className="eyebrow">{n.pinned?'PINNED · ':''}<time dateTime={n.published_at}>{new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium'}).format(new Date(n.published_at))}</time></span><h2>{n.title}</h2>{resultPosters[n.id]&&<a className={'notification-result-poster'+(compact?' is-compact':'')} href={compact?'/announcements#notice-'+n.id:resultPosters[n.id].src} target={compact?undefined:'_blank'} rel={compact?undefined:'noopener noreferrer'} aria-label={compact?'View result poster: '+n.title:'Open full-size result poster: '+n.title}><Image src={resultPosters[n.id].src} alt={resultPosters[n.id].alt} width={resultPosters[n.id].width} height={resultPosters[n.id].height} sizes={compact?'(max-width: 700px) 90vw, 360px':'(max-width: 700px) 90vw, 650px'}/></a>}<p className="notice-body">{n.body}</p>{resultPosters[n.id]&&!compact&&<a className="button outline" href={resultPosters[n.id].src} download>Download result poster</a>}</article>)}</div>:null;
 }
 export function PublishedResults({champions=false,initialNow}:{champions?:boolean;initialNow:number}){
  const {results,matches,events}=usePublicContent();const [now,setNow]=useState(initialNow);const router=useRouter();useEffect(()=>{const clock=setInterval(()=>setNow(Date.now()),1000);const refresh=setInterval(()=>{if(document.visibilityState==='visible')router.refresh();},10000);return()=>{clearInterval(clock);clearInterval(refresh);};},[router]);const [category,setCategory]=useState('All');const [sport,setSport]=useState('All');
