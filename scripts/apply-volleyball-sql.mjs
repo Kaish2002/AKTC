@@ -1,6 +1,7 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const chessRound1=process.argv.includes('--chess-round-one');
 const carromDoubles=process.argv.includes('--carrom-doubles');
 const matchCNotice=process.argv.includes('--match-c-notice');
 const resultNotices=process.argv.includes('--result-notices');
@@ -12,7 +13,7 @@ const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -23,8 +24,14 @@ try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(carromDoubles){
+ if(!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(chessRound1){
+ const {rows}=await client.query("select team_a,team_b,stage,score_summary,venue from public.olympia_matches where published and id in ('dec05005-0000-4000-8000-000000000001','dec05005-0000-4000-8000-000000000002','dec05005-0000-4000-8000-000000000003','dec05005-0000-4000-8000-000000000004') order by id");
+ const expected=[['Rahila','Fairy'],['Adeeba','Atiya'],['Sadia','Mantasha'],['Namra','Maria']];
+ if(rows.length!==4)throw Error('Chess results missing');
+ for(let i=0;i<rows.length;i++){const r=rows[i],score=JSON.parse(r.score_summary.slice('OLYMPIA_SCORE:'.length));if(r.team_a!==expected[i][0]||r.team_b!==expected[i][1]||score.outcome!=='a'||score.verified!==true||!r.stage.includes('Round 1')||r.venue!=='COLLEGE ROOM NO 26')throw Error('Chess Round 1 verification failed');}
+ console.log('Four verified Chess Singles Round 1 results published: Rahila, Adeeba, Sadia and Namra winners.');
+ }else if(carromDoubles){
  const {rows}=await client.query("select id,match_status,score_summary from public.olympia_matches where published and id in ('dec05004-0000-4000-8000-000000000001','dec05004-0000-4000-8000-000000000002') order by id");
  const result=JSON.parse(rows[0]?.score_summary?.slice('OLYMPIA_SCORE:'.length)||'{}');
  if(rows.length!==2||result.outcome!=='a'||result.verified!==true||rows[1].match_status!=='live')throw Error('Carrom doubles verification failed');
