@@ -8,6 +8,6 @@ export const coreTeam:CoreMember[]=[
  {name:null,image:'/core-team/03-core-member.jpeg',cutout:'/core-team/03-core-member-cutout.webp',position:'48% 35%'},
  {name:'Ryaan',image:'/core-team/04-ryaan.jpeg',cutout:'/core-team/04-ryaan-cutout.webp',position:'65% 35%'},
  {name:null,image:'/core-team/05-core-member.jpeg',cutout:'/core-team/05-core-member-cutout-v2.webp',position:'44% 35%'},
- {name:'Faizan',image:'/core-team/06-core-member.jpeg',cutout:'/core-team/06-faizan-cutout-v3.webp',position:'55% 35%'},
- {name:'Arif',image:'/core-team/07-arif.jpeg',cutout:'/core-team/07-arif-cutout.webp',position:'50% 40%'},
+ {name:'Arif',image:'/core-team/06-core-member.jpeg',cutout:'/core-team/06-arif-cutout-v2.webp',position:'55% 35%'},
+ {name:'Faizan',image:'/core-team/07-arif.jpeg',cutout:'/core-team/07-faizan-cutout-v3.webp',position:'50% 40%'},
 ];
