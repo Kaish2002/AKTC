@@ -1,6 +1,7 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const matchDSf1Notices=process.argv.includes('--match-d-sf1-notices');
 const sf2Notice=process.argv.includes('--sf2-notice');
 const carromFinal=process.argv.includes('--carrom-final');
 const chessRound1=process.argv.includes('--chess-round-one');
@@ -15,7 +16,7 @@ const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -26,8 +27,12 @@ try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(sf2Notice){
+ if(!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(matchDSf1Notices){
+ const {rows:[notices]}=await client.query("select count(*)::int as count from public.olympia_announcements where published and id in ('dec05002-0000-4000-8000-000000000005','dec05002-0000-4000-8000-000000000006')");
+ if(notices.count!==2)throw Error('Match D and Semifinal 1 notification verification failed');
+ console.log('Match D and Semifinal 1 notifications published; match data unchanged.');
+ }else if(sf2Notice){
  const {rows:[notice]}=await client.query("select count(*)::int as count from public.olympia_announcements where published and id='dec05002-0000-4000-8000-000000000004'");
  if(notice.count!==1)throw Error('Semifinal 2 notification verification failed');
  console.log('Semifinal 2 victory notification published; match data unchanged.');
