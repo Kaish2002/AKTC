@@ -202,3 +202,20 @@ footer{background:#082e24;color:#f7f4e9;padding:52px max(24px,4vw) 0}.footer-top
 .sport-results-group[open]>summary{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid color-mix(in srgb,var(--game-accent) 25%,white)}
 .sport-results-group[open]>summary .sport-results-chevron{transform:rotate(180deg)}
 .sport-results-group .fixture-results{margin-top:0}
+
+.home-schedule-intro{font-weight:700;color:var(--green);margin-bottom:20px}
+.support-contact{position:fixed;right:24px;bottom:24px;z-index:30;color:var(--ink)}
+.support-contact>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:48px;padding:12px 18px;border:1px solid var(--gold);border-radius:999px;background:var(--green);color:white;font-weight:700;box-shadow:0 4px 18px #08271e30}
+.support-contact>summary::-webkit-details-marker{display:none}
+.support-contact>summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.support-contact[open] .support-chevron{transform:rotate(180deg)}
+.support-contact-card{position:absolute;bottom:calc(100% + 12px);right:0;width:min(320px,calc(100vw - 32px));max-height:65dvh;overflow:auto;padding:24px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;background:var(--bg);box-shadow:0 8px 32px #08271e30}
+.support-contact-card h2{font-size:30px;margin:10px 0 16px}
+.support-contact-card p{font-size:14px;color:var(--muted)}
+.support-contact-card strong,.support-phone{display:block}
+.support-phone{font-size:15px;margin:3px 0 16px}
+.support-actions{display:grid;gap:10px}
+.support-actions a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border:1px solid var(--green);border-radius:6px;font-size:14px;font-weight:700;color:var(--green)}
+.support-actions a:first-child{background:var(--green);color:white}
+@media(max-width:850px){.support-contact{right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+@media print{.support-contact{display:none}}

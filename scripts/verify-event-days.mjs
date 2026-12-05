@@ -41,3 +41,14 @@ const newerFinal=winner({...fixture,id:'new-final',stage:'Team · Final'},new Da
 assert.equal(publication.completedResultFixtures([...roundFixtures,newerFinal],events,now)[0].id,'new-final');
 assert.equal(roundFixtures[0].id,'round-0');
 console.log('Passed final-first round ordering regardless of declaration time and newest-first ordering within the same round.');
+
+const homeSchedule=load('lib/home-schedule.ts',{'./event-days':helpers});
+assert.equal(homeSchedule.homeScheduleDay(events,now),6);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-05T18:30:00Z')),7);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-01T06:00:00Z')),5);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-13T06:00:00Z')),null);
+const planned=[{...events[0],start:6,end:6,status:'cancelled'},{...events[0],start:7,end:7,status:'completed'},{...events[0],start:8,end:10,status:'scheduled'}];
+assert.equal(homeSchedule.homeScheduleDay(planned,now),8);
+assert.equal(homeSchedule.homeScheduleDay(planned,Date.parse('2026-12-08T06:00:00Z')),9);
+assert.equal(homeSchedule.homeScheduleDay([],now),null);
+console.log('Passed homepage tomorrow selection, IST midnight rollover, skipped empty/cancelled/completed days, ongoing event windows and festival end.');
