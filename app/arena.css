@@ -1,134 +1,91 @@
 /* ==========================================================================
-   ARENA LAYER: the poster language of "The Starting Seven" carried site-wide.
-   Condensed Anton display type, Instrument Serif italic accents, ticker tape,
-   outlined numerals and offset "printed" shadows. Loaded after globals.css.
+   Sports ticker tape (home) and the site footer.
+   Uses Anton + Instrument Serif, loaded in app/layout.tsx.
    ========================================================================== */
-:root{--display:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;--serif:var(--font-arena-serif),Georgia,serif;--maroon:#801d35}
-#main,footer{overflow-x:clip}
-body{font-synthesis:none}
-h1,h2,.wordmark,.footer-logo{font-weight:400;letter-spacing:.005em;line-height:.95}
-.sport-card-copy h3,.date-tabs button strong,.mobile-menu nav a{font-weight:400;letter-spacing:.01em}
-.hero-title>span,.hero-copy h2{font-weight:400;letter-spacing:.01em}
+:root{--arena-display:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;--arena-serif:var(--font-arena-serif),Georgia,serif;--arena-maroon:#801d35}
+#main{overflow-x:clip}
 
-/* Italic serif accents: every <em> in a display heading becomes a gold/green script word */
-.page-heading h1 em,.section-heading h2 em{font-family:var(--serif);font-style:italic;text-transform:lowercase;letter-spacing:0;font-weight:400;font-size:1.08em}
-
-/* ---------- Header ---------- */
-.wordmark{transform:none;letter-spacing:.02em}
-.wordmark span{transform:none}
-.desktop-nav a{position:relative}
-.desktop-nav>a:not([aria-current=page])::after,.mega-parent>a:not([aria-current=page])::after{content:'';position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .3s}
-.desktop-nav>a:hover::after,.mega-parent>a:hover::after{transform:scaleX(1);transform-origin:left}
-
-/* ---------- Home hero ---------- */
-.hero-title>span.hero-kicker{display:inline-flex;align-items:baseline;gap:.25em;color:var(--bg)}
-.hero-kicker i{font:italic 400 1.25em/1 var(--serif);color:var(--gold);letter-spacing:0}
-.hero-title h1{font-size:clamp(120px,24vw,370px);line-height:.82;letter-spacing:.01em;margin-top:2px}
-.title-star{display:inline-block;animation:arena-spin 18s linear infinite}
-.hero-copy h2{font-size:clamp(34px,4vw,60px);line-height:.95}
-.hero-copy h2 em{font:italic 400 1.1em/1 var(--serif);letter-spacing:0;text-transform:lowercase}
-.hero-ball{animation:arena-roll 14s linear infinite}
-.hero-date strong{font-family:var(--display);font-weight:400}
-
-/* ---------- Ticker tape (shared) ---------- */
+/* ---------- Ticker tape under the home hero ---------- */
+.hero:has(+.arena-tape){padding-bottom:20px}
 .arena-tape{position:relative;z-index:2;overflow:hidden;background:var(--gold);color:var(--dark);border-block:3px solid var(--dark);transform:rotate(-1.2deg);margin:-14px -2% 0;padding:10px 0;box-shadow:0 10px 0 #08271e22}
 .arena-tape>div{display:flex;width:max-content;animation:arena-tape 40s linear infinite}
-.arena-tape span{font:400 26px/1 var(--display);letter-spacing:.04em;white-space:nowrap;padding-right:.6em}
-.arena-tape i{font-style:normal;color:var(--maroon);margin:0 .35em}
+.arena-tape span{font:400 26px/1 var(--arena-display);letter-spacing:.04em;white-space:nowrap;padding-right:.6em}
+.arena-tape i{font-style:normal;color:var(--arena-maroon);margin:0 .35em}
 
-/* ---------- Home sections: numbered like a match programme ---------- */
-.minimal-home{counter-reset:arena-sec}
-.minimal-home>.section .section-heading h2{counter-increment:arena-sec;display:flex;align-items:flex-start;gap:14px;font-size:clamp(48px,6vw,88px)}
-.minimal-home>.section .section-heading h2::before{content:counter(arena-sec,decimal-leading-zero);font:italic 400 .36em/1 var(--serif);color:var(--maroon);letter-spacing:0;margin-top:.3em;border-top:2px solid currentColor;padding-top:4px}
-.section-heading h2{font-size:clamp(40px,5vw,72px)}
-.section-heading>a{border-bottom:2px solid var(--gold);transition:gap .2s,color .2s}
-.section-heading>a:hover{color:var(--green)}
+/* ---------- Footer ---------- */
+footer.site-footer{position:relative;overflow:hidden;background:#082e24;color:#f7f4e9;padding:0 max(24px,4vw)}
+footer.site-footer::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.5' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.site-footer>*{position:relative;max-width:1248px;margin-inline:auto}
+.site-footer a{transition:color .2s}
 
-/* Live panel */
-.home-live-panel h2{font-size:clamp(38px,4vw,58px)}
-.home-live-panel{position:relative;overflow:hidden}
-.home-live-panel::after{content:'LIVE';position:absolute;right:-10px;bottom:-34px;font:400 150px/1 var(--display);color:transparent;-webkit-text-stroke:1px #064e3b22;pointer-events:none}
+.sf-band{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px 0;border-bottom:1px solid #ffffff1f}
+.sf-tagline{margin:0;font:400 clamp(28px,3.2vw,44px)/1 var(--arena-display);letter-spacing:.01em;text-transform:uppercase}
+.sf-tagline em{font:italic 400 1.12em/1 var(--arena-serif);text-transform:none;color:var(--gold);letter-spacing:0}
+.sf-band-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sf-pill{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 22px;border:1px solid #f7f4e966;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.sf-pill:hover{border-color:var(--gold);color:var(--gold)}
+.sf-pill-gold{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.sf-pill-gold:hover{background:#e6c785;color:var(--dark)}
+.sf-dot{width:8px;height:8px;border-radius:50%;background:var(--arena-maroon);box-shadow:0 0 0 0 #801d3599;animation:sf-pulse 1.8s infinite}
 
-/* ---------- Sport cards: trading-card feel ---------- */
-.sport-card{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.card-art{box-shadow:0 0 0 var(--dark);transition:box-shadow .35s cubic-bezier(.2,.8,.2,1),transform .35s cubic-bezier(.2,.8,.2,1)}
-.sport-card:hover .card-art,.sport-card:focus-visible .card-art{transform:translate(-5px,-5px) rotate(-.6deg);box-shadow:10px 10px 0 var(--dark)}
-.sport-card.tone-3:hover .card-art{box-shadow:10px 10px 0 var(--gold)}
-.card-no{position:absolute;right:14px;bottom:-14px;z-index:3;font:400 120px/1 var(--display);-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px currentColor;opacity:.55;pointer-events:none;mix-blend-mode:normal;transition:opacity .3s,transform .35s}
-.sport-card:hover .card-no{opacity:.9;transform:translateY(-8px)}
-.card-art .sport-art{position:relative;z-index:2}
-.sport-card-copy h3{font-size:38px;line-height:1;margin:6px 0 4px;transition:color .2s}
-.sport-card:hover .sport-card-copy h3{color:var(--green)}
-.sport-card-copy p{font:italic 400 17px/1.2 var(--serif);text-transform:none;color:var(--muted)}
-.sport-card-copy p::first-letter{text-transform:uppercase}
-.card-fee{display:inline-block;margin-top:10px;padding:3px 8px;background:var(--green);color:var(--bg)!important;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.sf-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:40px;padding:48px 0 40px}
+.sf-logo{display:inline-block;font:400 58px/.9 var(--arena-display);letter-spacing:.01em;color:#f7f4e9}
+.sf-logo span{display:block;font-size:.42em;color:var(--gold);letter-spacing:.3em;margin-top:6px}
+.sf-brand p{max-width:330px;margin:16px 0 18px;font:italic 400 18px/1.4 var(--arena-serif);color:#d5dfd7}
+.sf-insta{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff12;font-size:14px;font-weight:700;color:var(--gold)}
+.sf-insta:hover{background:#ffffff22;color:#f2d896}
+.sf-col{display:flex;flex-direction:column;align-items:flex-start}
+.sf-head{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--arena-maroon)}
+.sf-col a{display:flex;align-items:center;min-height:40px;font-size:14px;color:#e8eee6}
+.sf-col a:hover{color:var(--gold)}
+.sf-col a::before{content:'';width:0;height:1px;background:var(--gold);margin-right:0;transition:width .2s,margin .2s}
+.sf-col a:hover::before{width:12px;margin-right:8px}
+.sf-crest{width:62px;height:62px;object-fit:contain;filter:brightness(0) invert(1);margin:4px 0 12px}
+.sf-inst p{margin:0;font-size:14px;line-height:1.75;color:#d5dfd7}
 
-/* ---------- Schedule ---------- */
-.date-tabs{border-width:2px;border-color:var(--ink)}
-.date-tabs button strong{font-size:40px}
-.date-tabs button{transition:background .2s,color .2s}
-.date-tabs button:hover:not([aria-pressed=true]){background:#d6b46a33}
-.date-tabs button[aria-pressed=true]{background:var(--dark);color:var(--gold);box-shadow:inset 0 -5px 0 var(--gold)}
+.sf-giant{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:14px 0 6px;border-top:1px solid #ffffff1f;user-select:none;pointer-events:none}
+.sf-giant span{font:400 min(13.5vw,205px)/.85 var(--arena-display);letter-spacing:.01em;white-space:nowrap}
+.sf-giant-word{color:transparent;-webkit-text-stroke:1.5px #d6b46a88}
+.sf-giant-year{color:var(--gold)}
+.sf-giant i{font:normal 400 min(6vw,96px)/1 Arial,sans-serif;color:var(--arena-maroon);animation:arena-spin 22s linear infinite}
 
-/* ---------- Inner page headings: poster headers ---------- */
-.page-heading{position:relative}
-.page-heading>.eyebrow{display:inline-flex;align-items:center;gap:12px;color:var(--maroon)}
-.page-heading>.eyebrow::before{content:'';width:36px;height:2px;background:currentColor}
-.page-heading h1{font-size:clamp(72px,11vw,170px);line-height:.88;margin:18px 0 26px}
-.page-heading h1 em{color:var(--green);font-size:1.02em}
-.page-heading>p{font:italic 400 22px/1.35 var(--serif);color:#3b4a41}
-.container.page>.page-heading::after{content:'✳';position:absolute;right:-140px;top:-20px;font:400 220px/1 Arial,sans-serif;color:var(--gold);opacity:.35;animation:arena-spin 30s linear infinite;pointer-events:none}
-
-/* ---------- Sport detail hero ---------- */
-.sport-hero h1{font-size:clamp(64px,8.5vw,130px);line-height:.9;letter-spacing:.01em}
-.sport-hero p{font:italic 400 20px/1.35 var(--serif)}
-
-/* ---------- Empty states & notices ---------- */
-.empty{background:repeating-linear-gradient(-45deg,transparent 0 14px,#d6b46a14 14px 28px),#edeee3;border:2px dashed #b9c0b2}
-.empty h2{font-size:clamp(40px,5vw,64px)}
-.notice h2{font-size:clamp(34px,3.5vw,48px)}
-.notice .button{margin-top:6px}
-
-/* ---------- Fees: big numerals ---------- */
-.fee-card h2,.fee-card h3{font-family:var(--display);font-weight:400;font-size:40px;letter-spacing:.01em}
-.fee-card dd{font-family:var(--display);font-weight:400;letter-spacing:.02em}
-.fee-card>div>strong,.fee-card strong{font:italic 400 18px/1.3 var(--serif);color:var(--maroon)}
-.fee-card{transition:transform .3s,box-shadow .3s}
-.fee-card:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--green)}
-
-/* ---------- 404 ---------- */
-.not-found{position:relative;min-height:60vh}
-.not-found-score{position:absolute;right:0;top:10px;font:400 clamp(160px,26vw,380px)/.85 var(--display);color:transparent;-webkit-text-stroke:2px var(--green);opacity:.25;pointer-events:none}
-.not-found-score b{font-weight:400;-webkit-text-stroke-color:var(--maroon);display:inline-block;animation:arena-roll 6s linear infinite}
-.container.page.not-found::after{display:none}
-
-/* ---------- Footer: giant wordmark ---------- */
-.footer-logo{font-size:64px}
-.footer-giant{display:flex;align-items:center;justify-content:space-between;gap:2vw;border-top:1px solid #ffffff1f;padding:18px 0 4px;overflow:hidden;user-select:none}
-.footer-giant span{font:400 clamp(70px,15vw,250px)/.85 var(--display);letter-spacing:.01em;color:transparent;-webkit-text-stroke:1.5px #d6b46a88}
-.footer-giant span:last-child{color:var(--gold);-webkit-text-stroke:0}
-.footer-giant i{font:normal 400 clamp(40px,7vw,120px)/1 Arial,sans-serif;color:var(--maroon);animation:arena-spin 22s linear infinite}
+.sf-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:16px 0 20px;border-top:1px solid #ffffff1f;font-size:12px;letter-spacing:.04em;color:#c9d4cb}
+.sf-bottom .codixly-credit{min-height:32px}
+.sf-top{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #ffffff33;font-weight:700;color:#f7f4e9}
+.sf-top:hover{border-color:var(--gold);color:var(--gold)}
 
 /* ---------- Motion ---------- */
 @keyframes arena-tape{to{transform:translateX(-50%)}}
 @keyframes arena-spin{to{transform:rotate(360deg)}}
-@keyframes arena-roll{to{transform:rotate(-360deg)}}
-@media (prefers-reduced-motion:reduce){.arena-tape>div,.title-star,.hero-ball,.footer-giant i,.not-found-score b,.container.page>.page-heading::after{animation:none}}
+@keyframes sf-pulse{70%{box-shadow:0 0 0 8px #801d3500}100%{box-shadow:0 0 0 0 #801d3500}}
+@media (prefers-reduced-motion:reduce){.arena-tape>div,.sf-giant i,.sf-dot{animation:none}}
 
-/* ---------- Small screens ---------- */
-@media (max-width:900px){
- .container.page>.page-heading::after{right:-10px;top:-20px;font-size:110px}
- .card-no{font-size:90px}
+/* ---------- Tablet ---------- */
+@media (max-width:980px){
+ .sf-grid{grid-template-columns:1fr 1fr;gap:36px 28px}
+ .sf-brand{grid-column:1/-1}
+ .sf-inst{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 16px}
+ .sf-inst .sf-head{flex-basis:100%}
+ .sf-crest{margin:0}
 }
+/* ---------- Phone ---------- */
 @media (max-width:700px){
- .hero-title h1{font-size:clamp(96px,30vw,200px)}
- .arena-tape span{font-size:19px}
  .arena-tape{margin-top:-8px}
- .page-heading h1{font-size:clamp(56px,17vw,90px)}
- .page-heading>p{font-size:18px}
- .minimal-home>.section .section-heading h2{font-size:52px}
- .section-heading h2{font-size:44px}
- .sport-card-copy h3{font-size:32px}
- .footer-giant span{-webkit-text-stroke-width:1px}
- .sport-hero h1{font-size:clamp(52px,15vw,80px)}
+ .arena-tape span{font-size:19px}
+ footer.site-footer{padding:0 20px}
+ .sf-band{flex-direction:column;align-items:stretch;gap:18px;padding:28px 0}
+ .sf-tagline{font-size:30px}
+ .sf-band-actions{display:grid;grid-template-columns:1fr 1fr}
+ .sf-pill{justify-content:center;padding:0 12px}
+ .sf-grid{gap:30px 20px;padding:32px 0 28px}
+ .sf-logo{font-size:52px}
+ .sf-brand p{font-size:17px}
+ .sf-col a{min-height:44px}
+ .sf-giant{gap:6px}
+ .sf-giant span{font-size:14vw}
+ .sf-giant i{font-size:8vw}
+ .sf-giant-word{-webkit-text-stroke-width:1px}
+ .sf-bottom{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
+ .sf-top{margin-top:8px}
 }
+@media print{footer.site-footer{display:none!important}}
