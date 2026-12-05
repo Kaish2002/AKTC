@@ -2,7 +2,6 @@ import {AboutUs} from '@/components/about-us';
 import {getTeams} from '@/lib/supabase/teams';
 import {indiaDay} from '@/lib/event-days';
 import {notFound} from 'next/navigation';
-import Link from 'next/link';
 import {MatchCentre} from '@/components/ui';
 import {PublishedNotices,PublishedResults,PublishedGallery} from '@/components/published-content';
 const content:Record<string,{title:string;kicker:string;description:string}>={
