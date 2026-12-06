@@ -108,3 +108,15 @@ footer.site-footer::before{content:'';position:absolute;inset:0;pointer-events:n
 .codixly-band-links small{display:block;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#aebdaf}
 .codixly-band-links a>span:nth-child(2){font-size:18px;font-weight:700}
 @media(max-width:800px){.codixly-band{padding:42px 0}.codixly-band-inner{grid-template-columns:1fr;gap:26px}.codixly-band-links a>span:nth-child(2){font-size:16px}}
+
+/* ---------- Header wordmark ---------- */
+.brand-wordmark{display:grid;gap:5px;padding-left:14px;border-left:2px solid var(--line);line-height:1}
+.bw-name{display:flex;align-items:flex-start;gap:3px;font:400 36px/.9 var(--arena-display);letter-spacing:.07em;color:var(--dark);text-transform:uppercase}
+.bw-name sup{font:700 10px/1 Arial,sans-serif;letter-spacing:.04em;color:var(--dark);background:var(--gold);padding:3px 5px 2px;border-radius:3px;margin-top:1px;top:0}
+.bw-sub{display:flex;align-items:center;gap:7px;font:700 8.5px/1 Arial,sans-serif;letter-spacing:.3em;color:var(--green);white-space:nowrap}
+.bw-sub:before{content:'';flex:none;width:16px;height:3px;border-radius:2px;background:var(--gold)}
+.brand-lockup:hover .bw-name{color:var(--green)}
+html[data-theme=cricket] .bw-name sup{background:var(--ball);color:#fff}
+html[data-theme=cricket] .bw-sub:before{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ef6a80 0 12%,var(--ball) 40%,var(--ball-dark))}
+@media(max-width:800px){.brand-wordmark{padding-left:10px;gap:4px}.bw-name{font-size:30px}.bw-sub{font-size:7.5px;letter-spacing:.24em}}
+@media(max-width:360px){.bw-name{font-size:25px}.bw-sub{font-size:6.5px;letter-spacing:.18em}.bw-sub:before{display:none}}
