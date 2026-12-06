@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import ts from 'typescript';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const cricket={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/cricket.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(require,cricket);
-const {applyCricket,inningsScore,oversLabel,cricketSchema}=cricket;
+const {applyCricket,inningsScore,oversLabel,cricketSchema,celebrationKind}=cricket;
+{const b=(runs,extra='none',dismissal='none')=>({striker:'A',nonStriker:'B',bowler:'C',runs,extra,dismissal,outBatter:''});assert.equal(celebrationKind(b(4)),'four');assert.equal(celebrationKind(b(6)),'six');assert.equal(celebrationKind(b(6,'no-ball')),'six');assert.equal(celebrationKind(b(4,'bye')),null);assert.equal(celebrationKind(b(4,'wide')),null);assert.equal(celebrationKind(b(1)),null);assert.equal(celebrationKind(b(0,'none','bowled')),'wicket');assert.equal(celebrationKind(b(1,'wide','run-out')),'wicket');}
 const setup={type:'setup',overs:2,players:3,firstBat:'a'};
 let state=applyCricket(null,setup,'Legacy practice text');
 const ball=(s,runs=0,extra='none',dismissal='none',outBatter='')=>{const score=inningsScore(s,s.innings.length-1);return {type:'ball',ball:{striker:score.striker||(score.batting.some(p=>p.name==='New batter'&&p.dismissal)?'Replacement':'New batter'),nonStriker:score.nonStriker||'Non striker',bowler:score.legal<6?'Faizan':'Rahim',runs,extra,dismissal,outBatter}};};

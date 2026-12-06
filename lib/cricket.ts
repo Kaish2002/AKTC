@@ -53,3 +53,5 @@ export function applyCricket(current:CricketState|null,command:z.infer<typeof cr
  if(score.ended)throw new Error('This innings has ended.');next.innings[index].balls.push(command.ball);inningsScore(next,index);return cricketSchema.parse(next);
 }
 export function cricketSummary(state:CricketState,a:string,b:string){const index=state.innings.length-1;const s=inningsScore(state,index);const batting=index===0?state.firstBat:state.firstBat==='a'?'b':'a';return `${batting==='a'?a:b}: ${s.total}/${s.wickets} (${oversLabel(s.legal)}/${state.overs} ov)${s.target?' · Target '+s.target:''}`;}
+// Moments the public site celebrates: boundaries off the bat (including off a no-ball) and any dismissal.
+export function celebrationKind(ball:Ball):'four'|'six'|'wicket'|null{if(ball.dismissal!=='none')return 'wicket';if(ball.extra==='none'||ball.extra==='no-ball'){if(ball.runs===6)return 'six';if(ball.runs===4)return 'four';}return null;}

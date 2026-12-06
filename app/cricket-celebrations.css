@@ -1,0 +1,31 @@
+/* Four / six / wicket celebrations (components/cricket-celebrations.tsx) */
+.cc-overlay{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
+.cc-burst span{position:absolute;left:var(--sx);bottom:-8vh;font-size:calc(38px*var(--s));line-height:1;
+ animation:cc-throw 2.6s cubic-bezier(.2,.75,.35,1) var(--d) both;will-change:transform,opacity}
+@keyframes cc-throw{
+ 0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}
+ 10%{opacity:1}
+ 55%{transform:translate(calc(var(--x)*.75),var(--y)) rotate(calc(var(--r)*.6)) scale(1)}
+ 100%{transform:translate(var(--x),calc(var(--y)*.2 + 30vh)) rotate(var(--r)) scale(.9);opacity:0}
+}
+.cc-banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;text-align:center;
+ padding:18px 30px 16px;border-radius:18px;border:3px solid #05261a;box-shadow:8px 8px 0 #05261a;max-width:min(92vw,560px);
+ animation:cc-pop 3s cubic-bezier(.2,1.4,.4,1) both}
+.cc-banner strong{font:400 clamp(64px,14vw,150px)/.9 var(--arena-display,Impact),Impact,sans-serif;letter-spacing:.02em}
+.cc-banner span{font:700 13px/1.4 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.cc-four .cc-banner{background:#ffcf3f;color:#05261a}
+.cc-six .cc-banner{background:#c0142f;color:#fff8ec}
+.cc-wicket .cc-banner{background:#05261a;color:#fff8ec;border-color:#c0142f;box-shadow:8px 8px 0 #c0142f}
+.cc-wicket .cc-banner strong{color:#ff5a72}
+@keyframes cc-pop{
+ 0%{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}
+ 12%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg);opacity:1}
+ 20%,82%{transform:translate(-50%,-50%) scale(1) rotate(-1deg);opacity:1}
+ 100%{transform:translate(-50%,-50%) scale(.9);opacity:0}
+}
+.cc-six .cc-banner strong{animation:cc-shake .5s ease-in-out .35s 2}
+.cc-wicket .cc-banner{animation:cc-pop 3s cubic-bezier(.2,1.4,.4,1) both,cc-thud .4s ease-in-out .2s}
+@keyframes cc-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.05)}75%{transform:rotate(4deg) scale(1.05)}}
+@keyframes cc-thud{50%{filter:brightness(1.3)}}
+@media(max-width:600px){.cc-banner{top:38%;padding:14px 20px 12px}.cc-burst span{font-size:calc(30px*var(--s))}}
+@media(prefers-reduced-motion:reduce){.cc-burst{display:none}.cc-banner,.cc-six .cc-banner strong{animation:cc-fade 3s ease both}@keyframes cc-fade{0%,100%{opacity:0}10%,85%{opacity:1}}}
