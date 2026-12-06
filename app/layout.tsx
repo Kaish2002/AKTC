@@ -14,6 +14,7 @@ import {Anton,Instrument_Serif} from 'next/font/google';
 import './globals.css';
 import './arena.css';
 import './cricket-theme.css';
+import './match-centre.css';
 import {cricketMatchday} from '@/lib/data';
 const display=Anton({weight:'400',subsets:['latin'],display:'swap',variable:'--font-arena-display'});
 const serif=Instrument_Serif({weight:'400',style:['normal','italic'],subsets:['latin'],display:'swap',variable:'--font-arena-serif'});
