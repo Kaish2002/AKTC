@@ -1,0 +1,107 @@
+[
+  {
+    "id": "dec06002-0000-4000-8000-000000000001",
+    "sport": "chess",
+    "a": "Altaf (Batch 2023)",
+    "b": "Muntazim (Batch 2025)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000002",
+    "sport": "chess",
+    "a": "Saad Farid (Batch 2024)",
+    "b": "Faisal Ghazi (Batch 2025)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000003",
+    "sport": "chess",
+    "a": "Tanweer (Batch 2022)",
+    "b": "Owais (Batch 2021)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000004",
+    "sport": "chess",
+    "a": "Abid (Batch 2026)",
+    "b": "Gauhar (Batch 2022)",
+    "outcome": "b"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000005",
+    "sport": "chess",
+    "a": "Ayaan (Batch 2023)",
+    "b": "Afzal Bhai (PG)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000006",
+    "sport": "carrom",
+    "a": "Rayyan (Ammi)",
+    "b": "Md. Arif",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000007",
+    "sport": "carrom",
+    "a": "Raqib (PG)",
+    "b": "Akmal (Batch 2022)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000008",
+    "sport": "carrom",
+    "a": "Qadir (Batch 2024)",
+    "b": "Shaukat (Batch 2025)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000009",
+    "sport": "carrom",
+    "a": "Shahid (Batch 2022)",
+    "b": "Mohd. Shahid (Batch 2024)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000010",
+    "sport": "carrom",
+    "a": "Mohd. Anas (Batch 2026)",
+    "b": "Nasim (Batch 2022)",
+    "outcome": "b"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000011",
+    "sport": "carrom",
+    "a": "Dilshad (PG)",
+    "b": "Nadeem (PG)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000012",
+    "sport": "carrom",
+    "a": "Huzaifa (PG)",
+    "b": "Sahil (Batch 2026)",
+    "outcome": "b"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000013",
+    "sport": "carrom",
+    "a": "Syed Ayaan Ali (Batch 2023)",
+    "b": "Altaf",
+    "outcome": "b"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000014",
+    "sport": "carrom",
+    "a": "Faizan",
+    "b": "Aamir (Batch 2026)",
+    "outcome": "a"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000015",
+    "sport": "carrom",
+    "a": "Mohd. Irshad (Batch 2026)",
+    "b": "Maaz Bhai (PG)",
+    "outcome": "a"
+  }
+]
