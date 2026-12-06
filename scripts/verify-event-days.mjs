@@ -69,3 +69,8 @@ assert.equal(board.volleyballResultsBracket(complete.map(m=>m.id==='sfa'?{...m,t
 assert.equal(board.volleyballResultsBracket([...complete,trial]).final.id,'title');
 assert.equal(board.resultRoundLabel({...fixture,stage:'Singles · League / early rounds · Round 1'}),'Round 1');
 console.log('Passed connected knockout bracket ordering, incomplete/unknown pairing fallback, trial exclusion and Round 1 table labels.');
+
+const earlyOld=winner({...fixture,id:'early-1',stage:'Singles · League / early rounds · Round 1'},declaration);
+const earlyLater=winner({...fixture,id:'early-4',stage:'Singles · League / early rounds · Round 4'},new Date(declared-60000).toISOString());
+assert.deepEqual([earlyOld,earlyLater].sort(publication.compareCompletedRounds).map(m=>m.id),['early-4','early-1']);
+console.log('Passed numbered early-round ordering independently of declaration time.');

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "dec06002-0000-4000-8000-000000000001",
+    "sport": "chess",
+    "a": "Altaf (Batch 2023)",
+    "b": "Muntazim (Batch 2025)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000002",
+    "sport": "chess",
+    "a": "Saad Faridi (Batch 2024)",
+    "b": "Faisal Ghazi (Batch 2025)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000003",
+    "sport": "chess",
+    "a": "Tanveer (Batch 2021)",
+    "b": "Owais (Batch 2026)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000004",
+    "sport": "chess",
+    "a": "Abid (Batch 2026)",
+    "b": "Gauhar (Batch 2022)",
+    "outcome": "b",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06002-0000-4000-8000-000000000005",
+    "sport": "chess",
+    "a": "Ayan (Batch 2023)",
+    "b": "Akbal (PG)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000001",
+    "sport": "chess",
+    "a": "Rayyan (Batch 2022)",
+    "b": "Arif (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 1"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000002",
+    "sport": "chess",
+    "a": "Saad Faridi (Batch 2024)",
+    "b": "Altaf (Batch 2023)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 2"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000003",
+    "sport": "chess",
+    "a": "Gauhar (Batch 2022)",
+    "b": "Rayyan (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 2"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000004",
+    "sport": "chess",
+    "a": "Tanveer (Batch 2021)",
+    "b": "Ayan (Batch 2023)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 2"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000005",
+    "sport": "chess",
+    "a": "Saad Faridi (Batch 2024)",
+    "b": "Gauhar (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 Semi-final"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000006",
+    "sport": "chess",
+    "a": "Saad Faridi (Batch 2024)",
+    "b": "Tanveer (Batch 2021)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 Final"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000007",
+    "sport": "ludo",
+    "a": "Rehan (PG)",
+    "b": "Dilshad (PG)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000008",
+    "sport": "ludo",
+    "a": "Akmal (Batch 2022)",
+    "b": "Faizan (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000009",
+    "sport": "ludo",
+    "a": "Shahid (Batch 2022)",
+    "b": "Faizan (Batch 2025)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000010",
+    "sport": "ludo",
+    "a": "Abdur Raheem (Batch 2026)",
+    "b": "Rayyan (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000011",
+    "sport": "ludo",
+    "a": "Sadiq (Batch 2025)",
+    "b": "Naseem (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000012",
+    "sport": "ludo",
+    "a": "Ateeque (PG)",
+    "b": "Matloob (Batch 2023)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 3"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000013",
+    "sport": "ludo",
+    "a": "Rehan (PG)",
+    "b": "Akmal (Batch 2022)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 4"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000014",
+    "sport": "ludo",
+    "a": "Shahid (Batch 2022)",
+    "b": "Abdur Raheem (Batch 2026)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 4"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000015",
+    "sport": "ludo",
+    "a": "Sadiq (Batch 2025)",
+    "b": "Ateeque (PG)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 League / early rounds \u00b7 Round 4"
+  },
+  {
+    "id": "dec06004-0000-4000-8000-000000000016",
+    "sport": "ludo",
+    "a": "Shahid (Batch 2022)",
+    "b": "Sadiq (Batch 2025)",
+    "outcome": "a",
+    "stage": "Singles \u00b7 Final"
+  }
+]
