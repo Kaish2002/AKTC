@@ -1,0 +1,63 @@
+import Link from 'next/link';
+import {HeroISTClock} from './hero-ist-clock';
+import {SportArt} from './sport-art';
+import {inningsScore,oversLabel,cricketSchema} from '@/lib/cricket';
+import {todayIST,type Event} from '@/lib/data';
+import type {Match} from '@/lib/content-types';
+
+const istDate=(iso:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+const istTime=(iso:string)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(iso)).toUpperCase();
+const weekday=(day:number)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'short'}).format(new Date(`2026-12-${String(day).padStart(2,'0')}T12:00:00+05:30`)).toUpperCase();
+
+function innings(match:Match){
+ const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;const state=parsed.data;
+ try{return state.innings.map((_,i)=>{const s=inningsScore(state,i);const side=(i===0)===(state.firstBat==='a')?'a':'b';return {side,runs:s.total,wickets:s.wickets,overs:oversLabel(s.legal),target:s.target??null};});}catch{return null;}
+}
+
+function Scoreboard({matches,event}:{matches:Match[];event:Event}){
+ const live=matches.find(m=>m.match_status==='live');
+ if(live){
+  const inns=innings(live)||[];const current=inns.at(-1);const scoreFor=(side:'a'|'b')=>inns.find(i=>i.side===side);
+  return <div className="cm-board" aria-label="Live cricket scoreboard">
+   <div className="cm-board-head"><span className="cm-live"><i aria-hidden="true"/>LIVE</span><span>{live.stage||'Boys Cricket'}</span></div>
+   {(['a','b'] as const).map(side=>{const s=scoreFor(side);const batting=current?.side===side;return <div key={side} className={'cm-row'+(batting?' is-batting':'')}>
+    <span className="cm-team">{side==='a'?live.team_a:live.team_b}{batting&&<small>BATTING</small>}</span>
+    <span className="cm-digits">{s?`${s.runs}/${s.wickets}`:'—'}</span><span className="cm-overs">{s?s.overs+' OV':'YET TO BAT'}</span></div>;})}
+   <div className="cm-board-foot">{current?.target?<span>TARGET <b>{current.target}</b></span>:<span>{live.venue||event.venue}</span>}<Link href={'/match-centre?tab=live#match-'+live.id}>Full scorecard →</Link></div>
+  </div>;
+ }
+ return <div className="cm-board" aria-label="Today's cricket fixtures">
+  <div className="cm-board-head"><span className="cm-live is-idle"><i aria-hidden="true"/>TODAY</span><span>{event.venue||'Cricket ground'}</span></div>
+  {matches.length?matches.slice(0,4).map(m=>{const inns=innings(m);const done=m.match_status==='completed';return <div key={m.id} className="cm-fixture">
+   <span className="cm-time">{m.starts_at?istTime(m.starts_at):'TBA'}</span>
+   <span className="cm-team">{m.team_a} <em>vs</em> {m.team_b}{m.stage&&<small>{m.stage}</small>}</span>
+   <span className="cm-overs">{done?(inns?.length?inns.map(i=>`${i.runs}/${i.wickets}`).join(' · '):'RESULT'):'UPCOMING'}</span></div>;})
+  :<div className="cm-empty"><span className="cm-digits">0/0</span><p>Fixtures for today will appear here the moment they are announced.</p></div>}
+  <div className="cm-board-foot"><span>Ball-by-ball on the Live page</span><Link href="/match-centre?tab=live">Live centre →</Link></div>
+ </div>;
+}
+
+export function CricketMatchdayHero({event,matches,initialNow}:{event:Event;matches:Match[];initialNow:number}){
+ const date=todayIST();const day=Number(date.slice(8));
+ const today=matches.filter(m=>m.sport==='cricket'&&(m.match_status==='live'||(m.starts_at&&istDate(m.starts_at)===date))).sort((a,b)=>Number(b.match_status==='live')-Number(a.match_status==='live')||(a.starts_at||'').localeCompare(b.starts_at||''));
+ const days=Array.from({length:event.end-event.start+1},(_,i)=>event.start+i);
+ return <section className="hero cm-hero" aria-labelledby="cm-title">
+  <div className="cm-floodlight left" aria-hidden="true"/><div className="cm-floodlight right" aria-hidden="true"/>
+  <div className="hero-top"><span className="eyebrow">AJMAL KHAN TIBBIYA COLLEGE<br/>ALIGARH MUSLIM UNIVERSITY</span><div className="hero-meta"><HeroISTClock initialNow={initialNow}/><span className="edition">CRICKET WEEK<br/><b>DAY {String(day-event.start+1).padStart(2,'0')} OF {String(days.length).padStart(2,'0')}</b></span></div></div>
+  <div className="cm-grid">
+   <div className="cm-copy">
+    <span className="cm-kicker">OLYMPIA 2026 · {event.category.toUpperCase()} CRICKET</span>
+    <h1 id="cm-title"><span className="cm-outline">CRICKET</span><span className="cm-solid">MATCH<span className="cm-ball" aria-hidden="true"/>DAY</span></h1>
+    <p>Bat. Ball. Boundaries. Boys Cricket is on today at <b>{event.venue||'the cricket ground'}</b>. Follow every run, wicket and over live.</p>
+    <div className="hero-actions"><Link className="button gold" href="/match-centre?tab=live">Live cricket score</Link><Link className="button outline" href="/sports/cricket">Cricket fixtures</Link></div>
+   </div>
+   <div className="cm-stage">
+    <svg className="cm-field" viewBox="0 0 400 300" aria-hidden="true"><ellipse cx="200" cy="150" rx="190" ry="138" className="cm-rope"/><ellipse cx="200" cy="150" rx="112" ry="82" className="cm-circle"/><rect x="190" y="112" width="20" height="76" rx="2" className="cm-strip"/><path d="M190 122h20M190 178h20" className="cm-crease"/><circle className="cm-fielder" cx="95" cy="80" r="4"/><circle className="cm-fielder" cx="310" cy="95" r="4"/><circle className="cm-fielder" cx="70" cy="190" r="4"/><circle className="cm-fielder" cx="300" cy="215" r="4"/><circle className="cm-fielder" cx="200" cy="40" r="4"/><circle className="cm-fielder" cx="150" cy="245" r="4"/><path className="cm-arc" d="M200 125 Q 300 -20 372 70"/><circle className="cm-flight" r="6"><animateMotion dur="3.2s" repeatCount="indefinite" path="M200 125 Q 300 -20 372 70" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/></circle></svg>
+    <SportArt kind="cricket" className="cm-bat"/>
+    <Scoreboard matches={today} event={event}/>
+   </div>
+  </div>
+  <ol className="cm-days" aria-label="Cricket week days">{days.map(d=><li key={d} className={d===day?'is-today':d<day?'is-done':''} aria-current={d===day?'date':undefined}><span>{weekday(d)}</span><b>{String(d).padStart(2,'0')}</b><small>{d===day?'TODAY':d<day?'PLAYED':'DEC'}</small></li>)}</ol>
+  <div className="hero-foot"><span>ORGANISED BY BATCH OF 2022, AKTC</span><span>PLAY WITH PRIDE. WIN WITH RESPECT.</span></div>
+ </section>;
+}

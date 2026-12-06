@@ -1,41 +1,114 @@
 /* ==========================================================================
    Cricket matchday theme. Enabled on <html data-theme="cricket"> by app/layout.tsx
    whenever a scheduled cricket event covers today's IST date.
-   Mown-outfield greens, a cream pitch strip and a red leather ball.
+   Floodlit outfield greens, a cream pitch, a red leather ball and an LED scoreboard.
    ========================================================================== */
-html[data-theme=cricket]{--green:#0e5a34;--dark:#05261a;--ball:#b3122e;--ball-dark:#7c0c20;--pitch:#e3cf98;--arena-maroon:var(--ball)}
+html[data-theme=cricket]{--green:#0e5a34;--dark:#05261a;--ball:#c0142f;--ball-dark:#7c0c20;--pitch:#e3cf98;--led:#ffcf3f;--cream:#fff8ec;--arena-maroon:var(--ball)}
 
-/* Announcement bar: red-ball strip with stitched seams */
-html[data-theme=cricket] .announcement{background:var(--ball);color:#fff8ec;border-block:2px dashed #fff8ec80;border-top:0}
-html[data-theme=cricket] .announcement-ball{color:#fff8ec}
+/* ---------- Site chrome ---------- */
+html[data-theme=cricket] .announcement{background:var(--ball);color:var(--cream);border-bottom:2px dashed #fff8ec80}
+html[data-theme=cricket] .announcement-ball{color:var(--cream)}
+html[data-theme=cricket] .header{box-shadow:inset 0 -4px 0 var(--ball)}
+html[data-theme=cricket] .section-heading h2:before{content:'';display:inline-block;width:.42em;height:.42em;margin-right:.28em;vertical-align:.12em;border-radius:50%;
+ background:radial-gradient(circle at 32% 30%,#ef6a80 0 10%,var(--ball) 35%,var(--ball-dark))}
+html[data-theme=cricket] .button.gold{background:var(--led);border-color:var(--led);color:var(--dark);box-shadow:4px 4px 0 var(--ball);transition:transform .15s,box-shadow .15s}
+html[data-theme=cricket] .button.gold:hover{box-shadow:6px 6px 0 var(--ball);transform:translate(-2px,-2px)}
 
-/* Hero: mown outfield stripes */
-html[data-theme=cricket] .hero{background:repeating-linear-gradient(90deg,#0e5a34 0 90px,#0b4e2c 90px 180px)}
-html[data-theme=cricket] .hero:before{content:'';position:absolute;inset:auto -10% -55% -10%;height:90%;border:2px solid #fff8ec26;border-radius:50%;pointer-events:none}
+/* ---------- Matchday hero ---------- */
+html[data-theme=cricket] .cm-hero{background:
+ radial-gradient(ellipse 55% 40% at 8% -5%,#fff8d966,#0000 70%),
+ radial-gradient(ellipse 55% 40% at 92% -5%,#fff8d966,#0000 70%),
+ repeating-linear-gradient(90deg,#0f5d36 0 96px,#0b4f2d 96px 192px);
+ padding-bottom:0}
+.cm-floodlight{position:absolute;top:18px;width:120px;height:46px;border-radius:6px;pointer-events:none;
+ background:radial-gradient(circle,#fffbe8 0 3px,#0000 4px) 0 0/14px 14px,#1b2b22;box-shadow:0 0 60px 18px #fff6c955;opacity:.9;animation:cm-flicker 6s ease-in-out infinite}
+.cm-floodlight.left{left:26%;transform:rotate(-6deg)}.cm-floodlight.right{left:calc(26% + 150px);transform:rotate(6deg)}
+@keyframes cm-flicker{0%,100%{box-shadow:0 0 60px 18px #fff6c955}50%{box-shadow:0 0 80px 26px #fff6c977}}
+.cm-hero .hero-top{z-index:2}
 
-/* Red cricket ball replacing the title star */
-html[data-theme=cricket] .cricket-ball-mark{display:inline-block;width:.62em;height:.62em;border-radius:50%;position:relative;align-self:center;
- background:radial-gradient(circle at 32% 30%,#e8546c 0 8%,var(--ball) 30%,var(--ball-dark) 100%);box-shadow:inset -8px -10px 0 #0003,10px 14px 0 #031b12;animation:cricket-spin 9s linear infinite}
-html[data-theme=cricket] .cricket-ball-mark:before,html[data-theme=cricket] .cricket-ball-mark:after{content:'';position:absolute;top:8%;bottom:8%;width:42%;border:3px dashed #fff8ecd9;border-block:0;border-radius:50%}
-html[data-theme=cricket] .cricket-ball-mark:before{left:12%;border-right:0}
-html[data-theme=cricket] .cricket-ball-mark:after{right:12%;border-left:0}
-@keyframes cricket-spin{to{transform:rotate(360deg)}}
+.cm-grid>*{min-width:0}
+.cm-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:30px 0 26px}
+.cm-kicker{display:inline-block;background:var(--ball);color:var(--cream);font:700 11px/1 Arial,sans-serif;letter-spacing:.18em;padding:9px 12px;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--dark)}
+.cm-copy h1{margin:22px 0 18px;font-family:var(--arena-display);font-weight:400;line-height:.86;letter-spacing:.005em;font-size:clamp(70px,10.5vw,170px);display:flex;flex-direction:column}
+.cm-outline{color:transparent;-webkit-text-stroke:2px var(--cream)}
+.cm-solid{color:var(--cream);display:flex;align-items:center;gap:.04em;text-shadow:6px 6px 0 var(--dark)}
+.cm-ball{display:inline-block;width:.58em;height:.58em;flex:none;border-radius:50%;position:relative;margin:0 .02em;
+ background:radial-gradient(circle at 32% 30%,#ef6a80 0 8%,var(--ball) 32%,var(--ball-dark) 100%);box-shadow:inset -.06em -.08em 0 #0003,.05em .06em 0 var(--dark);animation:cm-spin 7s linear infinite}
+.cm-ball:before,.cm-ball:after{content:'';position:absolute;top:7%;bottom:7%;width:44%;border:.03em dashed #fff8ecee;border-block:0;border-radius:50%}
+.cm-ball:before{left:10%;border-right:0}.cm-ball:after{right:10%;border-left:0}
+@keyframes cm-spin{to{transform:rotate(360deg)}}
+.cm-copy p{max-width:470px;font-size:17px;line-height:1.6;color:#e9f1e6;margin:0 0 24px}
+.cm-copy p b{color:var(--led)}
 
-/* Pitch strip with creases and stumps behind the bat */
-html[data-theme=cricket] .cricket-pitch{position:absolute;left:34%;right:38%;top:4%;bottom:4%;background:linear-gradient(#0000 0 12%,#fff8ec 12% 13%,#0000 13% 87%,#fff8ec 87% 88%,#0000 88%),var(--pitch);
- border-radius:4px;opacity:.9;transform:perspective(520px) rotateX(38deg) rotate(-12deg);box-shadow:0 0 0 6px #e3cf9833}
-html[data-theme=cricket] .cricket-pitch:before,html[data-theme=cricket] .cricket-pitch:after{content:'';position:absolute;left:50%;width:34px;height:26px;transform:translateX(-50%);
- background:linear-gradient(90deg,#fff8ec 0 6px,#0000 6px 14px,#fff8ec 14px 20px,#0000 20px 28px,#fff8ec 28px)}
-html[data-theme=cricket] .cricket-pitch:before{top:-14px}
-html[data-theme=cricket] .cricket-pitch:after{bottom:-14px}
-html[data-theme=cricket] .hero-minimal .hero-cricket{display:block;z-index:1;width:62%!important;height:82%!important;top:20px;right:4%;color:#f3e2b3;filter:drop-shadow(10px 15px 0 #03321d)}
-html[data-theme=cricket] .hero-minimal .hero-art .art-caption{display:block;color:#fff8ec;z-index:2}
+/* Field + bat + scoreboard */
+.cm-stage{position:relative;min-height:470px;display:grid;place-items:center}
+.cm-field{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cm-rope{fill:#ffffff08;stroke:var(--cream);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.cm-circle{fill:none;stroke:#fff8ec55;stroke-width:1.5;stroke-dasharray:6 6}
+.cm-strip{fill:var(--pitch)}.cm-crease{stroke:var(--cream);stroke-width:1.5}
+.cm-fielder{fill:var(--cream);opacity:.75}
+.cm-arc{fill:none;stroke:var(--led);stroke-width:2;stroke-dasharray:4 6;opacity:.7}
+.cm-flight{fill:var(--ball);stroke:var(--cream);stroke-width:1.5;}
+.cm-bat{position:absolute!important;width:52%!important;height:70%!important;left:-18%;bottom:-10%;color:#f3e2b3;transform:rotate(-18deg);filter:drop-shadow(8px 12px 0 #03321d);z-index:3;pointer-events:none}
 
-/* Ticker: ball-red tape with stitched edges */
-html[data-theme=cricket] .arena-tape{background:var(--ball);color:#fff8ec;border-block:3px solid var(--dark);box-shadow:0 10px 0 #05261a22,inset 0 6px 0 -3px #fff8ec,inset 0 -6px 0 -3px #fff8ec}
+.cm-board{position:relative;z-index:2;width:min(86%,400px);background:#0b120e;color:var(--cream);border:3px solid #1f2d25;border-radius:10px;padding:16px 18px;
+ box-shadow:0 0 0 6px #0b120e,10px 12px 0 6px #03241499;background-image:radial-gradient(#ffffff0d 1px,#0000 1.5px);background-size:6px 6px;transform:rotate(1.2deg)}
+.cm-board-head,.cm-board-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#cfd8cf}
+.cm-board-head{padding-bottom:12px;border-bottom:1px dashed #ffffff2e}
+.cm-board-foot{padding-top:12px;border-top:1px dashed #ffffff2e;margin-top:4px}
+.cm-board-foot a{color:var(--led);white-space:nowrap}
+.cm-board-foot b{color:var(--led);font-size:13px}
+.cm-live{display:inline-flex;align-items:center;gap:7px;background:var(--ball);color:#fff;padding:5px 9px;border-radius:3px}
+.cm-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:cm-pulse 1.2s ease-in-out infinite}
+.cm-live.is-idle{background:#ffffff1a}.cm-live.is-idle i{background:var(--led);animation:none}
+@keyframes cm-pulse{50%{opacity:.25}}
+.cm-row,.cm-fixture{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff12}
+.cm-row.is-batting .cm-team{color:var(--led)}
+.cm-team{font:400 22px/1.05 var(--arena-display);letter-spacing:.02em;text-transform:uppercase}
+.cm-team small{display:block;margin-top:4px;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.16em;color:#9fb0a4}
+.cm-team em{font-style:normal;color:#9fb0a4;font-size:.7em;margin:0 .2em}
+.cm-digits{font:400 40px/1 var(--arena-display);color:var(--led);text-shadow:0 0 12px #ffcf3f88;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.cm-overs,.cm-time{font:700 11px/1.2 Arial,sans-serif;letter-spacing:.12em;color:#cfd8cf;text-align:right;white-space:nowrap}
+.cm-fixture{grid-template-columns:auto 1fr auto}
+.cm-time{color:var(--led);text-align:left}
+.cm-empty{display:flex;align-items:center;gap:18px;padding:18px 0}
+.cm-empty .cm-digits{font-size:58px}
+.cm-empty p{margin:0;font-size:14px;line-height:1.5;color:#cfd8cf}
+
+/* Cricket week day strip */
+.cm-days{position:relative;z-index:1;list-style:none;display:flex;gap:10px;margin:0;padding:0 0 22px;overflow-x:auto}
+.cm-days li{flex:1 0 96px;display:grid;justify-items:start;gap:2px;padding:10px 14px;border:1px solid #fff8ec40;border-radius:6px;background:#0000002a;color:#e9f1e6}
+.cm-days span,.cm-days small{font:700 9px/1.2 Arial,sans-serif;letter-spacing:.16em}
+.cm-days b{font:400 30px/1 var(--arena-display)}
+.cm-days .is-today{background:var(--led);border-color:var(--led);color:var(--dark);box-shadow:4px 4px 0 var(--ball)}
+.cm-days .is-done{opacity:.55}
+.cm-days .is-done b{text-decoration:line-through;text-decoration-thickness:2px}
+
+/* ---------- Ticker: ball-red tape with stitched edges ---------- */
+html[data-theme=cricket] .arena-tape{background:var(--ball);color:var(--cream);border-block:3px solid var(--dark);box-shadow:0 10px 0 #05261a22}
 html[data-theme=cricket] .arena-tape:before,html[data-theme=cricket] .arena-tape:after{content:'';position:absolute;left:0;right:0;border-top:2px dashed #fff8ecb3}
 html[data-theme=cricket] .arena-tape:before{top:4px}
 html[data-theme=cricket] .arena-tape:after{bottom:4px}
-html[data-theme=cricket] .arena-tape i{color:#fff8ec;font-size:.6em;vertical-align:.25em}
+html[data-theme=cricket] .arena-tape i{color:var(--led);font-size:.6em;vertical-align:.25em}
 
-@media(max-width:800px){html[data-theme=cricket] .hero{background:repeating-linear-gradient(90deg,#0e5a34 0 60px,#0b4e2c 60px 120px)}html[data-theme=cricket] .cricket-pitch{left:30%;right:34%}html[data-theme=cricket] .hero-minimal .hero-art .art-caption{display:none}}
+/* ---------- Live panel below the hero ---------- */
+html[data-theme=cricket] .home-live-panel{border:2px solid var(--dark);box-shadow:8px 8px 0 var(--ball)}
+
+@media(max-width:900px){
+ .cm-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .cm-stage{min-height:360px}
+ .cm-floodlight{display:none}
+}
+@media(max-width:600px){
+ html[data-theme=cricket] .cm-hero{background:radial-gradient(ellipse 70% 30% at 50% -5%,#fff8d955,#0000 70%),repeating-linear-gradient(90deg,#0f5d36 0 60px,#0b4f2d 60px 120px)}
+ .cm-copy h1{font-size:19vw;margin:18px 0 14px}
+ .cm-outline{-webkit-text-stroke-width:1.5px}
+ .cm-copy p{font-size:15px}
+ .cm-stage{min-height:330px}
+ .cm-bat{display:none}
+ .cm-board{width:100%}
+ .cm-board{padding:14px}
+ .cm-team{font-size:19px}.cm-digits{font-size:34px}
+ .cm-days li{flex-basis:76px;padding:8px 10px}.cm-days b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.cm-flight{display:none}}
