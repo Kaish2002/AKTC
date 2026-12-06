@@ -39,3 +39,8 @@ export const dates = Array.from({length:9},(_,i)=>i+5);
 export const dateLabel=(e:Event)=>`${e.start}${e.end!==e.start?'–'+e.end:''} Dec`;
 export function todayIST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 export function calendar(eventsToExport:Event[]){const endDate=(n:number)=>`202612${String(n+1).padStart(2,'0')}`;const esc=(s:string)=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OLYMPIA AKTC//Sports Week 2026//EN','CALSCALE:GREGORIAN',...eventsToExport.flatMap(e=>['BEGIN:VEVENT',`UID:${e.id}@olympia-aktc.local`,`DTSTAMP:20261201T000000Z`,`DTSTART;VALUE=DATE:202612${String(e.start).padStart(2,'0')}`,`DTEND;VALUE=DATE:${endDate(e.end)}`,`SUMMARY:${esc(`${e.label||sports.find(s=>s.slug===e.sport)?.name} — ${e.category}`)}`,`DESCRIPTION:${esc('OLYMPIA 2026 · AKTC. All-day event window. See Match Centre for individual fixtures and confirmed match times.'+(e.time?' '+e.time+'.':''))}`,...(e.venue?[`LOCATION:${esc(e.venue)}`]:[]),'END:VEVENT']), 'END:VCALENDAR'].join('\r\n');}
+// Cricket matchday theme: on when a scheduled cricket event covers today's IST date.
+export function cricketMatchday(list:Event[],date=todayIST()){
+ if(!date.startsWith('2026-12-'))return null;const day=Number(date.slice(8));
+ return list.find(e=>e.sport==='cricket'&&e.status!=='cancelled'&&e.start<=day&&e.end>=day)||null;
+}

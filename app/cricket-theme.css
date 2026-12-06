@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Cricket matchday theme. Enabled on <html data-theme="cricket"> by app/layout.tsx
+   whenever a scheduled cricket event covers today's IST date.
+   Mown-outfield greens, a cream pitch strip and a red leather ball.
+   ========================================================================== */
+html[data-theme=cricket]{--green:#0e5a34;--dark:#05261a;--ball:#b3122e;--ball-dark:#7c0c20;--pitch:#e3cf98;--arena-maroon:var(--ball)}
+
+/* Announcement bar: red-ball strip with stitched seams */
+html[data-theme=cricket] .announcement{background:var(--ball);color:#fff8ec;border-block:2px dashed #fff8ec80;border-top:0}
+html[data-theme=cricket] .announcement-ball{color:#fff8ec}
+
+/* Hero: mown outfield stripes */
+html[data-theme=cricket] .hero{background:repeating-linear-gradient(90deg,#0e5a34 0 90px,#0b4e2c 90px 180px)}
+html[data-theme=cricket] .hero:before{content:'';position:absolute;inset:auto -10% -55% -10%;height:90%;border:2px solid #fff8ec26;border-radius:50%;pointer-events:none}
+
+/* Red cricket ball replacing the title star */
+html[data-theme=cricket] .cricket-ball-mark{display:inline-block;width:.62em;height:.62em;border-radius:50%;position:relative;align-self:center;
+ background:radial-gradient(circle at 32% 30%,#e8546c 0 8%,var(--ball) 30%,var(--ball-dark) 100%);box-shadow:inset -8px -10px 0 #0003,10px 14px 0 #031b12;animation:cricket-spin 9s linear infinite}
+html[data-theme=cricket] .cricket-ball-mark:before,html[data-theme=cricket] .cricket-ball-mark:after{content:'';position:absolute;top:8%;bottom:8%;width:42%;border:3px dashed #fff8ecd9;border-block:0;border-radius:50%}
+html[data-theme=cricket] .cricket-ball-mark:before{left:12%;border-right:0}
+html[data-theme=cricket] .cricket-ball-mark:after{right:12%;border-left:0}
+@keyframes cricket-spin{to{transform:rotate(360deg)}}
+
+/* Pitch strip with creases and stumps behind the bat */
+html[data-theme=cricket] .cricket-pitch{position:absolute;left:34%;right:38%;top:4%;bottom:4%;background:linear-gradient(#0000 0 12%,#fff8ec 12% 13%,#0000 13% 87%,#fff8ec 87% 88%,#0000 88%),var(--pitch);
+ border-radius:4px;opacity:.9;transform:perspective(520px) rotateX(38deg) rotate(-12deg);box-shadow:0 0 0 6px #e3cf9833}
+html[data-theme=cricket] .cricket-pitch:before,html[data-theme=cricket] .cricket-pitch:after{content:'';position:absolute;left:50%;width:34px;height:26px;transform:translateX(-50%);
+ background:linear-gradient(90deg,#fff8ec 0 6px,#0000 6px 14px,#fff8ec 14px 20px,#0000 20px 28px,#fff8ec 28px)}
+html[data-theme=cricket] .cricket-pitch:before{top:-14px}
+html[data-theme=cricket] .cricket-pitch:after{bottom:-14px}
+html[data-theme=cricket] .hero-minimal .hero-cricket{display:block;z-index:1;width:62%!important;height:82%!important;top:20px;right:4%;color:#f3e2b3;filter:drop-shadow(10px 15px 0 #03321d)}
+html[data-theme=cricket] .hero-minimal .hero-art .art-caption{display:block;color:#fff8ec;z-index:2}
+
+/* Ticker: ball-red tape with stitched edges */
+html[data-theme=cricket] .arena-tape{background:var(--ball);color:#fff8ec;border-block:3px solid var(--dark);box-shadow:0 10px 0 #05261a22,inset 0 6px 0 -3px #fff8ec,inset 0 -6px 0 -3px #fff8ec}
+html[data-theme=cricket] .arena-tape:before,html[data-theme=cricket] .arena-tape:after{content:'';position:absolute;left:0;right:0;border-top:2px dashed #fff8ecb3}
+html[data-theme=cricket] .arena-tape:before{top:4px}
+html[data-theme=cricket] .arena-tape:after{bottom:4px}
+html[data-theme=cricket] .arena-tape i{color:#fff8ec;font-size:.6em;vertical-align:.25em}
+
+@media(max-width:800px){html[data-theme=cricket] .hero{background:repeating-linear-gradient(90deg,#0e5a34 0 60px,#0b4e2c 60px 120px)}html[data-theme=cricket] .cricket-pitch{left:30%;right:34%}html[data-theme=cricket] .hero-minimal .hero-art .art-caption{display:none}}
