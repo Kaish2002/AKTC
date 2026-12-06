@@ -15,7 +15,7 @@ export function CompletedResultsBoard({matches,teams=[],anchors=false}:{matches:
  return <div className="completed-boards">{groups.map(group=><TournamentBoard key={group} title={group} matches={sortBoardMatches(matches.filter(m=>m.category+' · '+tournamentFormat(m.stage)===group))} teams={teams} anchors={anchors}/>)}</div>;
 }
 function TournamentBoard({title,matches,teams,anchors}:{title:string;matches:Match[];teams:Team[];anchors:boolean}){
- const bracket=['volleyball','table-tennis'].includes(matches[0]?.sport||'')?volleyballResultsBracket(matches):null;
+ const bracket=['volleyball','table-tennis','cricket'].includes(matches[0]?.sport||'')?volleyballResultsBracket(matches):null;
  const [view,setView]=useState(bracket?'bracket':'table');const [expanded,setExpanded]=useState<string|null>(null);const matchIds=matches.map(m=>m.id).join('|');
  useEffect(()=>{
   if(!anchors)return;

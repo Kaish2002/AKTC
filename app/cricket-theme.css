@@ -112,3 +112,68 @@ html[data-theme=cricket] .home-live-panel{border:2px solid var(--dark);box-shado
  .cm-days li{flex-basis:76px;padding:8px 10px}.cm-days b{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){.cm-flight{display:none}}
+
+/* ==========================================================================
+   Cricket week across every section
+   ========================================================================== */
+@media screen{
+/* Mown-outfield stripes behind every page */
+html[data-theme=cricket] body{background:repeating-linear-gradient(90deg,#f7f4e9 0 140px,#f2efe1 140px 280px)}
+
+/* Page headings become a floodlit outfield banner with a red ball */
+html[data-theme=cricket] .page-heading{position:relative;overflow:hidden;max-width:none;color:var(--cream);padding:34px 38px 30px;border-radius:16px;
+ background:radial-gradient(ellipse 45% 70% at 100% 0%,#fff8d94d,#0000 65%),repeating-linear-gradient(90deg,#0f5d36 0 90px,#0b4f2d 90px 180px);
+ box-shadow:0 0 0 3px var(--dark),8px 8px 0 3px var(--ball)}
+html[data-theme=cricket] .page-heading:before{content:'';position:absolute;right:-90px;bottom:-140px;width:380px;height:280px;border-radius:50%;border:2px dashed #fff8ec40;pointer-events:none}
+html[data-theme=cricket] .page-heading:after{content:'';position:absolute;right:34px;top:30px;width:74px;height:74px;border-radius:50%;
+ background:radial-gradient(circle at 32% 30%,#ef6a80 0 8%,var(--ball) 32%,var(--ball-dark) 100%);box-shadow:inset -6px -8px 0 #0003,6px 7px 0 var(--dark);
+ -webkit-mask:radial-gradient(circle,#000 70%,#000 0);animation:cm-spin 9s linear infinite}
+html[data-theme=cricket] .page-heading>*{position:relative;z-index:1}
+html[data-theme=cricket] .page-heading .eyebrow{color:var(--led)}
+html[data-theme=cricket] .page-heading h1{color:var(--cream);margin:16px 0 16px;padding-right:90px;text-shadow:5px 5px 0 var(--dark)}
+html[data-theme=cricket] .page-heading h1 *{color:var(--led)}
+html[data-theme=cricket] .page-heading>p{color:#dbe6d9;margin:0}
+html[data-theme=cricket] .page-heading a{color:var(--led)}
+
+/* Match Centre header joins the stadium look */
+html[data-theme=cricket] .mc-hero{background:radial-gradient(ellipse 45% 80% at 100% 0%,#fff8d94d,#0000 65%),repeating-linear-gradient(90deg,#0f5d36 0 90px,#0b4f2d 90px 180px)}
+html[data-theme=cricket] .mc-tab b{color:var(--led);text-shadow:0 0 10px #ffcf3f66}
+html[data-theme=cricket] .mc-tab[aria-pressed=true] b{color:inherit;text-shadow:none}
+
+/* About intro */
+html[data-theme=cricket] .about-intro{background:radial-gradient(ellipse 45% 60% at 100% 0%,#fff8d94d,#0000 65%),repeating-linear-gradient(90deg,#0f5d36 0 110px,#0b4f2d 110px 220px)}
+html[data-theme=cricket] .about-intro h1 em{color:var(--led)}
+
+/* Filters, day picker and navigation take the red ball */
+html[data-theme=cricket] .chips button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#fff}
+html[data-theme=cricket] .date-tabs{border-color:var(--dark);border-radius:10px;background:#fffdf7}
+html[data-theme=cricket] .date-tabs button[aria-pressed=true]{background:var(--ball);color:#fff;box-shadow:inset 0 -5px 0 var(--led)}
+html[data-theme=cricket] .desktop-nav a[aria-current=page]{color:var(--ball);border-bottom-color:var(--ball)}
+html[data-theme=cricket] .bottom-nav a[aria-current=page]{color:var(--ball);background:#fbe5e8}
+html[data-theme=cricket] .bottom-nav{box-shadow:inset 0 3px 0 var(--ball)}
+html[data-theme=cricket] .mobile-menu,html[data-theme=cricket] .mobile-menu::backdrop{background:repeating-linear-gradient(90deg,#0f5d36 0 80px,#0b4f2d 80px 160px)}
+
+/* Cricket highlighted wherever it is listed */
+html[data-theme=cricket] .game-cricket{--game-accent:var(--ball);--game-tint:#fdeef0}
+html[data-theme=cricket] .event-row.game-cricket,html[data-theme=cricket] .sport-event-section.game-cricket{box-shadow:6px 6px 0 var(--dark)}
+html[data-theme=cricket] .sport-card.tone-0 .card-art{box-shadow:inset 0 0 0 4px var(--ball)}
+
+/* Cards and empty states */
+html[data-theme=cricket] .empty,html[data-theme=cricket] .mc-live-empty{border:2px solid var(--dark);box-shadow:6px 6px 0 var(--ball);background:#fffdf7}
+html[data-theme=cricket] .empty>svg{color:var(--ball)}
+html[data-theme=cricket] .notice,html[data-theme=cricket] .fee-card,html[data-theme=cricket] .winner-card{border-top:4px solid var(--ball)}
+
+/* Footer: seam-stitched top and a red ball */
+html[data-theme=cricket] footer.site-footer{background:repeating-linear-gradient(90deg,#082e24 0 120px,#072a21 120px 240px);box-shadow:inset 0 6px 0 var(--ball)}
+html[data-theme=cricket] footer.site-footer:after{content:'';position:absolute;left:0;right:0;top:10px;border-top:2px dashed #fff8ec66;pointer-events:none}
+html[data-theme=cricket] .sf-giant i{color:var(--ball)}
+html[data-theme=cricket] .sf-giant-year{color:var(--led)}
+
+@media(max-width:600px){
+ html[data-theme=cricket] body{background:repeating-linear-gradient(90deg,#f7f4e9 0 70px,#f2efe1 70px 140px)}
+ html[data-theme=cricket] .page-heading{padding:24px 20px 22px;border-radius:12px;box-shadow:0 0 0 2px var(--dark),5px 5px 0 2px var(--ball)}
+ html[data-theme=cricket] .page-heading:after{width:40px;height:40px;right:16px;top:auto;bottom:16px}
+ html[data-theme=cricket] .page-heading h1{padding-right:0;text-shadow:3px 3px 0 var(--dark)}
+ html[data-theme=cricket] .page-heading>p{padding-right:44px}
+}
+}

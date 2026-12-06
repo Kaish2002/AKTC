@@ -4,6 +4,7 @@ import pg from 'pg';
 const dayThreeSchedule=process.argv.includes('--day-three-schedule');
 const tanveerBatch=process.argv.includes('--tanveer-batch');
 const dayTwoFinals=process.argv.includes('--day-two-finals');
+const cricketFixtures=process.argv.includes('--cricket-fixtures');
 const girlsRacesToday=process.argv.includes('--girls-races-today');
 const boysTableTennis=process.argv.includes('--boys-table-tennis');
 const boysRoundOne=process.argv.includes('--boys-indoor-round-one');
@@ -54,6 +55,12 @@ try{
  for(const want of expected){const row=rows.find(r=>r.id===want.id);if(!row)throw Error('Expected tournament match missing');const score=JSON.parse(row.score_summary.slice('OLYMPIA_SCORE:'.length));if(row.sport!==want.sport||row.category!=='Boys'||row.team_a!==want.a||row.team_b!==want.b||row.stage!==want.stage||score.outcome!==want.outcome||!score.verified||Date.parse(score.declaredAt)>Date.now()-300000||row.match_status!=='completed')throw Error('Chess/Ludo result or batch verification failed');}
  const {rows:[tt]}=await client.query("select count(*)::int as count from public.olympia_matches where published and sport='table-tennis' and category='Boys' and id::text like 'dec06003-%'");if(tt.count!==7)throw Error('Table Tennis results missing');
  console.log('Day 2 results verified: Chess champion Saad Faridi (2024), Ludo champion Shahid (2022), Table Tennis champion Sahil Ansari (2026). Chess bye and Ludo withdrawal recorded.');
+ }else if(cricketFixtures){
+ const {rows}=await client.query("select team_a,team_b,stage,starts_at,venue,match_status,event_id from public.olympia_matches where published and sport='cricket' and category='Boys' and id::text like 'dec07002-%' order by id");
+ const expected=[['2024','2026','2026-12-07T09:00:00+05:30'],['2021','Teachers','2026-12-07T13:00:00+05:30'],['2022','2025','2026-12-08T09:00:00+05:30'],['2023','PG','2026-12-08T13:00:00+05:30'],['Winner of A','Winner of C','2026-12-09T09:00:00+05:30'],['Winner of B','Winner of D','2026-12-09T13:00:00+05:30'],['Winner of SF1','Winner of SF2','2026-12-10T10:00:00+05:30']];
+ if(rows.length!==7)throw Error('Cricket fixtures missing');
+ for(let i=0;i<7;i++){const r=rows[i],[a,b,t]=expected[i];if(r.team_a!==a||r.team_b!==b||Date.parse(r.starts_at)!==Date.parse(t)||r.venue!=='Willingdon Cricket Ground'||r.event_id!=='b-cri'||r.match_status!=='upcoming')throw Error('Cricket fixture verification failed');}
+ console.log('Seven Boys Cricket fixtures verified: Match A–D, SF1 (Win A vs Win C), SF2 (Win B vs Win D) and Final on 10 Dec at Willingdon Cricket Ground.');
  }else if(girlsRacesToday){
  const {rows:[races]}=await client.query("select count(*)::int as count from public.olympia_events where id in ('g-relay-race','g-sack-race','g-lemon-race') and category='Girls' and published and start_day=7 and end_day=7");
  if(races.count!==3)throw Error('Girls races day verification failed');
