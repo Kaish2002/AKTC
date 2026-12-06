@@ -177,3 +177,13 @@ html[data-theme=cricket] .sf-giant-year{color:var(--led)}
  html[data-theme=cricket] .page-heading>p{padding-right:44px}
 }
 }
+/* Declared result on the homepage scoreboard */
+.cm-board.is-result{overflow:hidden;border-color:var(--led);box-shadow:0 0 0 2px #ffcf3f55,0 0 40px #ffcf3f44}
+.cm-board .rs-fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.cm-board.is-result>*:not(.rs-fx){position:relative;z-index:1}
+.cm-live.is-result{background:var(--led);color:#05261a}.cm-live.is-result i{background:#05261a;animation:none}
+.cm-row.is-winner .cm-team{color:var(--led)}
+.cm-row.is-winner .cm-digits{text-shadow:0 0 18px #ffcf3faa}
+.cm-team .cm-won{color:var(--led);letter-spacing:.14em}
+.cm-result-line{margin:12px 0 2px;padding:10px 12px;border-radius:6px;background:#ffcf3f1f;border:1px solid #ffcf3f66;color:var(--led);font:400 20px/1.1 var(--arena-display),Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;animation:rs-rise .5s ease-out both}
+.cm-fixture .cm-overs small{display:block;margin-top:4px;color:#cfd8cf99;letter-spacing:.08em}.cm-fixture .cm-overs:has(small){color:var(--led)}

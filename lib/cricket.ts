@@ -67,3 +67,8 @@ export function cricketResult(state:CricketState){
  return {outcome:correction?.outcome??automatic,automatic,reason:correction?.reason??null,
   runs:Math.abs(first.total-second.total),wickets:state.players-1-second.wickets};
 }
+export function cricketMarginText(state:CricketState){
+ const r=cricketResult(state);if(!r)return null;if(r.outcome==='draw')return 'Match tied';
+ if(r.outcome!==r.automatic)return r.reason?`won · ${r.reason}`:'won';
+ const chasing=state.firstBat==='a'?'b':'a';return r.outcome===chasing?`won by ${r.wickets} wicket${r.wickets===1?'':'s'}`:`won by ${r.runs} run${r.runs===1?'':'s'}`;
+}
