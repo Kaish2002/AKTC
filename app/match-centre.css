@@ -104,3 +104,55 @@
  .match-centre-page .match-full-schedule{margin-top:24px}
 }
 @media(prefers-reduced-motion:reduce){.mc-radar i,.mc-tab.is-on-air .mc-tab-label i{animation:none}}
+
+/* ---------- Cricket scorecard (public + editor) ---------- */
+.cricket-card{border-radius:12px}
+.cricket-card>.chips{gap:6px}
+.cricket-card>.chips button{border-radius:30px;min-height:38px;padding:8px 14px}
+.cricket-total{flex-wrap:wrap}
+.cricket-total .eyebrow{display:block}
+.cricket-total strong{line-height:1}
+.cricket-total-meta{text-align:right}
+.cricket-total-meta p{margin:4px 0 0}
+.cricket-crease{display:grid;gap:6px;margin:0 0 14px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.cricket-crease-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;font-size:15px}
+.cricket-crease-row span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.cricket-crease-row span small{display:block;font:700 9px/1.3 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cricket-crease-row i{font-style:normal;color:var(--ball,#b51f35)}
+.cricket-crease-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cricket-crease-row b small{font-weight:400;color:var(--muted)}
+.cricket-crease-row.is-striker{background:#eef5ec}
+.cricket-crease-row.is-bowler{border-top:1px dashed var(--line);border-radius:0 0 7px 7px}
+.cricket-balls span.is-four{background:#ffcf3f;color:#05261a}
+.cricket-balls span.is-six{background:var(--ball,#b51f35);color:#fff}
+.cricket-balls span.is-extra{background:#e9e4d4}
+
+@media(max-width:600px){
+ /* Tiles scroll with the page on phones */
+ .mc-tabs{position:static;box-shadow:none}
+
+ .match-centre-page .sport-event-section:has(.cricket-card){padding:10px}
+ .match-centre-page .match-card:has(.cricket-card){padding:12px 10px}
+ .match-centre-page .match-card:has(.cricket-card) h2{font-size:22px;margin:10px 0 8px}
+ .cricket-card{padding:12px;margin:10px 0}
+ .cricket-total{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 10px;padding:12px 0 10px}
+ .cricket-total .eyebrow{font-size:9px;letter-spacing:.12em}
+ .cricket-total strong{font-size:52px;margin-top:4px}
+ .cricket-total strong small{font-size:28px}
+ .cricket-total-meta b{display:block;font-size:13px}
+ .cricket-total-meta p{font-size:12px;color:var(--muted)}
+ .cricket-target{font-size:13px;line-height:1.45;border-radius:8px;margin:0 0 12px}
+ .cricket-crease-row{font-size:14px;padding:6px}
+ /* Recent deliveries on one swipeable line */
+ .cricket-balls{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 0 6px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,#0000)}
+ .cricket-balls::-webkit-scrollbar{display:none}
+ .cricket-balls span{flex:none;min-width:32px;height:32px;font-size:12px}
+ /* Tables fit the screen instead of scrolling sideways */
+ .cricket-table{margin:14px 0;overflow-x:visible}
+ .cricket-table table{min-width:0;font-size:13px;table-layout:auto}
+ .cricket-table caption{font-size:15px;margin-bottom:6px}
+ .cricket-table th,.cricket-table td{padding:8px 4px}
+ .cricket-table th:first-child{min-width:0;width:44%;overflow-wrap:anywhere}
+ .cricket-table th small{font-size:10px}
+ .cricket-extras,.cricket-card>p{font-size:12px;line-height:1.5}
+}
