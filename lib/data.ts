@@ -29,7 +29,7 @@ export const events:Event[] = [
 ...['chess','carrom','ludo'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:5,end:5,label:sports.find(s=>s.slug===sport)?.name+' · Indoor Games',venue:'COLLEGE ROOM NO 26',time:'10:30 AM onwards'})),
 {id:'g-kho',sport:'kho-kho',category:'Girls',start:6,end:6,venue:'IG Hall Ground',time:'10:00 AM onwards'},
 {id:'g-dod',sport:'dodgeball',category:'Girls',start:7,end:7,venue:'IG Hall Ground'},
-...['relay-race','sack-race','lemon-race'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:8,end:8,venue:'IG Hall Ground'})),
+...['relay-race','sack-race','lemon-race'].map(sport=>({id:'g-'+sport,sport,category:'Girls' as Category,start:7,end:7,venue:'IG Hall Ground'})),
 {id:'g-tug',sport:'tug-of-war',category:'Girls',start:9,end:9,venue:'IG Hall Ground'},
 {id:'g-bad',sport:'badminton',category:'Girls',start:10,end:11,label:'Badminton · Singles & Doubles',venue:'IG Hall Badminton Court'},
 {id:'g-vol',sport:'volleyball',category:'Girls',start:12,end:13,venue:'IG Hall Ground'},

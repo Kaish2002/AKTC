@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import pg from 'pg';
 const tanveerBatch=process.argv.includes('--tanveer-batch');
 const dayTwoFinals=process.argv.includes('--day-two-finals');
+const girlsRacesToday=process.argv.includes('--girls-races-today');
 const boysTableTennis=process.argv.includes('--boys-table-tennis');
 const boysRoundOne=process.argv.includes('--boys-indoor-round-one');
 const girlsDecember6=process.argv.includes('--girls-december-six');
@@ -47,6 +48,10 @@ try{
  for(const want of expected){const row=rows.find(r=>r.id===want.id);if(!row)throw Error('Expected tournament match missing');const score=JSON.parse(row.score_summary.slice('OLYMPIA_SCORE:'.length));if(row.sport!==want.sport||row.category!=='Boys'||row.team_a!==want.a||row.team_b!==want.b||row.stage!==want.stage||score.outcome!==want.outcome||!score.verified||Date.parse(score.declaredAt)>Date.now()-300000||row.match_status!=='completed')throw Error('Chess/Ludo result or batch verification failed');}
  const {rows:[tt]}=await client.query("select count(*)::int as count from public.olympia_matches where published and sport='table-tennis' and category='Boys' and id::text like 'dec06003-%'");if(tt.count!==7)throw Error('Table Tennis results missing');
  console.log('Day 2 results verified: Chess champion Saad Faridi (2024), Ludo champion Shahid (2022), Table Tennis champion Sahil Ansari (2026). Chess bye and Ludo withdrawal recorded.');
+ }else if(girlsRacesToday){
+ const {rows:[races]}=await client.query("select count(*)::int as count from public.olympia_events where id in ('g-relay-race','g-sack-race','g-lemon-race') and category='Girls' and published and start_day=7 and end_day=7");
+ if(races.count!==3)throw Error('Girls races day verification failed');
+ console.log('Girls Relay Race, Sack Race and Lemon Race verified for today, 7 December, at IG Hall Ground.');
  }else if(boysTableTennis){
  const {rows}=await client.query("select id,team_a,team_b,stage,score_summary,match_status,event_id from public.olympia_matches where published and sport='table-tennis' and category='Boys' and id::text like 'dec06003-%' order by id");
  const expected=[['Abdullah Salim (Batch 2024)','Mohd Bilal (Batch 2021)','Singles · Quarter-final'],['Sawood Alam (PG)','Fahad Khan (Batch 2022)','Singles · Quarter-final'],['Sahil Ansari (Batch 2026)','Haris (Batch 2022)','Singles · Quarter-final'],['Saad Faridi (Batch 2024)','Abdul Raquib Ansari (PG)','Singles · Quarter-final'],['Sahil Ansari (Batch 2026)','Abdullah Salim (Batch 2024)','Singles · Semi-final'],['Saad Faridi (Batch 2024)','Sawood Alam (PG)','Singles · Semi-final'],['Sahil Ansari (Batch 2026)','Saad Faridi (Batch 2024)','Singles · Final']];
