@@ -52,3 +52,29 @@ let verifyRpcCalls=0;const verifyVersion='2026-12-04T00:00:00.000Z';const action
 const verifyRequest={id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',expected:verifyVersion,command:{type:'verify'}};
 assert.equal((await actionExports.scoreCricket(verifyRequest)).ok,false);assert.equal(verifyRpcCalls,0);const verifiedAction=await actionExports.scoreCricket({...verifyRequest,reverified:true});assert.equal(verifiedAction.ok,true);assert.equal(verifiedAction.state.verified,true);assert.equal(verifyRpcCalls,1);
 console.log('Passed cricket result verification, unfinished-match rejection, server acknowledgement and undo revocation.');
+
+// A database-backed action harness: RPC does the atomic check, just like production.
+let savedGame=applyCricket(null,{type:'setup',overs:2,players:3,firstBat:'a'});
+let revision='2026-12-07T00:00:00.123456+00:00';let writes=0;let rpcFailure=null;let badAcknowledgement=false;
+const persistedActions={};
+new Function('require','exports',ts.transpileModule(fs.readFileSync('app/admin/cricket-actions.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='next/cache'?{revalidatePath:()=>{}}:name==='@/lib/cricket'?cricket:name==='@/lib/supabase/admin'?{requireScoreEditor:async()=>({db:{from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:{sport:'cricket',team_a:'A',team_b:'B',score_summary:null,cricket_state:savedGame,updated_at:revision},error:null})}),rpc:async(_name,args)=>{
+ if(rpcFailure)return {error:{code:rpcFailure},data:null};
+ // Keep all six fractional digits in this test rather than rounding through JS Date.
+ if(args.expected_updated_at.replace('Z','+00:00')!==revision)return {error:{code:'40001'},data:null};
+ savedGame=args.new_state;writes++;revision=`2026-12-07T00:00:00.${123456+writes}+00:00`;
+ return {data:badAcknowledgement?null:revision,error:null};
+}}})}:require(name),persistedActions);
+const request=command=>({id:verifyRequest.id,expected:revision,command});
+const sameName={type:'ball',ball:{striker:'Same',nonStriker:'Same',bowler:'Bowler',runs:4,extra:'none',dismissal:'none',outBatter:''}};
+assert.equal((await persistedActions.scoreCricket(request(sameName))).ok,false);assert.equal(writes,0);
+// Equivalent UTC timestamp strings must not falsely report another scorer.
+const first=request(ball(savedGame,1));first.expected=first.expected.replace('+00:00','Z');
+let response=await persistedActions.scoreCricket(first);assert.equal(response.ok,true);assert.equal(inningsScore(savedGame,0).total,1);
+const stale=request(ball(savedGame,4));
+response=await persistedActions.scoreCricket(request(ball(savedGame,2)));assert.equal(response.ok,true);
+response=await persistedActions.scoreCricket(stale);assert.equal(response.ok,false);assert.equal(writes,2);assert.equal(inningsScore(savedGame,0).total,3);
+// A different update in the same millisecond must still conflict.
+const microStale=request(ball(savedGame));microStale.expected=microStale.expected.replace('123458','123457');assert.equal((await persistedActions.scoreCricket(microStale)).ok,false);assert.equal(writes,2);
+rpcFailure='42501';assert.equal((await persistedActions.scoreCricket(request(ball(savedGame)))).ok,false);assert.equal(writes,2);rpcFailure=null;
+badAcknowledgement=true;assert.equal((await persistedActions.scoreCricket(request(ball(savedGame)))).ok,false);
+console.log('Passed persisted cricket actions: duplicate names, consecutive saves, timestamp representations, microsecond conflicts, denied writes and missing save acknowledgement.');
