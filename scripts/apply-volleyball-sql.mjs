@@ -1,6 +1,7 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const girlsDecember6=process.argv.includes('--girls-december-six');
 const ludoCompleted=process.argv.includes('--ludo-completed');
 const championshipNotices=process.argv.includes('--championship-notices');
 const matchDSf1Notices=process.argv.includes('--match-d-sf1-notices');
@@ -18,7 +19,7 @@ const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=girlsDecember6?'202612060001_girls_schedule.sql':ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -29,8 +30,12 @@ try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(ludoCompleted){
+ if(!girlsDecember6&&!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(girlsDecember6){
+ const {rows:[schedule]}=await client.query("select count(*) filter(where category='Girls' and sport='table-tennis' and published)::int as removed, count(*) filter(where id='g-kho' and category='Girls' and start_day=6 and end_day=6 and published and time_label='10:00 AM onwards' and venue='IG Hall Ground')::int as timed, count(*) filter(where id='b-tt' and category='Boys' and sport='table-tennis' and published)::int as boys from public.olympia_events");
+ if(schedule.removed!==0||schedule.timed!==1||schedule.boys!==1)throw Error('Girls December 6 schedule verification failed');
+ console.log('Girls Table Tennis withdrawn; today’s Kho Kho starts 10:00 AM onwards at IG Hall Ground; boys Table Tennis preserved.');
+ }else if(ludoCompleted){
  const {rows}=await client.query("select id,team_a,team_b,stage,score_summary,match_status,venue from public.olympia_matches where published and sport='ludo' and category='Girls' and id::text like 'dec05010-%' order by id");
  const expected=[['Zainab (Batch 2022)','Arshi (Batch 2025)','Singles · Quarter-final','a'],['Samreen (Batch 2026)','Falak (Batch 2025)','Singles · Quarter-final','a'],['Aqeeba (Batch 2023)','Fatima (Batch 2022)','Singles · Quarter-final','b'],['Zainab (Batch 2022)','Fatima (Batch 2022)','Singles · Semi-final','a'],['Samreen (Batch 2026)','Zainab (Batch 2022)','Singles · Final','b']];
  if(rows.length!==5)throw Error('Ludo completed rounds missing');
