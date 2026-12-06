@@ -78,3 +78,31 @@ const microStale=request(ball(savedGame));microStale.expected=microStale.expecte
 rpcFailure='42501';assert.equal((await persistedActions.scoreCricket(request(ball(savedGame)))).ok,false);assert.equal(writes,2);rpcFailure=null;
 badAcknowledgement=true;assert.equal((await persistedActions.scoreCricket(request(ball(savedGame)))).ok,false);
 console.log('Passed persisted cricket actions: duplicate names, consecutive saves, timestamp representations, microsecond conflicts, denied writes and missing save acknowledgement.');
+
+const resultModule={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/match-result.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='./cricket'?cricket:name==='./sport-score'?sportScores:require(name),resultModule);
+for(const firstBat of ['a','b']){
+ const chasing=firstBat==='a'?'b':'a';
+ for(const scenario of ['chase','defend','tie']){
+  let resultGame=applyCricket(null,{type:'setup',overs:1,players:3,firstBat});
+  for(let i=0;i<6;i++)resultGame=applyCricket(resultGame,ball(resultGame,i===0?4:0));
+  assert.equal(cricket.cricketResult(resultGame),null);
+  resultGame=applyCricket(resultGame,{type:'next'});
+  if(scenario==='chase')resultGame=applyCricket(resultGame,ball(resultGame,6));
+  else for(let i=0;i<6;i++)resultGame=applyCricket(resultGame,ball(resultGame,i===0&&scenario==='tie'?4:0));
+  const expected=scenario==='chase'?chasing:scenario==='tie'?'draw':firstBat;
+  assert.equal(cricket.cricketResult(resultGame).outcome,expected);
+  const automatic=applyCricket(resultGame,{type:'verify',outcome:'auto'});
+  assert.equal(cricket.cricketResult(automatic).outcome,expected);
+  assert.equal(resultModule.matchResult({...fixture,team_a:'Team A',team_b:'Team B',cricket_state:automatic}).winner,expected==='draw'?null:expected==='a'?'Team A':'Team B');
+  assert.throws(()=>applyCricket(resultGame,{type:'verify',outcome:'a',reason:' '}),/reason/);
+  for(const outcome of ['a','b','draw']){
+   const corrected=applyCricket(resultGame,{type:'verify',outcome,reason:'Match officials confirmed a correction'});
+   assert.equal(cricket.cricketResult(corrected).outcome,outcome);
+   assert.equal(resultModule.matchResult({...fixture,team_a:'Team A',team_b:'Team B',cricket_state:corrected}).winner,outcome==='draw'?null:outcome==='a'?'Team A':'Team B');
+   const reset=applyCricket(corrected,{type:'verify',outcome:'auto'});assert.equal(reset.resultOverride,undefined);assert.equal(cricket.cricketResult(reset).outcome,expected);
+   const undone=applyCricket(corrected,{type:'undo'});assert.equal(undone.resultOverride,undefined);assert.equal(undone.verified,undefined);
+  }
+ }
+}
+assert.throws(()=>applyCricket(applyCricket(null,setup),{type:'verify',outcome:'b',reason:'Official correction'}),/Finish the match/);
+console.log('Passed automatic cricket winners for either batting order: chase, defended total and tie; reason-required corrections; public winner consistency; automatic reset and undo.');

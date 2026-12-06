@@ -12,7 +12,7 @@ const originalFormData=globalThis.FormData;const originalRaf=globalThis.requestA
 globalThis.FormData=class{constructor(values){this.values=values;}get(name){return this.values[name]??null;}};
 globalThis.requestAnimationFrame=fn=>fn();
 const fixture={id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',team_a:'A',team_b:'B',score_summary:null,updated_at:'2026-12-07T00:00:00.000001Z',cricket_state:cricket.applyCricket(null,{type:'setup',overs:2,players:3,firstBat:'a'})};
-function render(props=fixture){cursor=0;return CricketEditor({fixture:props,purpose:'score'});}
+function render(props=fixture,purpose='score'){cursor=0;return CricketEditor({fixture:props,purpose});}
 function nodes(root){if(Array.isArray(root))return root.flatMap(nodes);if(!root||typeof root!=='object')return [];return [root,...nodes(root.props?.children)];}
 function form(tree){return nodes(tree).find(n=>n.type==='form'&&n.props.className.includes('cricket-controls'));}
 function message(tree){return nodes(tree).find(n=>n.type==='p'&&n.props.className?.includes('cricket-save-message'));}
@@ -27,5 +27,19 @@ try{
  // Server refresh updates the snapshot without erasing confirmation.
  const updated={...fixture,updated_at:'2026-12-07T00:00:00.000002Z',cricket_state:cricket.applyCricket(fixture.cricket_state,{type:'ball',ball:{...values,runs:0,outBatter:''}})};render(updated);tree=render(updated);assert.equal(message(tree).props.children,'Score saved.');
  transport=async()=>({ok:false,message:'Match changed. Reload before scoring.'});submit(tree,values);await Promise.all(tasks);tasks=[];assert.match(message(render(updated)).props.children,/Reload before scoring/);assert.equal(refreshes,1);
+ // Declare Results defaults to the automatic result and exposes reasoned corrections.
+ hooks=[];let finished=cricket.applyCricket(null,{type:'setup',overs:1,players:3,firstBat:'a'});
+ const delivery=runs=>{const s=cricket.inningsScore(finished,finished.innings.length-1);return {type:'ball',ball:{...values,striker:s.striker||'Batter A',nonStriker:s.nonStriker||'Batter B',runs,outBatter:''}};};
+ for(let i=0;i<6;i++)finished=cricket.applyCricket(finished,delivery(i===0?4:0));
+ finished=cricket.applyCricket(finished,{type:'next'});finished=cricket.applyCricket(finished,delivery(6));
+ const completedFixture={...fixture,cricket_state:finished};tree=render(completedFixture,'result');
+ let selector=nodes(tree).find(n=>n.type==='select');assert.equal(selector.props.value,'auto');assert.equal(nodes(selector).filter(n=>n.type==='option').length,4);
+ selector.props.onChange({target:{value:'a'}});tree=render(completedFixture,'result');
+ const correction=nodes(tree).find(n=>n.type==='input'&&n.props.placeholder==='Confirmed decision from match officials');assert.ok(correction);correction.props.onChange({target:{value:'Confirmed by officials'}});
+ let verifiedCommand;transport=async input=>{verifiedCommand=input.command;return {ok:true,message:'Score saved.',state:cricket.applyCricket(finished,input.command),updatedAt:'2026-12-07T00:00:00.000003Z'};};
+ tree=render(completedFixture,'result');nodes(tree).find(n=>typeof n.type==='function'&&n.props.onChange&&'checked' in n.props).props.onChange(true);tree=render(completedFixture,'result');
+ nodes(tree).find(n=>n.type==='button'&&n.props.children==='Declare verified result').props.onClick();await Promise.all(tasks);tasks=[];
+ assert.deepEqual(verifiedCommand,{type:'verify',outcome:'a',reason:'Confirmed by officials'});
+ console.log('Passed Declare Results controls: automatic default, both team choices, tie, correction reason and submitted decision.');
  console.log('Passed cricket editor interactions: inline duplicate/blank-name errors, network recovery, rapid double-submit protection, save confirmation across refresh and rejected conflicts.');
 }finally{globalThis.FormData=originalFormData;globalThis.requestAnimationFrame=originalRaf;}
