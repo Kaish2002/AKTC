@@ -325,3 +325,23 @@ footer{background:#082e24;color:#f7f4e9;padding:52px max(24px,4vw) 0}.footer-top
 .compact-scorecard .winner-celebration strong{font-size:22px}
 .compact-results-table tr:target,.compact-bracket-match:target{outline:3px solid var(--game-accent);outline-offset:-3px;scroll-margin-top:24px}
 @media(max-width:600px){.compact-tournament{padding:12px}.compact-tournament-heading{gap:8px}.compact-tournament-heading h3{font-size:12px}.compact-view-switch{margin-left:0}.compact-champion{padding:14px 12px;gap:10px;flex-wrap:wrap}.compact-champion p{width:100%;text-align:left;margin:0 0 0 36px}.compact-results-table th,.compact-results-table td{padding:10px}.compact-scorecard{padding:14px}.compact-board-hint{font-size:11px}}
+
+.compact-mobile-round{display:none}
+@media(max-width:600px){
+ .compact-results-table{min-width:0;table-layout:fixed;font-size:11px}
+ .compact-results-table caption{font-size:10px}
+ .compact-results-table>thead>tr>th:first-child,.compact-results-table>tbody>tr:not(.compact-details-row)>td:first-child{display:none}
+ .compact-results-table>thead>tr>th:nth-child(2){width:48%}
+ .compact-results-table>thead>tr>th:nth-child(3){width:34%}
+ .compact-results-table>thead>tr>th:nth-child(4){width:18%;font-size:7px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+ .compact-results-table>tbody>tr>th[scope=row]{min-width:0;width:auto}
+ .compact-results-table>thead>tr>th,.compact-results-table>tbody>tr>td,.compact-results-table>tbody>tr>th{padding:10px 6px;overflow-wrap:anywhere}
+ .compact-mobile-round{display:block;font-size:9px;font-weight:700;color:var(--game-accent);margin-bottom:5px}
+ .compact-vs{display:block!important;margin:2px 0;font-size:8px}
+ .compact-winner{font-size:10px;align-items:flex-start;gap:4px}
+ .compact-winner svg{width:12px;height:12px;margin-top:1px}
+ .compact-table-score{font-size:9px}
+ .compact-score-button{padding:5px;min-width:30px;min-height:36px;justify-content:center}
+ .compact-score-button>span{display:none}
+ .compact-details-row>td{display:table-cell!important}
+}
