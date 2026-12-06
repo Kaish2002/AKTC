@@ -1,6 +1,7 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const dayThreeSchedule=process.argv.includes('--day-three-schedule');
 const tanveerBatch=process.argv.includes('--tanveer-batch');
 const dayTwoFinals=process.argv.includes('--day-two-finals');
 const girlsRacesToday=process.argv.includes('--girls-races-today');
@@ -24,7 +25,7 @@ const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=tanveerBatch?'202612060005_tanveer_batch_correction.sql':dayTwoFinals?'202612060004_chess_ludo_finals.sql':boysTableTennis?'202612060003_boys_table_tennis_results.sql':boysRoundOne?'202612060002_boys_chess_carrom_round_one.sql':girlsDecember6?'202612060001_girls_schedule.sql':ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=dayThreeSchedule?'202612070002_cricket_start_time.sql':tanveerBatch?'202612060005_tanveer_batch_correction.sql':dayTwoFinals?'202612060004_chess_ludo_finals.sql':boysTableTennis?'202612060003_boys_table_tennis_results.sql':boysRoundOne?'202612060002_boys_chess_carrom_round_one.sql':girlsDecember6?'202612060001_girls_schedule.sql':ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -34,10 +35,15 @@ const client=new pg.Client({connectionString:databaseUrl.toString(),ssl:{ca,reje
 try{
  await client.connect();
  if(dayTwoFinals)await client.query(readFileSync(new URL('../supabase/migrations/202612060003_boys_table_tennis_results.sql',import.meta.url),'utf8'));
+ if(dayThreeSchedule)await client.query(readFileSync(new URL('../supabase/migrations/202612070001_girls_races_today.sql',import.meta.url),'utf8'));
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!tanveerBatch&&!dayTwoFinals&&!boysTableTennis&&!boysRoundOne&&!girlsDecember6&&!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(tanveerBatch){
+ if(!dayThreeSchedule&&!tanveerBatch&&!dayTwoFinals&&!boysTableTennis&&!boysRoundOne&&!girlsDecember6&&!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(dayThreeSchedule){
+ const {rows}=await client.query("select id,start_day,end_day,time_label from public.olympia_events where published and id in ('b-cri','g-dod','g-relay-race','g-sack-race','g-lemon-race')");
+ if(rows.length!==5||rows.find(r=>r.id==='b-cri')?.time_label!=='9:00 AM'||rows.filter(r=>r.id!=='b-cri'&&r.start_day===7&&r.end_day===7).length!==4)throw Error('Day 3 schedule verification failed');
+ console.log('Day 3 schedule verified: Cricket at 9:00 AM; Dodgeball, Relay, Sack and Lemon races on 7 December.');
+ }else if(tanveerBatch){
  const {rows:[counts]}=await client.query("select count(*) filter(where team_a='Tanveer (Batch 2021)' or team_b='Tanveer (Batch 2021)')::int as old_batch,count(*) filter(where team_a='Tanveer (Batch 2022)' or team_b='Tanveer (Batch 2022)')::int as corrected from public.olympia_matches where published and sport='chess' and category='Boys'");
  if(counts.old_batch!==0||counts.corrected!==3)throw Error('Tanveer batch correction verification failed');
  console.log('Tanveer verified as Batch 2022 in all three Chess matches, including the final runner-up.');

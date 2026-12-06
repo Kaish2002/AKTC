@@ -21,7 +21,7 @@ export type Event = { id:string; sport:string; category:Category; start:number; 
 export const events:Event[] = [
 {id:'b-vol',sport:'volleyball',category:'Boys',start:5,end:5,label:'Inauguration & Volleyball',venue:'College Campus',time:'Inauguration 10:00 AM · Matches 10:30 AM–4:20 PM'},
 ...['ludo','carrom','chess'].map(sport=>({id:'b-'+sport,sport,category:'Boys' as Category,start:6,end:6,venue:sport==='chess'?'Sir Syed Hall · South Common Room':'S.S. Hall Common Room',...(sport==='chess'||sport==='ludo'?{status:'completed' as const}:{})})),
-{id:'b-cri',sport:'cricket',category:'Boys',start:7,end:10,venue:'Willingdon Cricket Ground'},
+{id:'b-cri',sport:'cricket',category:'Boys',start:7,end:10,venue:'Willingdon Cricket Ground',time:'9:00 AM'},
 {id:'b-tug',sport:'tug-of-war',category:'Boys',start:11,end:11,venue:'College',time:'Morning'},
 {id:'b-tt',sport:'table-tennis',category:'Boys',start:6,end:6,venue:'NRSC',status:'completed'},
 {id:'b-bad',sport:'badminton',category:'Boys',start:12,end:12,venue:'NRSC'},

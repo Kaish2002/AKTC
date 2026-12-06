@@ -43,15 +43,15 @@ assert.equal(roundFixtures[0].id,'round-0');
 console.log('Passed final-first round ordering regardless of declaration time and newest-first ordering within the same round.');
 
 const homeSchedule=load('lib/home-schedule.ts',{'./event-days':helpers});
-assert.equal(homeSchedule.homeScheduleDay(events,now),6);
-assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-05T18:30:00Z')),7);
+assert.equal(homeSchedule.homeScheduleDay(events,now),5);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-05T18:30:00Z')),6);
 assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-01T06:00:00Z')),5);
-assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-13T06:00:00Z')),null);
+assert.equal(homeSchedule.homeScheduleDay(events,Date.parse('2026-12-14T06:00:00Z')),null);
 const planned=[{...events[0],start:6,end:6,status:'cancelled'},{...events[0],start:7,end:7,status:'completed'},{...events[0],start:8,end:10,status:'scheduled'}];
 assert.equal(homeSchedule.homeScheduleDay(planned,now),8);
-assert.equal(homeSchedule.homeScheduleDay(planned,Date.parse('2026-12-08T06:00:00Z')),9);
+assert.equal(homeSchedule.homeScheduleDay(planned,Date.parse('2026-12-08T06:00:00Z')),8);
 assert.equal(homeSchedule.homeScheduleDay([],now),null);
-console.log('Passed homepage tomorrow selection, IST midnight rollover, skipped empty/cancelled/completed days, ongoing event windows and festival end.');
+console.log('Passed homepage today-first selection, IST midnight rollover, skipped empty/cancelled/completed days, ongoing event windows and festival end.');
 // Bracket connections follow recorded winners rather than fixture dates or source order.
 const board=load('lib/results-board.ts',{'./match-result':result,'./tournament':tournament,'./published-results':publication});
 const qA=winner({...fixture,id:'qa',team_a:'A',team_b:'Teachers',stage:'Team · Quarter-final · A'});
@@ -74,3 +74,11 @@ const earlyOld=winner({...fixture,id:'early-1',stage:'Singles · League / early 
 const earlyLater=winner({...fixture,id:'early-4',stage:'Singles · League / early rounds · Round 4'},new Date(declared-60000).toISOString());
 assert.deepEqual([earlyOld,earlyLater].sort(publication.compareCompletedRounds).map(m=>m.id),['early-4','early-1']);
 console.log('Passed numbered early-round ordering independently of declaration time.');
+
+const dayThree=eventDay(7);const dayThreeNow=Date.parse('2026-12-07T03:00:00Z');
+const dayThreeEvents=events.filter(e=>e.start<=7&&e.end>=7&&e.status!=='completed'&&e.status!=='cancelled');
+assert.deepEqual(dayThreeEvents.map(e=>e.sport).sort(),['cricket','dodgeball','lemon-race','relay-race','sack-race']);
+assert.equal(homeSchedule.homeScheduleDay(events,dayThreeNow),7);
+assert.equal(upcomingDay(events,[],dayThree,dayThreeNow),dayThree);
+assert.equal(events.find(e=>e.id==='b-cri').time,'9:00 AM');
+console.log('Passed five Day 3 upcoming sports, homepage Dodgeball inclusion and Cricket 9 AM start.');
