@@ -253,3 +253,5 @@ footer{background:#082e24;color:#f7f4e9;padding:52px max(24px,4vw) 0}.footer-top
 @media(max-width:850px){.support-contact{--sc-base:calc(84px + env(safe-area-inset-bottom,0px));right:16px}}
 @media(max-width:600px){.support-contact>summary{min-height:52px;padding:6px 6px 6px 6px;gap:0}.sc-trigger-text,.sc-trigger-icon,.support-contact[open]>summary .sc-trigger-close{display:none}.sc-trigger-star{width:40px;height:40px}.support-contact-card{right:-4px;width:calc(100vw - 24px);padding:20px 18px 18px}.support-contact-card .sc-title{font-size:46px}}
 @media print{.support-contact{display:none}}
+
+.completed-category-filters{margin:0 0 24px;flex-wrap:wrap}
