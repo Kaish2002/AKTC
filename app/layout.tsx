@@ -16,6 +16,7 @@ import './arena.css';
 import './cricket-theme.css';
 import './match-centre.css';
 import './cricket-celebrations.css';
+import './result-spotlight.css';
 import {CricketCelebrations} from '@/components/cricket-celebrations';
 import {cricketMatchday} from '@/lib/data';
 const display=Anton({weight:'400',subsets:['latin'],display:'swap',variable:'--font-arena-display'});
