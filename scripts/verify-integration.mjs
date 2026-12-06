@@ -11,7 +11,7 @@ for(const invalid of [{...e,end_day:6},{...e,start_day:14,end_day:14},{...e,spor
 assert.equal(schemas.noticeSchema.safeParse({id:'bad-id',title:'Notice',body:'Text',pinned:false,published:true}).success,false);
 assert.equal(schemas.resultSchema.safeParse({id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',sport:'cricket',category:'Boys',title:'Final',winner:'',runner_up:'',summary:'',published:true}).success,false);
 assert.equal(schemas.gallerySchema.safeParse({id:'81f27c02-25a0-43e7-9503-2f996ef46ca0',caption:'Photo',sport:null,category:null,event_day:15,image_path:'photo.jpg',published:true}).success,false);
-assert.deepEqual(data.dates.map(d=>data.events.filter(e=>e.start<=d&&e.end>=d).length),[4,4,2,4,2,2,2,4,3]);
+assert.deepEqual(data.dates.map(d=>data.events.filter(e=>e.start<=d&&e.end>=d).length),[4,5,2,4,2,2,2,3,3]);
 assert.ok(data.events.every(e=>e.venue));
 assert.equal(data.events.some(e=>e.category==='Girls'&&e.sport==='table-tennis'),false);
 assert.equal(data.events.find(e=>e.id==='g-kho').time,'10:00 AM onwards');

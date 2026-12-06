@@ -1,6 +1,7 @@
 // Explicit one-off migration using the existing production database connection.
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
+const boysTableTennis=process.argv.includes('--boys-table-tennis');
 const boysRoundOne=process.argv.includes('--boys-indoor-round-one');
 const girlsDecember6=process.argv.includes('--girls-december-six');
 const ludoCompleted=process.argv.includes('--ludo-completed');
@@ -20,7 +21,7 @@ const removeDemos=process.argv.includes('--remove-demos');
 const coverage=process.argv.includes('--live-coverage');
 const revised=process.argv.includes('--revised-volleyball');
 const cleanup=process.argv.includes('--clear-carrom-tests');
-const migration=boysRoundOne?'202612060002_boys_chess_carrom_round_one.sql':girlsDecember6?'202612060001_girls_schedule.sql':ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
+const migration=boysTableTennis?'202612060003_boys_table_tennis_results.sql':boysRoundOne?'202612060002_boys_chess_carrom_round_one.sql':girlsDecember6?'202612060001_girls_schedule.sql':ludoCompleted?'202612050010_ludo_completed_rounds.sql':championshipNotices?'202612050009_championship_notifications.sql':matchDSf1Notices?'202612050008_match_d_semifinal_one_notifications.sql':sf2Notice?'202612050007_semifinal_two_notification.sql':carromFinal?'202612050006_carrom_doubles_final.sql':chessRound1?'202612050005_chess_round_one.sql':carromDoubles?'202612050004_carrom_doubles.sql':matchCNotice?'202612050003_match_c_notification.sql':resultNotices?'202612050002_result_notifications.sql':rosters?'202612050001_team_rosters.sql':resetFinal?'202612040014_reset_volleyball_final.sql':editorDesk?'202612040013_editor_desk.sql':girlsVenue?'202612040012_girls_indoor_venue.sql':removeDemos?'202612040011_remove_demos.sql':coverage?'202612040010_live_coverage.sql':revised?'202612040009_revised_volleyball_bracket.sql':cleanup?'202612040008_clear_carrom_tests.sql':'202612040007_volleyball_fixtures.sql';
 const connectionString=process.env.POSTGRES_URL;
 if(!connectionString||connectionString==='[SENSITIVE]')throw Error('Production database connection is required');
 const ca=readFileSync(new URL('../supabase/prod-ca-2021.crt',import.meta.url),'utf8');
@@ -31,8 +32,16 @@ try{
  await client.connect();
  await client.query(readFileSync(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
  const {rows:[state]}=await client.query(`select count(*) filter(where published and id not in ('dec04010-0000-4000-8000-000000000001','dec04010-0000-4000-8000-000000000002','dec04010-0000-4000-8000-000000000003','dec04010-0000-4000-8000-000000000004') and concat_ws(' ',stage,team_a,team_b) ~* '\\m(test|trial|practice)\\M')::int as trials, count(*) filter(where published and sport='volleyball' and category='Boys' and coalesce(stage,'') not like 'TEST ONLY%' and (starts_at at time zone 'Asia/Kolkata')::date='2026-12-05')::int as volleyball from public.olympia_matches`);
- if(!boysRoundOne&&!girlsDecember6&&!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
- if(boysRoundOne){
+ if(!boysTableTennis&&!boysRoundOne&&!girlsDecember6&&!ludoCompleted&&!championshipNotices&&!matchDSf1Notices&&!sf2Notice&&!carromFinal&&!chessRound1&&!carromDoubles&&!matchCNotice&&!resultNotices&&!rosters&&!editorDesk&&!resetFinal&&(state.trials!==0||state.volleyball!==7))throw Error('Fixture verification failed');
+ if(boysTableTennis){
+ const {rows}=await client.query("select id,team_a,team_b,stage,score_summary,match_status,event_id from public.olympia_matches where published and sport='table-tennis' and category='Boys' and id::text like 'dec06003-%' order by id");
+ const expected=[['Abdullah Salim (Batch 2024)','Mohd Bilal (Batch 2021)','Singles · Quarter-final'],['Sawood Alam (PG)','Fahad Khan (Batch 2022)','Singles · Quarter-final'],['Sahil Ansari (Batch 2026)','Haris (Batch 2022)','Singles · Quarter-final'],['Saad Faridi (Batch 2024)','Abdul Raquib Ansari (PG)','Singles · Quarter-final'],['Sahil Ansari (Batch 2026)','Abdullah Salim (Batch 2024)','Singles · Semi-final'],['Saad Faridi (Batch 2024)','Sawood Alam (PG)','Singles · Semi-final'],['Sahil Ansari (Batch 2026)','Saad Faridi (Batch 2024)','Singles · Final']];
+ if(rows.length!==7)throw Error('Boys Table Tennis results missing');
+ for(let i=0;i<rows.length;i++){const row=rows[i],score=JSON.parse(row.score_summary.slice('OLYMPIA_SCORE:'.length)),[a,b,stage]=expected[i];if(row.team_a!==a||row.team_b!==b||row.stage!==stage||row.event_id!=='b-tt'||score.outcome!=='a'||!score.verified||Date.parse(score.declaredAt)>Date.now()-300000||row.match_status!=='completed')throw Error('Boys Table Tennis result verification failed');}
+ const {rows:[event]}=await client.query("select count(*)::int as count from public.olympia_events where id='b-tt' and published and start_day=6 and end_day=6");
+ if(event.count!==1)throw Error('Boys Table Tennis event day verification failed');
+ console.log('Boys Table Tennis verified: 4 quarterfinals, 2 semifinals, Final — Sahil Ansari (2026) champion over Saad Faridi (2024).');
+ }else if(boysRoundOne){
  const expected=JSON.parse(readFileSync(new URL('./boys-round-one-results.json',import.meta.url),'utf8'));
  const {rows}=await client.query("select id,event_id,sport,category,team_a,team_b,stage,score_summary,match_status,venue from public.olympia_matches where published and id::text like 'dec06002-%' order by id");
  if(rows.length!==15)throw Error('Boys Round 1 results missing');
