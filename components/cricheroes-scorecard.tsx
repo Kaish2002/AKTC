@@ -1,6 +1,5 @@
 import {CricketScorecard} from './cricket-scorecard';
 import type {CricketState} from '@/lib/cricket';
-import {ExternalLink} from 'lucide-react';
 import {WinnerCelebration} from './winner-celebration';
 import type {CricHeroesLive} from '@/lib/cricheroes-types';
 
@@ -19,7 +18,7 @@ export function CricHeroesScorecard({live,teamA,teamB,snapshotState}:{live:CricH
  const first=live.innings.find(i=>i.inning===1&&i.started)?.side||live.battingSide||'a';const order:('a'|'b')[]=first==='a'?['a','b']:['b','a'];
  const winner=live.result&&!live.result.draw&&live.result.winner?name(live.result.winner):null;
  return <div className="cricket-card ch-card">
-  <div className="ch-source"><span className={'ch-dot'+(live.status==='live'?' is-live':'')} aria-hidden="true"/><span>{live.status==='live'?'Live from CricHeroes':live.status==='completed'?'Final · CricHeroes':'CricHeroes'} · updated {time(live.fetchedAt)}</span><a href={live.url} target="_blank" rel="noopener noreferrer">Full scorecard<ExternalLink size={13} aria-hidden="true"/></a></div>
+  <div className="ch-source"><span className={'ch-dot'+(live.status==='live'?' is-live':'')} aria-hidden="true"/><span>{live.status==='live'?'Live from CricHeroes':live.status==='completed'?'Final · CricHeroes':'CricHeroes'} · updated {time(live.fetchedAt)}</span></div>
   <div className="ch-innings">{order.map(side=>{const inn=live.innings.filter(i=>i.side===side&&i.started);const batting=live.status==='live'&&live.battingSide===side;return <div key={side} className={'ch-team'+(batting?' is-batting':'')+(winner===name(side)?' is-winner':'')}>
    <span className="ch-team-name">{name(side)}{batting&&<small>BATTING</small>}{winner===name(side)&&<small>WON</small>}</span>
    {inn.length?<span className="ch-team-score">{inn.map(i=><b key={i.inning}>{i.runs}<small>/{i.wickets}</small></b>)}<em>{inn.map(i=>i.overs).join(' & ')} / {live.overs} ov</em></span>:<span className="ch-team-score"><em>Yet to bat</em></span>}
