@@ -6,7 +6,19 @@ const key=(a:string,b:string)=>[a.trim(),b.trim()].sort().join('|');
 export function cricheroesLink(teamA:string,teamB:string):string|null{return links[key(teamA,teamB)]??null;}
 
 export type CricheroesTeam={name:string;score:string|null;overs:string|null};
-export type CricheroesLive={url:string;teams:CricheroesTeam[];status:string|null;live:boolean;fetchedAt:string};
+export type CricheroesLive={url:string;teams:CricheroesTeam[];status:string|null;live:boolean;fetchedAt:string;totalOvers?:number;lines?:string[];manual?:boolean};
+
+// Manual snapshot, copied from the CricHeroes scorecard, shown while CricHeroes blocks the site's server.
+// Update `fetchedAt` (IST) and the scores with each new screenshot.
+export const manualScores:Record<string,Omit<CricheroesLive,'url'>>={
+ '2024|2026':{
+  manual:true,live:true,totalOvers:16,fetchedAt:'2026-12-07T09:59:00+05:30',
+  teams:[{name:'2026',score:'43/3',overs:'6.0'},{name:'2024',score:null,overs:null}],
+  status:'Quarter Final · Toss: 2024 opted to field · CRR 7.17',
+  lines:['Mohd Sajid 8* (9) · Hammadullah 1 (3)','Bowling: Abdul Qadir 2-0-16-1'],
+ },
+};
+export function manualScore(teamA:string,teamB:string):CricheroesLive|null{const url=cricheroesLink(teamA,teamB);const m=manualScores[key(teamA,teamB)];return url&&m?{...m,url}:null;}
 
 type Json=Record<string,unknown>;
 const isObj=(v:unknown):v is Json=>!!v&&typeof v==='object'&&!Array.isArray(v);

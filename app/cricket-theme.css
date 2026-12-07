@@ -194,3 +194,4 @@ html[data-theme=cricket] .sf-giant-year{color:var(--led)}
 .cm-board-ch{--led:#ffcf3f;--cream:#fff8ec;--ball:#c0142f}
 .cm-board-ch.is-compact{width:100%;max-width:520px;margin:0 0 16px}
 .cm-board-ch .cm-result-line{margin:8px 0 4px;font:700 13px/1.35 Arial,sans-serif;color:var(--cream)}
+.cm-board-ch .cm-ch-line{margin:2px 0;font:600 12px/1.35 Arial,sans-serif;color:#cfd8cf}
