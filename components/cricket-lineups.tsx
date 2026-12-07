@@ -1,0 +1,5 @@
+import {cricketLineupsSchema,type CricketLineups} from '@/lib/cricket-lineups';
+export function CricketLineupsView({lineups,teamA,teamB}:{lineups?:CricketLineups|null;teamA:string;teamB:string}){
+ const parsed=cricketLineupsSchema.safeParse(lineups);if(!parsed.success)return null;
+ return <details className="fixture-team-members"><summary>Playing XI & bench · {teamA} vs {teamB}</summary><div className="team-roster-grid">{(['a','b'] as const).map(side=>{const squad=parsed.data[side],playing=squad.filter(m=>m.role!=='bench'),bench=squad.filter(m=>m.role==='bench');return <article className="team-roster" key={side}><div className="team-roster-heading"><span className="eyebrow">{playing.length} players</span><h3>Batch {side==='a'?teamA:teamB}</h3></div><ol>{playing.map((member,i)=><li key={member.name}><span className="member-number">{String(i+1).padStart(2,'0')}</span><strong>{member.name}</strong>{member.role!=='player'&&<span className={'member-role '+member.role}>{member.role==='captain'?'Captain':'Vice-captain'}</span>}</li>)}</ol>{bench.length>0&&<p><strong>Bench: </strong>{bench.map(m=>m.name).join(' · ')}</p>}</article>;})}</div></details>;
+}

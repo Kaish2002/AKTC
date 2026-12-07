@@ -1,0 +1,106 @@
+{
+  "a": [
+    {
+      "name": "Abu Shad",
+      "role": "captain"
+    },
+    {
+      "name": "Minhaz Ul Haque",
+      "role": "vice-captain"
+    },
+    {
+      "name": "Abdul Qadir",
+      "role": "player"
+    },
+    {
+      "name": "Absar",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Uzair",
+      "role": "player"
+    },
+    {
+      "name": "Haider Ali",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Zishan",
+      "role": "player"
+    },
+    {
+      "name": "Shad Anzum",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Aazam",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Shariq",
+      "role": "player"
+    },
+    {
+      "name": "Shauqat Ali",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Hanzala",
+      "role": "bench"
+    }
+  ],
+  "b": [
+    {
+      "name": "Suhail Ahmad",
+      "role": "captain"
+    },
+    {
+      "name": "Sahil Ansari",
+      "role": "vice-captain"
+    },
+    {
+      "name": "Bassam",
+      "role": "player"
+    },
+    {
+      "name": "Sharif Afzal",
+      "role": "player"
+    },
+    {
+      "name": "Fauzan Hamid",
+      "role": "player"
+    },
+    {
+      "name": "Aman",
+      "role": "player"
+    },
+    {
+      "name": "Sajid (Pre-Tib)",
+      "role": "player"
+    },
+    {
+      "name": "Md Tauheed",
+      "role": "player"
+    },
+    {
+      "name": "Adil Raza",
+      "role": "player"
+    },
+    {
+      "name": "Shan Mohammed",
+      "role": "player"
+    },
+    {
+      "name": "Hamadullah",
+      "role": "player"
+    },
+    {
+      "name": "Mohd Saad",
+      "role": "bench"
+    },
+    {
+      "name": "Aabid Rashid",
+      "role": "bench"
+    }
+  ]
+}

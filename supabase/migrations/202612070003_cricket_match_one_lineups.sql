@@ -1,0 +1,14 @@
+begin;
+alter table public.olympia_matches add column if not exists cricket_lineups jsonb;
+-- Scope the roster to the existing first match. Never add another fixture or change its scores.
+do $$
+declare target uuid; fixture_count integer;
+begin
+ select count(*),min(id::text)::uuid into fixture_count,target from public.olympia_matches
+ where published and sport='cricket' and category='Boys' and team_a='2024' and team_b='2026'
+ and starts_at='2026-12-07T09:00:00+05:30'::timestamptz;
+ if fixture_count<>1 then raise exception 'Expected exactly one 9 AM 2024 vs 2026 fixture; review duplicates before updating';end if;
+ update public.olympia_matches set cricket_lineups='{"a": [{"name": "Abu Shad", "role": "captain"}, {"name": "Minhaz Ul Haque", "role": "vice-captain"}, {"name": "Abdul Qadir", "role": "player"}, {"name": "Absar", "role": "player"}, {"name": "Mohd. Uzair", "role": "player"}, {"name": "Haider Ali", "role": "player"}, {"name": "Mohd. Zishan", "role": "player"}, {"name": "Shad Anzum", "role": "player"}, {"name": "Mohd. Aazam", "role": "player"}, {"name": "Mohd. Shariq", "role": "player"}, {"name": "Shauqat Ali", "role": "player"}, {"name": "Mohd. Hanzala", "role": "bench"}], "b": [{"name": "Suhail Ahmad", "role": "captain"}, {"name": "Sahil Ansari", "role": "vice-captain"}, {"name": "Bassam", "role": "player"}, {"name": "Sharif Afzal", "role": "player"}, {"name": "Fauzan Hamid", "role": "player"}, {"name": "Aman", "role": "player"}, {"name": "Sajid (Pre-Tib)", "role": "player"}, {"name": "Md Tauheed", "role": "player"}, {"name": "Adil Raza", "role": "player"}, {"name": "Shan Mohammed", "role": "player"}, {"name": "Hamadullah", "role": "player"}, {"name": "Mohd Saad", "role": "bench"}, {"name": "Aabid Rashid", "role": "bench"}]}'::jsonb where id=target and cricket_lineups is distinct from '{"a": [{"name": "Abu Shad", "role": "captain"}, {"name": "Minhaz Ul Haque", "role": "vice-captain"}, {"name": "Abdul Qadir", "role": "player"}, {"name": "Absar", "role": "player"}, {"name": "Mohd. Uzair", "role": "player"}, {"name": "Haider Ali", "role": "player"}, {"name": "Mohd. Zishan", "role": "player"}, {"name": "Shad Anzum", "role": "player"}, {"name": "Mohd. Aazam", "role": "player"}, {"name": "Mohd. Shariq", "role": "player"}, {"name": "Shauqat Ali", "role": "player"}, {"name": "Mohd. Hanzala", "role": "bench"}], "b": [{"name": "Suhail Ahmad", "role": "captain"}, {"name": "Sahil Ansari", "role": "vice-captain"}, {"name": "Bassam", "role": "player"}, {"name": "Sharif Afzal", "role": "player"}, {"name": "Fauzan Hamid", "role": "player"}, {"name": "Aman", "role": "player"}, {"name": "Sajid (Pre-Tib)", "role": "player"}, {"name": "Md Tauheed", "role": "player"}, {"name": "Adil Raza", "role": "player"}, {"name": "Shan Mohammed", "role": "player"}, {"name": "Hamadullah", "role": "player"}, {"name": "Mohd Saad", "role": "bench"}, {"name": "Aabid Rashid", "role": "bench"}]}'::jsonb;
+end $$;
+notify pgrst,'reload schema';
+commit;
