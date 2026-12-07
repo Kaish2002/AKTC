@@ -187,3 +187,10 @@ html[data-theme=cricket] .sf-giant-year{color:var(--led)}
 .cm-team .cm-won{color:var(--led);letter-spacing:.14em}
 .cm-result-line{margin:12px 0 2px;padding:10px 12px;border-radius:6px;background:#ffcf3f1f;border:1px solid #ffcf3f66;color:var(--led);font:400 20px/1.1 var(--arena-display),Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;animation:rs-rise .5s ease-out both}
 .cm-fixture .cm-overs small{display:block;margin-top:4px;color:#cfd8cf99;letter-spacing:.08em}.cm-fixture .cm-overs:has(small){color:var(--led)}
+.cm-cricheroes{display:block;margin-top:12px;padding:10px 12px;text-align:center;border-radius:4px;background:var(--led);color:#0b1a10;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.cm-cricheroes:hover,.cm-cricheroes:focus-visible{filter:brightness(1.1)}
+.cricket-cricheroes{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 12px;border-radius:999px;background:#0b1a10;color:#fff;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.cricket-cricheroes:hover,.cricket-cricheroes:focus-visible{background:#1d3a26}
+.cm-board-ch{--led:#ffcf3f;--cream:#fff8ec;--ball:#c0142f}
+.cm-board-ch.is-compact{width:100%;max-width:520px;margin:0 0 16px}
+.cm-board-ch .cm-result-line{margin:8px 0 4px;font:700 13px/1.35 Arial,sans-serif;color:var(--cream)}
