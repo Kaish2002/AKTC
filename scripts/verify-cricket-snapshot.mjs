@@ -19,3 +19,13 @@ assert.equal(c.inningsScore(final,0).total,94);assert.equal(c.inningsScore(final
 assert.equal(c.inningsScore(final,0).batting.find(b=>b.name==='Mohd Sajid').runs,32);assert.equal(c.inningsScore(final,0).bowling.find(b=>b.name==='Zeeshan').runs,19);
 final=c.applyCricket(final,{type:'next'});assert.equal(c.inningsScore(final,1).target,95);assert.equal(final.overs,16);
 console.log('Passed final first-innings snapshot: 94/7 in 16 overs, Sajid 32, Zeeshan 19 conceded, and target 95.');
+
+const chaseSnapshot=JSON.parse(fs.readFileSync('scripts/cricket-2024-second-innings.json','utf8'));
+let chase=c.cricketSchema.parse({...final,innings:[final.innings[0],{snapshot:chaseSnapshot,balls:[]}]});
+const savedChase=structuredClone(chase);const chaseScore=c.inningsScore(chase,1);
+assert.equal(chaseScore.total,18);assert.equal(chaseScore.legal,12);assert.equal(chaseScore.wickets,0);assert.equal(chaseScore.target,95);assert.equal(chaseScore.ended,false);
+assert.equal(chaseScore.target-chaseScore.total,77);assert.equal(chase.overs*6-chaseScore.legal,84);
+chase=c.applyCricket(chase,{type:'ball',ball:{...ball,striker:'Saad Anjum',nonStriker:'Abdul Qadir',bowler:'Sharif Afzal',runs:1}});
+assert.equal(c.inningsScore(chase,1).total,19);assert.equal(c.inningsScore(chase,1).legal,13);assert.deepEqual(chase.innings[0],savedChase.innings[0]);
+assert.deepEqual(c.applyCricket(chase,{type:'undo'}),savedChase);
+console.log('Passed second innings 18/0 in 2 overs: target 95, 77 from 84 balls, continued scoring/undo and preserved first innings.');

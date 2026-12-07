@@ -1,0 +1,61 @@
+{
+  "total": 18,
+  "wickets": 0,
+  "legal": 12,
+  "striker": null,
+  "nonStriker": null,
+  "overBowler": "Mohd Sajid",
+  "batting": [
+    {
+      "name": "Saad Anjum",
+      "runs": 4,
+      "balls": 7,
+      "fours": 0,
+      "sixes": 0,
+      "dismissal": ""
+    },
+    {
+      "name": "Abdul Qadir",
+      "runs": 7,
+      "balls": 5,
+      "fours": 1,
+      "sixes": 0,
+      "dismissal": ""
+    }
+  ],
+  "bowling": [
+    {
+      "name": "Sharif Afzal",
+      "balls": 6,
+      "runs": 12,
+      "wickets": 0,
+      "maidens": 0
+    },
+    {
+      "name": "Mohd Sajid",
+      "balls": 6,
+      "runs": 6,
+      "wickets": 0,
+      "maidens": 0
+    }
+  ],
+  "extras": {
+    "wide": 7,
+    "no-ball": 0,
+    "bye": 0,
+    "leg-bye": 0
+  },
+  "fall": [],
+  "yetToBat": [
+    "Absar (2k24)",
+    "Abu Shad (c)",
+    "Mohd Shariq",
+    "Minhazul Haque (wk)",
+    "Uzair",
+    "Zeeshan",
+    "Haidar Ali",
+    "Shokat",
+    "Md Aazam"
+  ],
+  "asOf": "7 December 2026, 11:20 AM IST \u00b7 second innings \u00b7 2 overs"
+}
