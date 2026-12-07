@@ -25,7 +25,7 @@ export function CricHeroesScorecard({live,teamA,teamB,snapshotState}:{live:CricH
    {inn.length?<span className="ch-team-score">{inn.map(i=><b key={i.inning}>{i.runs}<small>/{i.wickets}</small></b>)}<em>{inn.map(i=>i.overs).join(' & ')} / {live.overs} ov</em></span>:<span className="ch-team-score"><em>Yet to bat</em></span>}
   </div>;})}</div>
   {live.result?(winner?<WinnerCelebration name={winner} detail={live.result.text} verified/>:<p className="cricket-target">{live.result.text}</p>)
-   :live.target&&needed!==null&&current?<p className="cricket-target">Target {live.target} · Need {needed} from {left} balls{live.rrr?` · Required rate ${live.rrr}`:''}</p>
+   :live.target&&live.battingSide===null?<p className="cricket-target">First innings complete · Target {live.target} from {live.overs} overs.</p>:live.target&&needed!==null&&current?<p className="cricket-target">Target {live.target} · Need {needed} from {left} balls{live.rrr?` · Required rate ${live.rrr}`:''}</p>
    :current?<p className="cricket-target">{name(current.side)} {current.runs}/{current.wickets} · Run rate {live.crr||'0.00'}{live.toss?` · ${live.toss}`:''}</p>
    :live.toss?<p className="cricket-target">{live.toss}</p>:null}
   {live.status==='live'&&(live.batters.length>0||live.bowler)&&<div className="cricket-crease" aria-label="At the crease">

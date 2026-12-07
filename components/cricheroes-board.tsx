@@ -7,7 +7,7 @@ export function CricheroesBoard({teamA,teamB,url,stage,fallback,compact=false}:{
  const [live,setLive]=useState<CricheroesLive|null>(null);
  useEffect(()=>{
   let stop=false;
-  const load=async()=>{if(document.visibilityState!=='visible')return;try{const r=await fetch(`/api/cricheroes?a=${encodeURIComponent(teamA)}&b=${encodeURIComponent(teamB)}`,{cache:'no-store'});if(!r.ok)return;const d=await r.json() as CricheroesLive;if(!stop&&Array.isArray(d.teams)&&d.teams.some(t=>t.score))setLive(d);}catch{}};
+  const load=async()=>{if(document.visibilityState!=='visible')return;try{const r=await fetch(`/api/cricheroes?a=${encodeURIComponent(teamA)}&b=${encodeURIComponent(teamB)}`,{cache:'no-store'});if(!r.ok)return;const d=await r.json() as CricheroesLive;if(!stop&&Array.isArray(d.teams)&&d.teams.some(t=>t.score))setLive({...d,status:(d as unknown as {summary?:string}).summary||d.status});}catch{}};
   load();const t=setInterval(load,15000);document.addEventListener('visibilitychange',load);
   return()=>{stop=true;clearInterval(t);document.removeEventListener('visibilitychange',load);};
  },[teamA,teamB]);

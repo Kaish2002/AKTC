@@ -13,7 +13,7 @@ export function cricHeroesIdFor(match:Pick<Match,'sport'|'team_a'|'team_b'>){
  if(match.sport!=='cricket')return null;const pair=[norm(match.team_a),norm(match.team_b)].sort().join('|');
  return cricHeroesLinks.find(l=>l.teams.map(norm).sort().join('|')===pair)?.id||null;
 }
-export const cricHeroesUrl=(id:string)=>`https://cricheroes.com/scorecard/${id}/olympia-aktc-cricket-tournament/match/live`;
+export const cricHeroesUrl=(id:string)=>id==='28778000'?'https://cricheroes.com/scorecard/28778000/olympia-aktc-cricket-tournament-/2026-vs-2024/live':`https://cricheroes.com/scorecard/${id}/match/live`;
 
 // Pull the JSON object that follows `"key":` out of the page's embedded React payload.
 function objectAfter(text:string,key:string){
@@ -35,14 +35,15 @@ const num=(v:unknown)=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const str=(v:unknown)=>typeof v==='string'?v.trim():'';
 
 export function parseCricHeroes(html:string,match:Pick<Match,'team_a'|'team_b'>,id:string):CricHeroesLive|null{
- const data=objectAfter(embeddedPayload(html),'miniScorecard')?.data as Raw|undefined;if(!data?.team_a||!data?.team_b)return null;
+ const data=objectAfter(embeddedPayload(html),'miniScorecard')?.data as Raw|undefined;if(!data?.team_a||!data?.team_b||String(data.match_id)!==id)return null;
+ if([norm(str(data.team_a.name)),norm(str(data.team_b.name))].sort().join('|')!==[norm(match.team_a),norm(match.team_b)].sort().join('|'))return null;
  const sideOf=(name:string):'a'|'b'=>norm(name)===norm(match.team_a)?'a':norm(name)===norm(match.team_b)?'b':(norm(data.team_a.name)===norm(name)?'a':'b');
  const teams=[data.team_a,data.team_b] as Raw[];
- const innings:CricHeroesInnings[]=teams.flatMap(t=>(Array.isArray(t.innings)?t.innings:[]).map((i:Raw)=>({side:sideOf(str(t.name)),team:sideOf(str(t.name))==='a'?match.team_a:match.team_b,inning:num(i.inning),runs:num(i.total_run),wickets:num(i.total_wicket),overs:str(i.overs_played)||'0',started:!!str(i.inning_start_time)||num(i.total_run)>0||str(i.overs_played)!=='0',ended:!!str(i.inning_end_time)}))).sort((a,b)=>a.inning-b.inning);
+ const innings:CricHeroesInnings[]=teams.flatMap(t=>(Array.isArray(t.innings)?t.innings:[]).map((i:Raw)=>({side:sideOf(str(t.name)),team:sideOf(str(t.name))==='a'?match.team_a:match.team_b,inning:num(i.inning),runs:num(i.total_run),wickets:num(i.total_wicket),overs:str(i.overs_played)||'0',started:!!str(i.inning_start_time)||num(i.total_run)>0||num(i.overs_played)>0,ended:!!str(i.inning_end_time)}))).sort((a,b)=>a.inning-b.inning);
  const rawStatus=str(data.status).toLowerCase();
  const status:CricHeroesLive['status']=rawStatus==='live'?'live':['past','completed','finished','result'].includes(rawStatus)||!!str(data.match_result)?'completed':'upcoming';
  const current=innings.filter(i=>i.started&&!i.ended).at(-1)||null;
- const summary=data.match_summary as Raw|undefined;const target=Number(summary?.target);
+ const summary=data.match_summary as Raw|undefined;const firstInnings=innings.find(i=>i.inning===1&&i.ended);const target=Number(summary?.target)||(firstInnings?firstInnings.runs+1:0);
  const batters=(['sb','nsb'] as const).map(k=>data.batsmen?.[k] as Raw|undefined).filter((b):b is Raw=>!!b?.name).map((b,i)=>({name:str(b.name),runs:num(b.runs),balls:num(b.balls),fours:num(b['4s']),sixes:num(b['6s']),sr:str(b.strike_rate)||'0.00',striker:i===0}));
  const bw=data.bowlers?.sb as Raw|undefined;
  const balls:CricHeroesBall[]=(Array.isArray(data.commentary)?data.commentary:[]).filter((c:Raw)=>c&&c.ball_id).slice(0,8).map((c:Raw)=>({id:num(c.ball_id),ball:str(c.ball),text:str(c.commentary).split('\n')[0],
@@ -51,9 +52,9 @@ export function parseCricHeroes(html:string,match:Pick<Match,'team_a'|'team_b'>,
  const resultText=str(data.match_result)||str(summary?.summary);
  if(status==='completed'){
   const winnerName=str(data.winning_team);const draw=/\btie|tied|no result|abandon|draw/i.test(resultText)&&!winnerName;
-  const winner=winnerName?sideOf(winnerName):null;
+  const winningTeam=teams.find(t=>norm(str(t.name))===norm(winnerName)||String(t.id)===String(data.winning_team));const winner=winningTeam?sideOf(str(winningTeam.name)):null;
   const endedAt=innings.map(i=>teams.flatMap(t=>t.innings||[]).find((r:Raw)=>num(r.inning)===i.inning)?.inning_end_time).filter(Boolean).at(-1)||null;
-  result={winner,draw,text:resultText||(winner?`${winner==='a'?match.team_a:match.team_b} won`:'Match finished'),endedAt:endedAt?new Date(endedAt).toISOString():null};
+  result={winner,draw,text:resultText||(winner?`${winner==='a'?match.team_a:match.team_b} won`:'Match finished'),endedAt:endedAt&&Number.isFinite(Date.parse(endedAt))?new Date(endedAt).toISOString():null};
  }
  return {id,url:cricHeroesUrl(id),status,overs:num(data.overs),innings,battingSide:current?.side||null,target:Number.isFinite(target)&&target>0?target:null,
   rrr:str(summary?.rrr)&&str(summary?.rrr)!=='0.00'?str(summary?.rrr):null,crr:current?(()=>{const [o,b]=current.overs.split('.').map(Number);const legal=(o||0)*6+(b||0);return legal?(current.runs*6/legal).toFixed(2):null;})():null,
@@ -62,19 +63,29 @@ export function parseCricHeroes(html:string,match:Pick<Match,'team_a'|'team_b'>,
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-// Small per-instance cache so many visitors cause at most one CricHeroes request every 15 seconds.
-const cache=new Map<string,{at:number;html:string|null}>();
-async function scorecardHtml(id:string){
- const hit=cache.get(id);if(hit&&Date.now()-hit.at<15000)return hit.html;
- let html:string|null=hit?.html??null;
- try{const res=await fetch(`https://cricheroes.com/scorecard/${id}/olympia/live/live`,{cache:'no-store',signal:AbortSignal.timeout(6000),headers:{'user-agent':'Mozilla/5.0 (compatible; OlympiaScores/1.0)','accept':'text/html'}});if(res.ok)html=await res.text();}catch{}
- cache.set(id,{at:Date.now(),html});return html;
+// Cache only successfully parsed cards, and share in-flight reads between visitors.
+const cache=new Map<string,CricHeroesLive>();
+const inFlight=new Map<string,Promise<CricHeroesLive|null>>();
+export async function getCricHeroesLive(match:Pick<Match,'sport'|'team_a'|'team_b'>):Promise<CricHeroesLive|null>{
+ const id=cricHeroesIdFor(match);if(!id)return null;
+ const key=id+'|'+match.team_a+'|'+match.team_b;
+ const hit=cache.get(key);if(hit&&Date.now()-Date.parse(hit.fetchedAt)<10000)return hit;
+ const pending=inFlight.get(key);if(pending)return pending;
+ const read=(async()=>{
+  try{
+   const response=await fetch(cricHeroesUrl(id),{cache:'no-store',signal:AbortSignal.timeout(12000),headers:{'user-agent':'Mozilla/5.0','accept':'text/html','accept-language':'en-IN,en;q=0.9'}});
+   if(response.ok){const live=parseCricHeroes(await response.text(),match,id);if(live){cache.set(key,live);return live;}}
+  }catch{}
+  // Do not relabel an old score as freshly updated when the source is unavailable.
+  return hit??null;
+ })();
+ inFlight.set(key,read);try{return await read;}finally{inFlight.delete(key);}
 }
 
 export async function withCricHeroes<T extends Match>(matches:T[]):Promise<T[]>{
  return Promise.all(matches.map(async m=>{
   const id=cricHeroesIdFor(m);if(!id||m.match_status==='completed')return m;
-  const html=await scorecardHtml(id);const live=html?parseCricHeroes(html,m,id):null;
+  const live=await getCricHeroesLive(m);
   return live?{...m,cricheroes:live}:m;
  }));
 }
