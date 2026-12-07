@@ -35,7 +35,7 @@ const num=(v:unknown)=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const str=(v:unknown)=>typeof v==='string'?v.trim():'';
 
 export function parseCricHeroes(html:string,match:Pick<Match,'team_a'|'team_b'>,id:string):CricHeroesLive|null{
- const data=objectAfter(embeddedPayload(html),'miniScorecard')?.data as Raw|undefined;if(!data?.team_a||!data?.team_b||String(data.match_id)!==id)return null;
+ const payload=embeddedPayload(html);const data=(objectAfter(payload,'miniScorecard')||objectAfter(html,'miniScorecard'))?.data as Raw|undefined;if(!data?.team_a||!data?.team_b||String(data.match_id)!==id)return null;
  if([norm(str(data.team_a.name)),norm(str(data.team_b.name))].sort().join('|')!==[norm(match.team_a),norm(match.team_b)].sort().join('|'))return null;
  const sideOf=(name:string):'a'|'b'=>norm(name)===norm(match.team_a)?'a':norm(name)===norm(match.team_b)?'b':(norm(data.team_a.name)===norm(name)?'a':'b');
  const teams=[data.team_a,data.team_b] as Raw[];
@@ -73,9 +73,10 @@ export async function getCricHeroesLive(match:Pick<Match,'sport'|'team_a'|'team_
  const pending=inFlight.get(key);if(pending)return pending;
  const read=(async()=>{
   try{
-   const response=await fetch(cricHeroesUrl(id),{cache:'no-store',signal:AbortSignal.timeout(12000),headers:{'user-agent':'Mozilla/5.0','accept':'text/html','accept-language':'en-IN,en;q=0.9'}});
-   if(response.ok){const live=parseCricHeroes(await response.text(),match,id);if(live){cache.set(key,live);return live;}}
-  }catch{}
+   const response=await fetch(cricHeroesUrl(id),{cache:'no-store',signal:AbortSignal.timeout(12000),headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36','accept':'text/html,application/xhtml+xml','accept-language':'en-IN,en;q=0.9'}});
+   if(response.ok){const html=await response.text();const live=parseCricHeroes(html,match,id);if(live){cache.set(key,live);return live;}console.warn('CricHeroes payload unavailable',{status:response.status,length:html.length,hasMini:html.includes('miniScorecard'),hasRsc:html.includes('__next_f'),title:html.match(/<title>(.*?)<\/title>/)?.[1]?.slice(0,100)});}
+   else console.warn('CricHeroes upstream response',{status:response.status});
+  }catch(error){console.warn('CricHeroes source connection failed',error instanceof Error?error.message:'Unknown network error');}
   // Do not relabel an old score as freshly updated when the source is unavailable.
   return hit??null;
  })();
