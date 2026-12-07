@@ -34,7 +34,7 @@ export function CricHeroesScorecard({live,teamA,teamB,snapshotState}:{live:CricH
   </div>}
   {overs.some(o=>o.length)&&<div className="ch-recent"><span className="eyebrow">Recent</span><div className="cricket-balls" aria-label="Recent deliveries">{overs.map((o,i)=><span key={i} className="ch-over">{o.map((t,j)=><span key={j} className={ballClass(t)}>{t.toUpperCase()==='W'?'W':t}</span>)}</span>)}</div></div>}
   {(live.partnership||live.lastWicket)&&live.status==='live'&&<p className="ch-meta">{live.partnership&&<>Partnership <b>{live.partnership}</b></>}{live.partnership&&live.lastWicket&&' · '}{live.lastWicket&&<>Last wicket <b>{live.lastWicket}</b></>}</p>}
-  {snapshotState?.innings[0]?.snapshot&&<details className="fixture-team-members"><summary>Detailed batting & bowling · 10:45 AM snapshot</summary><CricketScorecard state={{...snapshotState,innings:[{...snapshotState.innings[0],balls:[]}]}} teamA={teamA} teamB={teamB}/></details>}
+  {snapshotState?.innings[0]?.snapshot&&<details className="fixture-team-members"><summary>Detailed batting & bowling · innings statistics</summary><CricketScorecard state={{...snapshotState,innings:[{...snapshotState.innings[0],balls:[]}]}} teamA={teamA} teamB={teamB}/></details>}
   {live.balls.length>0&&<ol className="ch-commentary" aria-label="Ball by ball commentary">{live.balls.slice(0,6).map(b=><li key={b.id} className={b.kind?'is-'+b.kind:''}><b>{b.ball}</b><span>{b.text}</span></li>)}</ol>}
  </div>;
 }

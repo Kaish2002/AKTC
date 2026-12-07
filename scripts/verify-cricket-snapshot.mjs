@@ -12,3 +12,10 @@ assert.equal(c.inningsScore(state,0).bowling.find(b=>b.name==='Abu Shad').maiden
 state=c.applyCricket(state,{type:'next'});assert.equal(c.inningsScore(state,1).target,86);assert.equal(state.overs,16);
 assert.equal(c.cricketSnapshotSchema.safeParse({...snapshot,total:86}).success,false);
 console.log('Passed imported 85/6 at 14.3: exact batting/bowling/extras, further scoring, undo, 16-over limit, second-innings target and no fabricated prior deliveries.');
+
+const finalSnapshot=JSON.parse(fs.readFileSync('scripts/cricket-2026-final-innings.json','utf8'));
+let final=c.cricketSchema.parse({version:1,overs:16,players:11,firstBat:'b',legacySummary:null,innings:[{snapshot:finalSnapshot,balls:[]}]});
+assert.equal(c.inningsScore(final,0).total,94);assert.equal(c.inningsScore(final,0).wickets,7);assert.equal(c.inningsScore(final,0).ended,true);
+assert.equal(c.inningsScore(final,0).batting.find(b=>b.name==='Mohd Sajid').runs,32);assert.equal(c.inningsScore(final,0).bowling.find(b=>b.name==='Zeeshan').runs,19);
+final=c.applyCricket(final,{type:'next'});assert.equal(c.inningsScore(final,1).target,95);assert.equal(final.overs,16);
+console.log('Passed final first-innings snapshot: 94/7 in 16 overs, Sajid 32, Zeeshan 19 conceded, and target 95.');
