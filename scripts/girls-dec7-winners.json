@@ -1,0 +1,29 @@
+[
+  {
+    "id": "dec07014-0000-4000-8000-000000000001",
+    "sport": "dodgeball",
+    "event_id": "g-dod",
+    "title": "Girls’ Dodgeball · Final · 7 December 2026",
+    "winner": "Alina (Batch 2024)",
+    "runner_up": "Saniya Ayesha (Batch 2023)",
+    "summary": "Champion: Alina (2024). Runner-up: Saniya Ayesha (2023). Quarter-final 1: Saniya Ayesha (2023) beat Shazia (2025). Quarter-final 2: Noyra (2024) beat Zoha (2022). Quarter-final 3: Shaikh Falak (2025) beat Arshi Shakeel (2021). Alina (2024) advanced to the semi-final by walkover / bye. Semi-final 1: Saniya Ayesha beat Noyra. Semi-final 2: Alina beat Shaikh Falak. Final: Alina beat Saniya Ayesha."
+  },
+  {
+    "id": "dec07014-0000-4000-8000-000000000002",
+    "sport": "lemon-race",
+    "event_id": "g-lemon-race",
+    "title": "Girls’ Lemon Race · Final · 7 December 2026",
+    "winner": "Atiya (Batch 2023)",
+    "runner_up": "Zainab Zohra (Batch 2025)",
+    "summary": "1st: Atiya (2023). 2nd: Zainab Zohra (2025). 3rd: Yumna (2022). Other finalists: Shaziya (2023), Mahi (2022), Zainab (2022). Six runners competed in the final."
+  },
+  {
+    "id": "dec07014-0000-4000-8000-000000000003",
+    "sport": "sack-race",
+    "event_id": "g-sack-race",
+    "title": "Girls’ Sack Race · Final · 7 December 2026",
+    "winner": "Sumaiya (Batch 2023)",
+    "runner_up": "Arshi Shakeel (Batch 2021)",
+    "summary": "1st: Sumaiya (2023). 2nd: Arshi Shakeel (2021). 3rd: Dr. Amreen (PG Dip.). Other finalists: Alina (2024), Shaziya (2023). Five runners competed in the final."
+  }
+]
