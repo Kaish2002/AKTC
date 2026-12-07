@@ -1,6 +1,7 @@
 import {cricketSchema,inningsScore} from './cricket';
 import {scoreStatus} from './sport-score';
-export function matchStatus(match:{sport:string;score_summary:string|null;match_status:string;cricket_state?:unknown}){
+export function matchStatus(match:{sport:string;score_summary:string|null;match_status:string;cricket_state?:unknown;cricheroes?:{status:string}|null}){
+ if(match.cricheroes)return match.cricheroes.status==='upcoming'?match.match_status:match.cricheroes.status;
  if(match.sport==='cricket'){
   const parsed=cricketSchema.safeParse(match.cricket_state);
   if(parsed.success){

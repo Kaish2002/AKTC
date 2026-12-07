@@ -2,6 +2,7 @@ import type {Match} from './content-types';
 import {readSportScore} from './sport-score';
 import {cricketSchema,inningsScore,cricketResult} from './cricket';
 export function matchResult(match:Match){
+ if(match.cricheroes){const r=match.cricheroes.result;if(!r)return null;return {winner:r.draw||!r.winner?null:r.winner==='a'?match.team_a:match.team_b,draw:r.draw||!r.winner,verified:true,declaredAt:r.endedAt};}
  if(match.sport==='cricket'){
   const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success||parsed.data.innings.length!==2)return null;
   try{const state=parsed.data;const result=cricketResult(state);if(!result)return null;return {winner:result.outcome==='draw'?null:result.outcome==='a'?match.team_a:match.team_b,draw:result.outcome==='draw',verified:state.verified===true,declaredAt:state.declaredAt||(state.verified?match.updated_at:null)||null};}catch{return null;}
@@ -11,6 +12,7 @@ export function matchResult(match:Match){
 }
 export const completionDelay=5*60*1000;
 export function matchScoreLabel(match:Match){
+ if(match.cricheroes){const c=match.cricheroes.innings.filter(i=>i.started).at(-1);return c?`${c.runs}/${c.wickets} · ${c.overs} overs`:'Yet to start';}
  if(match.sport==='cricket'){
   const parsed=cricketSchema.safeParse(match.cricket_state);if(parsed.success){try{const state=parsed.data,s=inningsScore(state,state.innings.length-1);return `${s.total}/${s.wickets} · ${Math.floor(s.legal/6)}.${s.legal%6} overs`;}catch{return 'Score pending';}}
  }

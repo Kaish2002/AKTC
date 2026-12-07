@@ -12,12 +12,13 @@ const istTime=(iso:string)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolk
 const weekday=(day:number)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'short'}).format(new Date(`2026-12-${String(day).padStart(2,'0')}T12:00:00+05:30`)).toUpperCase();
 
 function innings(match:Match){
+ if(match.cricheroes){const ch=match.cricheroes;return ch.innings.filter(i=>i.started).map(i=>({side:i.side,runs:i.runs,wickets:i.wickets,overs:i.overs,target:i.side===ch.battingSide?ch.target:null}));}
  const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;const state=parsed.data;
- try{return state.innings.map((_,i)=>{const s=inningsScore(state,i);const side=(i===0)===(state.firstBat==='a')?'a':'b';return {side,runs:s.total,wickets:s.wickets,overs:oversLabel(s.legal),target:s.target??null};});}catch{return null;}
+ try{return state.innings.map((_,i)=>{const s=inningsScore(state,i);const side:'a'|'b'=(i===0)===(state.firstBat==='a')?'a':'b';return {side,runs:s.total,wickets:s.wickets,overs:oversLabel(s.legal),target:s.target??null};});}catch{return null;}
 }
 
 type Result=NonNullable<ReturnType<typeof matchResult>>;
-const margin=(match:Match)=>{const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;try{return cricketMarginText(parsed.data);}catch{return null;}};
+const margin=(match:Match)=>{if(match.cricheroes?.result)return match.cricheroes.result.text.replace(new RegExp('^'+(match.cricheroes.result.winner==='a'?match.team_a:match.team_b)+'\\s*','i'),'')||'won';const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;try{return cricketMarginText(parsed.data);}catch{return null;}};
 // A declared result stays on the board for five minutes, then the match counts as finished.
 const finished=(m:Match,now:number)=>{const r=matchResult(m);return !!(r?.verified&&r.declaredAt&&now>=Date.parse(r.declaredAt)+completionDelay)||m.match_status==='completed';};
 
@@ -25,13 +26,13 @@ function Scoreboard({matches,event,now}:{matches:Match[];event:Event;now:number}
  const live=matches.find(m=>m.match_status==='live'&&!finished(m,now));
  if(live){
   const inns=innings(live)||[];const current=inns.at(-1);const scoreFor=(side:'a'|'b')=>inns.find(i=>i.side===side);
-  const result:Result|null=matchResult(live);const declared=!!result?.verified;const ended=!!result;
+  const result:Result|null=matchResult(live);const declared=!!result?.verified;const ended=!!result;const chBatting=live.cricheroes?.battingSide;
   const until=declared&&result?.declaredAt?Date.parse(result.declaredAt)+completionDelay:0;
   const won=(team:string)=>declared&&!result!.draw&&result!.winner===team;
   return <div className={'cm-board'+(declared?' is-result':'')} aria-label={declared?'Cricket result':'Live cricket scoreboard'}>
    {declared&&until>now&&<Fireworks until={until} variant="crackle"/>}
    <div className="cm-board-head">{declared?<span className="cm-live is-result"><i aria-hidden="true"/>RESULT</span>:ended?<span className="cm-live is-idle"><i aria-hidden="true"/>INNINGS OVER</span>:<span className="cm-live"><i aria-hidden="true"/>LIVE</span>}<span>{live.stage||'Boys Cricket'}</span></div>
-   {(['a','b'] as const).map(side=>{const s=scoreFor(side);const team=side==='a'?live.team_a:live.team_b;const batting=!ended&&current?.side===side;return <div key={side} className={'cm-row'+(batting?' is-batting':'')+(won(team)?' is-winner':'')}>
+   {(['a','b'] as const).map(side=>{const s=scoreFor(side);const team=side==='a'?live.team_a:live.team_b;const batting=!ended&&(chBatting!==undefined?chBatting===side:current?.side===side);return <div key={side} className={'cm-row'+(batting?' is-batting':'')+(won(team)?' is-winner':'')}>
     <span className="cm-team">{team}{batting&&<small>BATTING</small>}{won(team)&&<small className="cm-won">🏆 WINNER</small>}</span>
     <span className="cm-digits">{s?`${s.runs}/${s.wickets}`:'—'}</span><span className="cm-overs">{s?s.overs+' OV':'YET TO BAT'}</span></div>;})}
    {declared&&<p className="cm-result-line">{result!.draw||!result!.winner?'Match tied':`${result!.winner} ${margin(live)||'won'}`}</p>}

@@ -38,6 +38,12 @@ export function CricketCelebrations(){
   const found:Moment[]=[];
   for(const match of matches){
    if(match.sport!=='cricket'||!match.published)continue;
+   if(match.cricheroes){
+    const ch=match.cricheroes;const key='ch:'+match.id;const latest=ch.balls[0]?.id??0;const before=seen.current.get(key);seen.current.set(key,latest);
+    if(before===undefined||latest<=before||ch.status!=='live')continue;
+    for(const ball of ch.balls.filter(b=>b.id>before).reverse())if(ball.kind)found.push({id:++counter.current,kind:ball.kind,title:titles[ball.kind],detail:`${ball.text} — ${match.team_a} vs ${match.team_b}`});
+    continue;
+   }
    const balls=allBalls(match);if(!balls)continue;
    const before=seen.current.get(match.id);seen.current.set(match.id,balls.length);
    if(before===undefined||balls.length<=before||match.match_status!=='live')continue;

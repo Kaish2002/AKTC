@@ -6,6 +6,7 @@ import {cricketSchema} from '@/lib/cricket';
 import {events as localEvents} from '@/lib/data';
 import type {PublicContent} from '@/lib/content-types';
 import {databaseClient} from './server';
+import {withCricHeroes} from '@/lib/cricheroes';
 const category=z.enum(['Boys','Girls']);
 const eventRow=z.object({id:z.string(),sport:z.string(),category,start_day:z.number().int().min(5).max(13),end_day:z.number().int().min(5).max(13),label:z.string().nullable(),venue:z.string().nullable(),time_label:z.string().nullable(),event_status:z.enum(['scheduled','live','completed','cancelled'])});
 const noticeRow=z.object({id:z.string(),title:z.string(),body:z.string(),pinned:z.boolean(),published_at:z.string()});
@@ -24,6 +25,6 @@ export const getPublicContent=cache(async():Promise<PublicContent>=>{
       db.from('olympia_gallery').select('*').eq('published',true).order('created_at',{ascending:false}),
     ]);
     if(responses.some(r=>r.error))throw new Error('Database content query failed');
-    return {events:z.array(eventRow).parse(responses[0].data).map(e=>({id:e.id,sport:e.sport,category:e.category,start:e.start_day,end:e.end_day,label:e.label??undefined,venue:e.venue??undefined,time:e.time_label??undefined,status:e.event_status})),announcements:z.array(noticeRow).parse(responses[1].data),matches:z.array(matchRow).parse(responses[2].data),results:z.array(resultRow).parse(responses[3].data),gallery:z.array(galleryRow).parse(responses[4].data),source:'database'};
+    return {events:z.array(eventRow).parse(responses[0].data).map(e=>({id:e.id,sport:e.sport,category:e.category,start:e.start_day,end:e.end_day,label:e.label??undefined,venue:e.venue??undefined,time:e.time_label??undefined,status:e.event_status})),announcements:z.array(noticeRow).parse(responses[1].data),matches:await withCricHeroes(z.array(matchRow).parse(responses[2].data)),results:z.array(resultRow).parse(responses[3].data),gallery:z.array(galleryRow).parse(responses[4].data),source:'database'};
   }catch{console.error('Olympia database unavailable; serving the confirmed local schedule.');return {...fallback,source:'fallback'};}
 });
