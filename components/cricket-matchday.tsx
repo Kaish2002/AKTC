@@ -3,6 +3,7 @@ import {HeroISTClock} from './hero-ist-clock';
 import {SportArt} from './sport-art';
 import {Fireworks} from './result-spotlight';
 import {matchResult,completionDelay} from '@/lib/match-result';
+import {cricheroesLink} from '@/lib/cricheroes';
 import {inningsScore,oversLabel,cricketSchema,cricketMarginText} from '@/lib/cricket';
 import {todayIST,type Event} from '@/lib/data';
 import type {Match} from '@/lib/content-types';
@@ -36,6 +37,7 @@ function Scoreboard({matches,event,now}:{matches:Match[];event:Event;now:number}
     <span className="cm-digits">{s?`${s.runs}/${s.wickets}`:'—'}</span><span className="cm-overs">{s?s.overs+' OV':'YET TO BAT'}</span></div>;})}
    {declared&&<p className="cm-result-line">{result!.draw||!result!.winner?'Match tied':`${result!.winner} ${margin(live)||'won'}`}</p>}
    <div className="cm-board-foot">{declared?<span>✓ Verified result</span>:ended?<span>Result awaiting declaration</span>:current?.target?<span>TARGET <b>{current.target}</b></span>:<span>{live.venue||event.venue}</span>}<Link href={'/match-centre?tab=live#match-'+live.id}>Full scorecard →</Link></div>
+   {cricheroesLink(live.team_a,live.team_b)&&<a className="cm-cricheroes" href={cricheroesLink(live.team_a,live.team_b)!} target="_blank" rel="noopener noreferrer">Ball-by-ball on CricHeroes ↗</a>}
   </div>;
  }
  return <div className="cm-board" aria-label="Today's cricket fixtures">
