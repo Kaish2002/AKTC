@@ -79,7 +79,8 @@ rpcFailure='42501';assert.equal((await persistedActions.scoreCricket(request(bal
 badAcknowledgement=true;assert.equal((await persistedActions.scoreCricket(request(ball(savedGame)))).ok,false);
 console.log('Passed persisted cricket actions: duplicate names, consecutive saves, timestamp representations, microsecond conflicts, denied writes and missing save acknowledgement.');
 
-const resultModule={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/match-result.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='./cricket'?cricket:name==='./sport-score'?sportScores:require(name),resultModule);
+const chTypes={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/cricheroes-types.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(require,chTypes);
+const resultModule={};new Function('require','exports',ts.transpileModule(fs.readFileSync('lib/match-result.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='./cricket'?cricket:name==='./sport-score'?sportScores:name==='./cricheroes-types'?chTypes:require(name),resultModule);
 for(const firstBat of ['a','b']){
  const chasing=firstBat==='a'?'b':'a';
  for(const scenario of ['chase','defend','tie']){
