@@ -194,3 +194,60 @@ html[data-theme=cricket] .sf-giant-year{color:var(--led)}
 .cm-board-ch{--led:#ffcf3f;--cream:#fff8ec;--ball:#c0142f}
 .cm-board-ch.is-compact{width:100%;max-width:520px;margin:0 0 16px}
 .cm-board-ch .cm-result-line{margin:8px 0 4px;font:700 13px/1.35 Arial,sans-serif;color:var(--cream)}
+
+/* CricHeroes-style live cricket scorer */
+.ch-scorer-shell{position:relative;background:#111417;color:#f4f5f6;border-radius:14px;overflow:hidden;border:1px solid #2b3138;margin:14px 0 18px;max-width:520px}
+.ch-scorer-hero{padding:14px 16px 12px;background:linear-gradient(180deg,#181c21 0%,#111417 100%);border-bottom:1px solid #ffffff14;text-align:center}
+.ch-scorer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ch-scorer-top strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-sync-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#10b98124;color:#6ee7b7;border:1px solid #10b9814d}
+.ch-sync-pill.is-saving{background:#ffcf3f24;color:#ffcf3f;border-color:#ffcf3f4d}
+.ch-scorer-score{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.ch-scorer-score b{font-size:40px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.ch-scorer-score span{font-size:15px;color:#98a2ad;font-weight:600}
+.ch-scorer-meta{margin-top:4px;font-size:12px;color:#ffcf3f;font-weight:600}
+.ch-crease-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid #ffffff14;background:#161a1e}
+.ch-batter-btn{background:transparent;border:0;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;min-height:54px;color:inherit}
+.ch-batter-btn:first-child{border-right:1px solid #ffffff14}
+.ch-batter-btn.is-striker{background:#14968922}
+.ch-batter-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-batter-btn.is-striker .ch-batter-name{color:#2dd4bf}
+.ch-batter-stat{font-size:12px;color:#cbd5e1;display:flex;justify-content:space-between;gap:6px}
+.ch-batter-stat u{color:#149689;text-decoration:underline}
+.ch-bowler-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#161a1e;border-bottom:1px solid #ffffff14}
+.ch-bowler-pick{display:flex;align-items:center;gap:8px;background:transparent;border:0;color:inherit;padding:0;min-width:0;min-height:36px}
+.ch-ball-dot{width:10px;height:10px;border-radius:50%;background:#d92638;flex-shrink:0}
+.ch-change-tag{font-size:12px;color:#149689;font-weight:700}
+.ch-bowler-figs{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.ch-timeline{display:flex;align-items:center;gap:7px;padding:10px 12px;overflow-x:auto;min-height:52px;border-bottom:1px solid #ffffff14}
+.ch-ov-tag{font-size:12px;font-weight:700;color:#98a2ad;flex-shrink:0}
+.ch-ball{flex:none;min-width:32px;height:32px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;color:#111}
+.ch-ball.is-dot{background:#252a30;color:#98a2ad;border:1px solid #ffffff26}
+.ch-ball.is-four{background:#f59e0b;color:#111}
+.ch-ball.is-six{background:#84cc16;color:#0f1d06}
+.ch-ball.is-wicket{background:#d92638;color:#fff}
+.ch-ball.is-retired{background:#64748b;color:#fff}
+.ch-ball.is-extra{background:#e2e8f0;color:#1e293b}
+.ch-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:62px 62px 64px;gap:1px;background:#ffffff14}
+.ch-keypad button{background:#1f2328;border:0;color:#f4f5f6;font-size:19px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:31px}
+.ch-keypad button:hover:not(:disabled){background:#2a3037}
+.ch-keypad button small{font-size:11px;font-weight:500;color:#98a2ad}
+.ch-keypad .is-undo{color:#2dd4bf;font-size:13px;font-weight:800}
+.ch-split-key{display:grid;grid-template-rows:1fr 1fr;gap:1px;background:#ffffff14}
+.ch-split-key button{font-size:12px}
+.ch-split-key .is-out{color:#ff5a6a;font-size:13px;font-weight:800}
+.ch-feedback-bar{padding:6px 12px;background:#161a1e;border-top:1px solid #ffffff14;min-height:30px}
+.ch-feedback-bar .cricket-save-message{margin:0;font-size:12px;min-height:18px}
+.ch-sheet-backdrop{position:absolute;inset:0;background:#000000b3;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+.ch-sheet{background:#1c2024;color:#f4f5f6;border-top:1px solid #ffffff26;border-radius:16px 16px 0 0;padding:14px;max-height:86%;overflow-y:auto}
+.ch-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ch-sheet-head button{background:#ffffff14;border:0;color:#fff;width:34px;height:34px;border-radius:8px;font-weight:700}
+.ch-sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ch-sheet-grid button,.ch-sheet-stack button{min-height:46px;padding:8px 10px;border-radius:10px;border:1px solid #ffffff24;background:#252a30;color:#f4f5f6;font-weight:700;font-size:13px}
+.ch-sheet-grid button.is-danger{background:#d9263833;border-color:#d9263880;color:#fecaca}
+.ch-sheet-grid button.is-selected,.ch-sheet-stack button.is-primary{background:#149689;border-color:#149689;color:#fff}
+.ch-sheet-stack{display:flex;flex-direction:column;gap:10px}
+.ch-add-player{display:flex;gap:8px}
+.ch-add-player input{flex:1;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #ffffff28;background:#111417;color:#fff}
+.ch-squad-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.ch-squad-list button{text-align:left;min-height:44px}

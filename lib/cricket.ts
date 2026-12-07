@@ -9,7 +9,7 @@ export const cricketSnapshotSchema=z.object({
  yetToBat:z.array(z.string()).optional(),asOf:z.string(),
 }).strict().refine(s=>s.batting.reduce((n,b)=>n+b.runs,0)+Object.values(s.extras).reduce((a,b)=>a+b,0)===s.total,'Batting and extras must match the total.').refine(s=>s.bowling.reduce((n,b)=>n+b.balls,0)===s.legal,'Bowling overs must match the innings.').refine(s=>s.fall.length===s.wickets,'Fall of wickets must match wickets.');
 const name=z.string().trim().min(1).max(80);
-export const ballSchema=z.object({striker:name,nonStriker:name,bowler:name,runs:z.number().int().min(0).max(6),extra:z.enum(['none','wide','no-ball','bye','leg-bye']),dismissal:z.enum(['none','bowled','caught','lbw','stumped','hit-wicket','run-out']),outBatter:z.string().max(80).default('')}).strict();
+export const ballSchema=z.object({striker:name,nonStriker:name,bowler:name,runs:z.number().int().min(0).max(6),extra:z.enum(['none','wide','no-ball','bye','leg-bye']),dismissal:z.enum(['none','bowled','caught','lbw','stumped','hit-wicket','run-out','retired-hurt']),outBatter:z.string().max(80).default('')}).strict();
 export type Ball=z.infer<typeof ballSchema>;
 export const cricketSchema=z.object({version:z.literal(1),verified:z.boolean().optional(),resultOverride:z.object({outcome:z.enum(['a','b','draw']),reason:z.string().trim().min(3).max(180)}).strict().optional(),declaredAt:z.string().datetime({offset:true}).optional(),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b']),legacySummary:z.string().max(500).nullable(),innings:z.array(z.object({snapshot:cricketSnapshotSchema.optional(),balls:z.array(ballSchema).max(1500)}).strict()).min(1).max(2)}).strict();
 export type CricketState=z.infer<typeof cricketSchema>;
@@ -39,7 +39,7 @@ export function inningsScore(state:CricketState,index:number):InningsScore{
   if(legal%6!==0&&b.bowler!==overBowler)throw new Error('Finish this over with the same bowler.');
   const invalid=b.extra==='wide'||b.extra==='no-ball';
   if(b.extra==='wide'&&!['none','run-out','stumped','hit-wicket'].includes(b.dismissal)||b.extra==='no-ball'&&!['none','run-out'].includes(b.dismissal))throw new Error('This dismissal is not valid for that delivery.');
-  if(b.dismissal!=='none'&&b.dismissal!=='run-out'&&b.runs!==0)throw new Error('Record a bowler wicket with zero runs.');
+  if(b.dismissal!=='none'&&b.dismissal!=='run-out'&&b.dismissal!=='retired-hurt'&&b.runs!==0)throw new Error('Record a bowler wicket with zero runs.');
   const batterRuns=b.extra==='none'||b.extra==='no-ball'?b.runs:0;
   const added=b.runs+(invalid?1:0);const charge=b.extra==='bye'||b.extra==='leg-bye'?0:added;
   for(const n of [b.striker,b.nonStriker])batting[n]??={name:n,runs:0,balls:0,fours:0,sixes:0,dismissal:''};
@@ -50,10 +50,9 @@ export function inningsScore(state:CricketState,index:number):InningsScore{
   total+=added;striker=b.striker;nonStriker=b.nonStriker;overBowler=b.bowler;
   if(b.runs%2===1)[striker,nonStriker]=[nonStriker,striker];
   if(b.dismissal!=='none'){
-   const out=b.dismissal==='run-out'?b.outBatter:b.striker;if(![b.striker,b.nonStriker].includes(out))throw new Error('Choose the dismissed batter.');
-   batting[out].dismissal=b.dismissal==='run-out'?'run out':b.dismissal+' b '+b.bowler;wickets++;if(b.dismissal!=='run-out')bowler.wickets++;
+   const out=b.dismissal==='run-out'||b.dismissal==='retired-hurt'?(b.outBatter||b.striker):b.striker;if(![b.striker,b.nonStriker].includes(out))throw new Error('Choose the dismissed batter.');
+   if(b.dismissal==='retired-hurt'){batting[out].dismissal='retired hurt';}else{batting[out].dismissal=b.dismissal==='run-out'?'run out':b.dismissal+' b '+b.bowler;wickets++;if(b.dismissal!=='run-out')bowler.wickets++;fall.push({score:total+'/'+wickets,name:out,over:oversLabel(legal+(invalid?0:1))});}
    if(striker===out)striker=null;else nonStriker=null;
-   fall.push({score:total+'/'+wickets,name:out,over:oversLabel(legal+(invalid?0:1))});
   }
   if(!invalid){legal++;bowler.balls++;over.balls++;if(legal%6===0){if(over.runs===0&&Math.floor((legal-1)/6)!==importedOver)bowler.maidens++;[striker,nonStriker]=[nonStriker,striker];}}
  }
