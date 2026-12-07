@@ -1,0 +1,82 @@
+{
+  "total": 89,
+  "wickets": 0,
+  "legal": 44,
+  "striker": null,
+  "nonStriker": null,
+  "overBowler": "Mohd Sajid",
+  "batting": [
+    {
+      "name": "Saad Anjum",
+      "runs": 16,
+      "balls": 20,
+      "fours": 0,
+      "sixes": 0,
+      "dismissal": ""
+    },
+    {
+      "name": "Abdul Qadir",
+      "runs": 49,
+      "balls": 27,
+      "fours": 8,
+      "sixes": 0,
+      "dismissal": ""
+    }
+  ],
+  "bowling": [
+    {
+      "name": "Sharif Afzal",
+      "balls": 12,
+      "runs": 25,
+      "wickets": 0,
+      "maidens": 0
+    },
+    {
+      "name": "Mohd Sajid",
+      "balls": 8,
+      "runs": 9,
+      "wickets": 0,
+      "maidens": 0
+    },
+    {
+      "name": "Adil Misbahi",
+      "balls": 12,
+      "runs": 24,
+      "wickets": 0,
+      "maidens": 0
+    },
+    {
+      "name": "Suhail Ahmad",
+      "balls": 6,
+      "runs": 12,
+      "wickets": 0,
+      "maidens": 0
+    },
+    {
+      "name": "Sahil Ansari",
+      "balls": 6,
+      "runs": 18,
+      "wickets": 0,
+      "maidens": 0
+    }
+  ],
+  "extras": {
+    "wide": 20,
+    "no-ball": 3,
+    "bye": 1,
+    "leg-bye": 0
+  },
+  "fall": [],
+  "yetToBat": [
+    "Absar (2k24)",
+    "Abu Shad (c)",
+    "Mohd Shariq",
+    "Minhazul Haque (wk)",
+    "Uzair",
+    "Zeeshan",
+    "Haidar Ali",
+    "Shokat",
+    "Md Aazam"
+  ],
+  "asOf": "7 December 2026, 11:51 AM IST \u00b7 second innings \u00b7 7.2 overs"
+}
