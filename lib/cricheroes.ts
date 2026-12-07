@@ -66,17 +66,19 @@ export function parseCricHeroes(html:string,match:Pick<Match,'team_a'|'team_b'>,
 // Cache only successfully parsed cards, and share in-flight reads between visitors.
 const cache=new Map<string,CricHeroesLive>();
 const inFlight=new Map<string,Promise<CricHeroesLive|null>>();
+const retryAfter=new Map<string,number>();
 export async function getCricHeroesLive(match:Pick<Match,'sport'|'team_a'|'team_b'>):Promise<CricHeroesLive|null>{
  const id=cricHeroesIdFor(match);if(!id)return null;
  const key=id+'|'+match.team_a+'|'+match.team_b;
  const hit=cache.get(key);if(hit&&Date.now()-Date.parse(hit.fetchedAt)<10000)return hit;
+ if(Date.now()<(retryAfter.get(key)??0))return hit??null;
  const pending=inFlight.get(key);if(pending)return pending;
  const read=(async()=>{
   try{
    const response=await fetch(cricHeroesUrl(id),{cache:'no-store',signal:AbortSignal.timeout(12000),headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36','accept':'text/html,application/xhtml+xml','accept-language':'en-IN,en;q=0.9'}});
-   if(response.ok){const html=await response.text();const live=parseCricHeroes(html,match,id);if(live){cache.set(key,live);return live;}console.warn('CricHeroes payload unavailable',{status:response.status,length:html.length,hasMini:html.includes('miniScorecard'),hasRsc:html.includes('__next_f'),title:html.match(/<title>(.*?)<\/title>/)?.[1]?.slice(0,100)});}
-   else console.warn('CricHeroes upstream response',{status:response.status});
-  }catch(error){console.warn('CricHeroes source connection failed',error instanceof Error?error.message:'Unknown network error');}
+   if(response.ok){const html=await response.text();const live=parseCricHeroes(html,match,id);if(live){cache.set(key,live);retryAfter.delete(key);return live;}console.warn('CricHeroes payload unavailable',{status:response.status,length:html.length,hasMini:html.includes('miniScorecard'),hasRsc:html.includes('__next_f'),title:html.match(/<title>(.*?)<\/title>/)?.[1]?.slice(0,100)});}
+   else {retryAfter.set(key,Date.now()+([403,429].includes(response.status)?60000:10000));console.warn('CricHeroes upstream response',{status:response.status});}
+  }catch(error){retryAfter.set(key,Date.now()+10000);console.warn('CricHeroes source connection failed',error instanceof Error?error.message:'Unknown network error');}
   // Do not relabel an old score as freshly updated when the source is unavailable.
   return hit??null;
  })();

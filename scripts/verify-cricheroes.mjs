@@ -13,7 +13,7 @@ const originalFetch=globalThis.fetch,originalNow=Date.now;let reads=0,fail=false
 try{
  globalThis.fetch=async()=>{reads++;if(fail)throw Error('offline');return {ok:true,text:async()=>html(data)};};
  const [one,two]=await Promise.all([source.getCricHeroesLive(fixture),source.getCricHeroesLive(fixture)]);assert.equal(reads,1);assert.deepEqual(one,two);await source.getCricHeroesLive(fixture);assert.equal(reads,1);
- Date.now=()=>originalNow()+20000;fail=true;const stale=await source.getCricHeroesLive(fixture);assert.equal(stale.fetchedAt,one.fetchedAt);assert.equal(reads,2);
+ Date.now=()=>originalNow()+20000;fail=true;const stale=await source.getCricHeroesLive(fixture);assert.equal(stale.fetchedAt,one.fetchedAt);assert.equal(reads,2);await source.getCricHeroesLive(fixture);assert.equal(reads,2,'Back off after an unavailable source');
 }finally{globalThis.fetch=originalFetch;Date.now=originalNow;}
 const actual=process.argv[2];if(actual){const live=source.parseCricHeroes(fs.readFileSync(actual,'utf8'),fixture,'28778000');assert.ok(live);assert.ok(live.balls.length);console.log(`Verified real CricHeroes payload: ${live.innings.map(i=>i.team+' '+i.runs+'/'+i.wickets+' ('+i.overs+')').join(' · ')}; ${live.balls.length} recent deliveries.`);}
 console.log('Passed CricHeroes: current payload format, exact match/team validation, batting order, innings break target, chase, final winner, concurrent fetch deduplication, cache expiry and honest stale timestamps.');
@@ -25,7 +25,7 @@ try{
  globalThis.document={visibilityState:'visible',addEventListener(){},removeEventListener(){}};globalThis.setInterval=fn=>{tick=fn;return 1;};globalThis.clearInterval=()=>{};
  globalThis.fetch=async()=>{requests++;if(broken)throw Error('offline');return {ok:true,json:async()=>response};};
  const react={useState(value){const i=cursor++;if(!(i in hooks))hooks[i]=value;return [hooks[i],v=>{hooks[i]=v;}];},useEffect(fn){effect??=fn;}};
- const view=compile('components/live-cricheroes-scorecard.tsx',{'react':react,'./cricheroes-scorecard':{CricHeroesScorecard:()=>null},'./cricket-scorecard':{CricketScorecard:()=>null}});
+ const view=compile('components/live-cricheroes-scorecard.tsx',{'react':react,'./cricheroes-scorecard':{CricHeroesScorecard:()=>null},'./cricket-scorecard':{CricketScorecard:()=>null},'@/lib/cricheroes-legacy':{cricheroesLink:()=>source.cricHeroesUrl('28778000')}});
  const render=()=>{cursor=0;return view.LiveCricHeroesScorecard({teamA:'2024',teamB:'2026'});};
  render();cleanup=effect();await new Promise(setImmediate);assert.equal(requests,1);assert.equal(hooks[0].balls[0].id,519);
  response={...initial,balls:[{id:520,ball:'0.1',text:'New delivery',kind:null}],fetchedAt:new Date().toISOString()};await tick();assert.equal(hooks[0].balls[0].id,520);

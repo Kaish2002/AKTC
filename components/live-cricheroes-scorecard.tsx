@@ -4,6 +4,7 @@ import type {CricketState} from '@/lib/cricket';
 import type {CricHeroesLive} from '@/lib/cricheroes-types';
 import {CricHeroesScorecard} from './cricheroes-scorecard';
 import {CricketScorecard} from './cricket-scorecard';
+import {cricheroesLink} from '@/lib/cricheroes-legacy';
 export function LiveCricHeroesScorecard({initial,teamA,teamB,snapshotState}:{initial?:CricHeroesLive|null;teamA:string;teamB:string;snapshotState?:CricketState|null}){
  const [live,setLive]=useState(initial??null);const [unavailable,setUnavailable]=useState(false);
  useEffect(()=>{
@@ -15,5 +16,5 @@ export function LiveCricHeroesScorecard({initial,teamA,teamB,snapshotState}:{ini
   load();const timer=setInterval(load,10000);document.addEventListener('visibilitychange',load);
   return()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',load);};
  },[teamA,teamB]);
- return <div aria-label="CricHeroes live match"><p className="muted" role="status">{unavailable?'Live connection interrupted. Showing the last available score.':'CricHeroes ball-by-ball · refreshes automatically every 10 seconds.'}</p>{live?<CricHeroesScorecard live={live} teamA={teamA} teamB={teamB} snapshotState={snapshotState}/>:snapshotState?<CricketScorecard state={snapshotState} teamA={teamA} teamB={teamB}/>:<p>Connecting to the live score…</p>}</div>;
+ return <div aria-label="CricHeroes live match"><p className="muted" role="status">{unavailable?'Live feed unavailable. Showing the last saved score; open CricHeroes for current ball-by-ball updates.':'CricHeroes ball-by-ball · refreshes automatically every 10 seconds.'}</p>{unavailable&&<a className="button outline" href={cricheroesLink(teamA,teamB)||undefined} target="_blank" rel="noopener noreferrer">Open live on CricHeroes ↗</a>}{live?<CricHeroesScorecard live={live} teamA={teamA} teamB={teamB} snapshotState={snapshotState}/>:snapshotState?<CricketScorecard state={snapshotState} teamA={teamA} teamB={teamB}/>:<p>Connecting to the live score…</p>}</div>;
 }
