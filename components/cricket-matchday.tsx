@@ -4,6 +4,7 @@ import {SportArt} from './sport-art';
 import {Fireworks} from './result-spotlight';
 import {matchResult,completionDelay} from '@/lib/match-result';
 import {cricheroesLink} from '@/lib/cricheroes';
+import {CricheroesBoard} from './cricheroes-board';
 import {inningsScore,oversLabel,cricketSchema,cricketMarginText} from '@/lib/cricket';
 import {todayIST,type Event} from '@/lib/data';
 import type {Match} from '@/lib/content-types';
@@ -68,7 +69,7 @@ export function CricketMatchdayHero({event,matches,initialNow}:{event:Event;matc
    <div className="cm-stage">
     <svg className="cm-field" viewBox="0 0 400 300" aria-hidden="true"><ellipse cx="200" cy="150" rx="190" ry="138" className="cm-rope"/><ellipse cx="200" cy="150" rx="112" ry="82" className="cm-circle"/><rect x="190" y="112" width="20" height="76" rx="2" className="cm-strip"/><path d="M190 122h20M190 178h20" className="cm-crease"/><circle className="cm-fielder" cx="95" cy="80" r="4"/><circle className="cm-fielder" cx="310" cy="95" r="4"/><circle className="cm-fielder" cx="70" cy="190" r="4"/><circle className="cm-fielder" cx="300" cy="215" r="4"/><circle className="cm-fielder" cx="200" cy="40" r="4"/><circle className="cm-fielder" cx="150" cy="245" r="4"/><path className="cm-arc" d="M200 125 Q 300 -20 372 70"/><circle className="cm-flight" r="6"><animateMotion dur="3.2s" repeatCount="indefinite" path="M200 125 Q 300 -20 372 70" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/></circle></svg>
     <SportArt kind="cricket" className="cm-bat"/>
-    <Scoreboard matches={today} event={event} now={initialNow}/>
+    {(()=>{const board=<Scoreboard matches={today} event={event} now={initialNow}/>;const ch=today.find(m=>cricheroesLink(m.team_a,m.team_b));const url=ch&&cricheroesLink(ch.team_a,ch.team_b);return ch&&url?<CricheroesBoard teamA={ch.team_a} teamB={ch.team_b} url={url} stage={ch.stage} fallback={board}/>:board;})()}
    </div>
   </div>
   <ol className="cm-days" aria-label="Cricket week days">{days.map(d=><li key={d} className={d===day?'is-today':d<day?'is-done':''} aria-current={d===day?'date':undefined}><span>{weekday(d)}</span><b>{String(d).padStart(2,'0')}</b><small>{d===day?'TODAY':d<day?'PLAYED':'DEC'}</small></li>)}</ol>
