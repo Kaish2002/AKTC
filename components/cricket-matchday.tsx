@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {HeroISTClock} from './hero-ist-clock';
 import {SportArt} from './sport-art';
 import {Fireworks} from './result-spotlight';
-import {matchResult,completionDelay} from '@/lib/match-result';
+import {matchResult,resultLiveUntil} from '@/lib/match-result';
 import {cricheroesLink} from '@/lib/cricheroes-legacy';
 import {CricheroesBoard} from './cricheroes-board';
 import {inningsScore,oversLabel,cricketSchema,cricketMarginText} from '@/lib/cricket';
@@ -22,14 +22,14 @@ function innings(match:Match){
 type Result=NonNullable<ReturnType<typeof matchResult>>;
 const margin=(match:Match)=>{if(match.cricheroes?.result)return match.cricheroes.result.text.replace(new RegExp('^'+(match.cricheroes.result.winner==='a'?match.team_a:match.team_b)+'\\s*','i'),'')||'won';const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;try{return cricketMarginText(parsed.data);}catch{return null;}};
 // A declared result stays on the board for five minutes, then the match counts as finished.
-const finished=(m:Match,now:number)=>{const r=matchResult(m);return !!(r?.verified&&r.declaredAt&&now>=Date.parse(r.declaredAt)+completionDelay)||m.match_status==='completed';};
+const finished=(m:Match,now:number)=>{const r=matchResult(m);return r?.verified&&r.declaredAt?now>=resultLiveUntil(m,r.declaredAt):m.match_status==='completed';};
 
 function Scoreboard({matches,event,now}:{matches:Match[];event:Event;now:number}){
  const live=matches.find(m=>m.match_status==='live'&&!finished(m,now));
  if(live){
   const inns=innings(live)||[];const current=inns.at(-1);const scoreFor=(side:'a'|'b')=>inns.find(i=>i.side===side);
   const result:Result|null=matchResult(live);const declared=!!result?.verified;const ended=!!result;const chBatting=live.cricheroes?.battingSide;
-  const until=declared&&result?.declaredAt?Date.parse(result.declaredAt)+completionDelay:0;
+  const until=declared&&result?.declaredAt?resultLiveUntil(live,result.declaredAt):0;
   const won=(team:string)=>declared&&!result!.draw&&result!.winner===team;
   return <div className={'cm-board'+(declared?' is-result':'')} aria-label={declared?'Cricket result':'Live cricket scoreboard'}>
    {declared&&until>now&&<Fireworks until={until} variant="crackle"/>}

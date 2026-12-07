@@ -82,3 +82,12 @@ assert.equal(homeSchedule.homeScheduleDay(events,dayThreeNow),7);
 assert.equal(upcomingDay(events,[],dayThree,dayThreeNow),dayThree);
 assert.equal(events.find(e=>e.id==='b-cri').time,'9:00 AM');
 console.log('Passed five Day 3 upcoming sports, homepage Dodgeball inclusion and Cricket 9 AM start.');
+
+const held=winner({...fixture,id:'028a14e1-a50b-4959-b2b1-b9db80241409',team_a:'2021',team_b:'Teachers'},'2026-12-07T11:30:35.869Z');
+const beforeMidnight=Date.parse('2026-12-07T23:59:59.999+05:30');const midnight=beforeMidnight+1;
+assert.equal(datedMatchBucket(held,events,eventDay(7),beforeMidnight),'live');
+assert.equal(datedMatchBucket(held,events,eventDay(8),midnight),'completed');
+assert.equal(datedMatchBucket({...held,id:'another-match'},events,eventDay(7),beforeMidnight),'completed');
+assert.equal(publication.completedResultFixtures([held],events,beforeMidnight).length,0);
+assert.equal(publication.completedResultFixtures([held],events,midnight).length,1);
+console.log('Passed Teachers vs 2021 Live result hold through 11:59 PM IST, exact midnight expiry and unchanged timing for other matches.');

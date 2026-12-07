@@ -2,7 +2,7 @@
 import {useEffect,useRef} from 'react';
 import {BadgeCheck,Trophy} from 'lucide-react';
 import type {Match} from '@/lib/content-types';
-import {matchResult,completionDelay} from '@/lib/match-result';
+import {matchResult,resultLiveUntil} from '@/lib/match-result';
 import {cricketSchema,inningsScore,oversLabel,cricketMarginText} from '@/lib/cricket';
 import {readSportScore,scoreMode} from '@/lib/sport-score';
 
@@ -81,13 +81,13 @@ export function Fireworks({until,variant}:{until:number;variant:FireworkStyle}){
 
 export function resultSpotlightActive(match:Match,now:number){
  const result=matchResult(match);if(!result?.verified||!result.declaredAt)return false;const declared=Date.parse(result.declaredAt);
- return Number.isFinite(declared)&&now>=declared&&now<declared+completionDelay;
+ return Number.isFinite(declared)&&now>=declared&&now<resultLiveUntil(match,result.declaredAt);
 }
 
 // Big animated winner reveal shown on a Live card during its five-minute result window.
 export function ResultSpotlight({match,now,fx='crackle'}:{match:Match;now:number;fx?:FireworkStyle}){
  const result=matchResult(match);if(!result?.verified||!result.declaredAt)return null;
- const until=Date.parse(result.declaredAt)+completionDelay;const left=Math.max(0,Math.ceil((until-now)/1000));
+ const until=resultLiveUntil(match,result.declaredAt);const left=Math.max(0,Math.ceil((until-now)/1000));
  const {margin,lines}=details(match,result.winner);const tied=result.draw||!result.winner;
  const name=tied?`${match.team_a} & ${match.team_b}`:result.winner!;
  return <section className={'result-spotlight'+(tied?' is-tied':'')} role="status" aria-live="polite" aria-label={tied?'Match tied':`${name} won`}>
@@ -101,7 +101,7 @@ export function ResultSpotlight({match,now,fx='crackle'}:{match:Match;now:number
    {tied?<p className="rs-margin">{name}</p>:margin&&<p className="rs-margin">{margin}</p>}
    {lines.length>0&&<ul className="rs-lines">{lines.map(l=><li key={l.team} className={l.winner?'is-winner':''}><span>{l.team}</span>{l.score&&<b>{l.score}</b>}{l.winner&&<em>WON</em>}</li>)}</ul>}
    <div className="rs-foot"><span className="rs-verified"><BadgeCheck size={15} aria-hidden="true"/>Verified result</span><span>Moves to Results in {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</span></div>
-   <div className="rs-progress" aria-hidden="true"><i style={{transform:`scaleX(${left/(completionDelay/1000)})`}}/></div>
+   <div className="rs-progress" aria-hidden="true"><i style={{transform:`scaleX(${left/((until-Date.parse(result.declaredAt))/1000)})`}}/></div>
   </div>
  </section>;
 }

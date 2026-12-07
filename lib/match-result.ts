@@ -11,6 +11,11 @@ export function matchResult(match:Match){
  return {winner:score.outcome==='a'?match.team_a:score.outcome==='b'?match.team_b:null,draw:score.outcome==='draw',verified:score.verified===true,declaredAt:score.declaredAt||(score.verified?match.updated_at:null)||null};
 }
 export const completionDelay=5*60*1000;
+// Requested one-day Live result display for Teachers vs 2021.
+export function resultLiveUntil(match:Match,declaredAt:string){
+ const normal=Date.parse(declaredAt)+completionDelay;
+ return match.id==='028a14e1-a50b-4959-b2b1-b9db80241409'&&declaredAt.startsWith('2026-12-07')?Math.max(normal,Date.parse('2026-12-08T00:00:00+05:30')):normal;
+}
 export function matchScoreLabel(match:Match){
  if(match.cricheroes){const c=match.cricheroes.innings.filter(i=>i.started).at(-1);return c?`${c.runs}/${c.wickets} · ${c.overs} overs`:'Yet to start';}
  if(match.sport==='cricket'){
