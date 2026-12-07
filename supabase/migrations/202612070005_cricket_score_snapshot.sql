@@ -1,0 +1,13 @@
+begin;
+do $$
+declare m public.olympia_matches%rowtype;
+begin
+ select * into strict m from public.olympia_matches where id='73bc09a1-975c-4107-91c5-ab6f35634ba0' and published and sport='cricket' and team_a='2024' and team_b='2026' for update;
+ if m.cricket_state->'innings'->0->'snapshot' is not null then
+  if m.cricket_state->'innings'->0->'snapshot'->>'asOf'='7 December 2026, 10:45 AM IST · 14.3 overs' then return;end if;
+  raise exception 'A different score snapshot exists; review before replacing';
+ end if;
+ if m.cricket_state is null or jsonb_array_length(m.cricket_state->'innings')<>1 or jsonb_array_length(m.cricket_state->'innings'->0->'balls')<>0 or m.cricket_state->>'firstBat'<>'b' then raise exception 'Scorecard changed; do not overwrite recorded deliveries';end if;
+ update public.olympia_matches set cricket_state=jsonb_set(jsonb_set(m.cricket_state,'{overs}','16'::jsonb),'{innings,0,snapshot}', '{"total": 85, "wickets": 6, "legal": 87, "striker": null, "nonStriker": "Mohd Sajid", "overBowler": "Abu Shad", "batting": [{"name": "Suhail Ahmad", "runs": 3, "balls": 8, "fours": 0, "sixes": 0, "dismissal": "bowled b Abu Shad"}, {"name": "Bassam Mahfooz", "runs": 7, "balls": 8, "fours": 1, "sixes": 0, "dismissal": "c Saad Anjum b Abdul Qadir"}, {"name": "Mohd Sajid", "runs": 27, "balls": 29, "fours": 2, "sixes": 0, "dismissal": ""}, {"name": "Sharif Afzal", "runs": 10, "balls": 10, "fours": 1, "sixes": 0, "dismissal": "bowled b Saad Anjum"}, {"name": "Hammadullah", "runs": 6, "balls": 17, "fours": 0, "sixes": 0, "dismissal": "run out Saad Anjum"}, {"name": "Shan Mohammad", "runs": 8, "balls": 12, "fours": 0, "sixes": 0, "dismissal": "c & b Saad Anjum"}, {"name": "Sahil Ansari", "runs": 1, "balls": 6, "fours": 0, "sixes": 0, "dismissal": "run out Zeeshan"}], "bowling": [{"name": "Saad Anjum", "balls": 24, "runs": 29, "wickets": 2, "maidens": 0}, {"name": "Abu Shad", "balls": 21, "runs": 15, "wickets": 1, "maidens": 0}, {"name": "Abdul Qadir", "balls": 24, "runs": 27, "wickets": 1, "maidens": 0}, {"name": "Zeeshan", "balls": 18, "runs": 13, "wickets": 0, "maidens": 0}], "extras": {"wide": 19, "no-ball": 3, "bye": 1, "leg-bye": 0}, "fall": [{"score": "16/1", "name": "Suhail Ahmad", "over": "2.0"}, {"score": "22/2", "name": "Bassam Mahfooz", "over": "2.5"}, {"score": "37/3", "name": "Sharif Afzal", "over": "5.0"}, {"score": "59/4", "name": "Hammadullah", "over": "9.3"}, {"score": "83/5", "name": "Shan Mohammad", "over": "13.3"}, {"score": "85/6", "name": "Sahil Ansari", "over": "14.3"}], "asOf": "7 December 2026, 10:45 AM IST \u00b7 14.3 overs", "yetToBat": ["Adil Misbahi", "Mohammad Tauheed", "Fauzan Hamid", "Mohd Aman"]}'::jsonb),score_summary='2026: 85/6 (14.3/16 ov)' where id=m.id;
+end $$;
+commit;

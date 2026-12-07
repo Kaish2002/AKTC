@@ -1,8 +1,17 @@
 import {z} from 'zod';
+const count=z.number().int().min(0);
+export const cricketSnapshotSchema=z.object({
+ total:count,wickets:count,legal:count,striker:z.string().nullable(),nonStriker:z.string().nullable(),overBowler:z.string(),
+ batting:z.array(z.object({name:z.string(),runs:count,balls:count,fours:count,sixes:count,dismissal:z.string()}).strict()),
+ bowling:z.array(z.object({name:z.string(),balls:count,runs:count,wickets:count,maidens:count}).strict()),
+ extras:z.object({wide:count,'no-ball':count,bye:count,'leg-bye':count}).strict(),
+ fall:z.array(z.object({score:z.string(),name:z.string(),over:z.string()}).strict()),
+ yetToBat:z.array(z.string()).optional(),asOf:z.string(),
+}).strict().refine(s=>s.batting.reduce((n,b)=>n+b.runs,0)+Object.values(s.extras).reduce((a,b)=>a+b,0)===s.total,'Batting and extras must match the total.').refine(s=>s.bowling.reduce((n,b)=>n+b.balls,0)===s.legal,'Bowling overs must match the innings.').refine(s=>s.fall.length===s.wickets,'Fall of wickets must match wickets.');
 const name=z.string().trim().min(1).max(80);
 export const ballSchema=z.object({striker:name,nonStriker:name,bowler:name,runs:z.number().int().min(0).max(6),extra:z.enum(['none','wide','no-ball','bye','leg-bye']),dismissal:z.enum(['none','bowled','caught','lbw','stumped','hit-wicket','run-out']),outBatter:z.string().max(80).default('')}).strict();
 export type Ball=z.infer<typeof ballSchema>;
-export const cricketSchema=z.object({version:z.literal(1),verified:z.boolean().optional(),resultOverride:z.object({outcome:z.enum(['a','b','draw']),reason:z.string().trim().min(3).max(180)}).strict().optional(),declaredAt:z.string().datetime({offset:true}).optional(),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b']),legacySummary:z.string().max(500).nullable(),innings:z.array(z.object({balls:z.array(ballSchema).max(1500)}).strict()).min(1).max(2)}).strict();
+export const cricketSchema=z.object({version:z.literal(1),verified:z.boolean().optional(),resultOverride:z.object({outcome:z.enum(['a','b','draw']),reason:z.string().trim().min(3).max(180)}).strict().optional(),declaredAt:z.string().datetime({offset:true}).optional(),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b']),legacySummary:z.string().max(500).nullable(),innings:z.array(z.object({snapshot:cricketSnapshotSchema.optional(),balls:z.array(ballSchema).max(1500)}).strict()).min(1).max(2)}).strict();
 export type CricketState=z.infer<typeof cricketSchema>;
 export const cricketCommand=z.discriminatedUnion('type',[
  z.object({type:z.literal('setup'),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b'])}).strict(),
@@ -13,7 +22,15 @@ export type BowlingRow={name:string;balls:number;runs:number;wickets:number;maid
 export const oversLabel=(balls:number)=>Math.floor(balls/6)+'.'+balls%6;
 export type InningsScore={total:number;wickets:number;legal:number;striker:string|null;nonStriker:string|null;overBowler:string;batting:BattingRow[];bowling:BowlingRow[];extras:Record<'wide'|'no-ball'|'bye'|'leg-bye',number>;fall:{score:string;name:string;over:string}[];target:number|null;ended:boolean};
 export function inningsScore(state:CricketState,index:number):InningsScore{
- const batting:Record<string,BattingRow>=Object.create(null);const bowling:Record<string,BowlingRow>=Object.create(null);let total=0,wickets=0,legal=0;let striker:string|null=null,nonStriker:string|null=null;let overBowler='';const overRuns:Record<string,{runs:number;balls:number;name:string}>={};const extras={wide:0,'no-ball':0,bye:0,'leg-bye':0};const fall:{score:string;name:string;over:string}[]=[];
+ const snapshot=state.innings[index].snapshot;
+ const batting:Record<string,BattingRow>=Object.create(null);const bowling:Record<string,BowlingRow>=Object.create(null);let total=0,wickets=0,legal=0;let striker:string|null=null,nonStriker:string|null=null;let overBowler='';const importedOver=snapshot&&snapshot.legal%6?Math.floor(snapshot.legal/6):null;const overRuns:Record<string,{runs:number;balls:number;name:string}>={};const extras={wide:0,'no-ball':0,bye:0,'leg-bye':0};const fall:{score:string;name:string;over:string}[]=[];
+ if(snapshot){
+  total=snapshot.total;wickets=snapshot.wickets;legal=snapshot.legal;striker=snapshot.striker;nonStriker=snapshot.nonStriker;overBowler=snapshot.overBowler;
+  for(const p of snapshot.batting)batting[p.name]={...p};for(const p of snapshot.bowling)bowling[p.name]={...p};
+  Object.assign(extras,snapshot.extras);fall.push(...snapshot.fall.map(f=>({...f})));
+  // The imported partial over has no full delivery history. Never award it a maiden.
+  if(legal%6)overRuns[String(Math.floor(legal/6))]={runs:0,balls:legal%6,name:overBowler};
+ }
  for(const b of state.innings[index].balls){
   if(striker&&b.striker!==striker||nonStriker&&b.nonStriker!==nonStriker)throw new Error('Use the current batters.');
   if(b.striker===b.nonStriker)throw new Error('Choose two different batters.');
@@ -38,7 +55,7 @@ export function inningsScore(state:CricketState,index:number):InningsScore{
    if(striker===out)striker=null;else nonStriker=null;
    fall.push({score:total+'/'+wickets,name:out,over:oversLabel(legal+(invalid?0:1))});
   }
-  if(!invalid){legal++;bowler.balls++;over.balls++;if(legal%6===0){if(over.runs===0)bowler.maidens++;[striker,nonStriker]=[nonStriker,striker];}}
+  if(!invalid){legal++;bowler.balls++;over.balls++;if(legal%6===0){if(over.runs===0&&Math.floor((legal-1)/6)!==importedOver)bowler.maidens++;[striker,nonStriker]=[nonStriker,striker];}}
  }
  const target=index===1?inningsScore(state,0).total+1:null;
  return {total,wickets,legal,striker,nonStriker,overBowler,batting:Object.values(batting),bowling:Object.values(bowling),extras,fall,target,ended:legal>=state.overs*6||wickets>=state.players-1||(target!==null&&total>=target)};

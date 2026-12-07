@@ -1,3 +1,5 @@
+import {CricketScorecard} from './cricket-scorecard';
+import type {CricketState} from '@/lib/cricket';
 import {ExternalLink} from 'lucide-react';
 import {WinnerCelebration} from './winner-celebration';
 import type {CricHeroesLive} from '@/lib/cricheroes-types';
@@ -8,7 +10,7 @@ const time=(iso:string)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata
 function ballClass(token:string){const t=token.toLowerCase();if(t==='w')return 'is-wicket';if(/wd|nb|lb|b/.test(t))return 'is-extra';if(t==='6')return 'is-six';if(t==='4')return 'is-four';return '';}
 
 // Live scorecard mirrored from CricHeroes (see lib/cricheroes.ts).
-export function CricHeroesScorecard({live,teamA,teamB}:{live:CricHeroesLive;teamA:string;teamB:string}){
+export function CricHeroesScorecard({live,teamA,teamB,snapshotState}:{live:CricHeroesLive;teamA:string;teamB:string;snapshotState?:CricketState|null}){
  const name=(side:'a'|'b')=>side==='a'?teamA:teamB;
  const current=live.innings.filter(i=>i.started).at(-1)||null;
  const legal=current?legalBalls(current.overs):0;const left=Math.max(0,live.overs*6-legal);
@@ -32,6 +34,7 @@ export function CricHeroesScorecard({live,teamA,teamB}:{live:CricHeroesLive;team
   </div>}
   {overs.some(o=>o.length)&&<div className="ch-recent"><span className="eyebrow">Recent</span><div className="cricket-balls" aria-label="Recent deliveries">{overs.map((o,i)=><span key={i} className="ch-over">{o.map((t,j)=><span key={j} className={ballClass(t)}>{t.toUpperCase()==='W'?'W':t}</span>)}</span>)}</div></div>}
   {(live.partnership||live.lastWicket)&&live.status==='live'&&<p className="ch-meta">{live.partnership&&<>Partnership <b>{live.partnership}</b></>}{live.partnership&&live.lastWicket&&' · '}{live.lastWicket&&<>Last wicket <b>{live.lastWicket}</b></>}</p>}
+  {snapshotState?.innings[0]?.snapshot&&<details className="fixture-team-members"><summary>Detailed batting & bowling · 10:45 AM snapshot</summary><CricketScorecard state={{...snapshotState,innings:[{...snapshotState.innings[0],balls:[]}]}} teamA={teamA} teamB={teamB}/></details>}
   {live.balls.length>0&&<ol className="ch-commentary" aria-label="Ball by ball commentary">{live.balls.slice(0,6).map(b=><li key={b.id} className={b.kind?'is-'+b.kind:''}><b>{b.ball}</b><span>{b.text}</span></li>)}</ol>}
  </div>;
 }
