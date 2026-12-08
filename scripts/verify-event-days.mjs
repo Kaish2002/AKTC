@@ -91,3 +91,10 @@ assert.equal(datedMatchBucket({...held,id:'another-match'},events,eventDay(7),be
 assert.equal(publication.completedResultFixtures([held],events,beforeMidnight).length,0);
 assert.equal(publication.completedResultFixtures([held],events,midnight).length,1);
 console.log('Passed Teachers vs 2021 Live result hold through 11:59 PM IST, exact midnight expiry and unchanged timing for other matches.');
+
+const pgHeld=winner({...fixture,id:'2eb8d857-6d64-46c3-8ce1-8a0dd2340b66',team_a:'PG',team_b:'2023'},'2026-12-08T10:52:06.363Z');
+const pgMidnight=Date.parse('2026-12-09T00:00:00+05:30');
+assert.equal(datedMatchBucket(pgHeld,events,eventDay(8),pgMidnight-1),'live');
+assert.equal(datedMatchBucket(pgHeld,events,eventDay(9),pgMidnight),'completed');
+assert.equal(datedMatchBucket({...pgHeld,id:'unrelated'},events,eventDay(8),pgMidnight-1),'completed');
+console.log('Passed PG vs 2023 Live hold through 8 December, exact midnight IST expiry and isolation from other results.');
