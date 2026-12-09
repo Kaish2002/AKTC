@@ -36,17 +36,18 @@ export function findGrandFinal(matches:Match[]){
  return cricket.find(m=>isFinalStage(m.stage))||cricket.find(m=>m.starts_at&&istDate(m.starts_at)===GRAND_FINAL.date)||null;
 }
 
-// Has the first ball actually been bowled (or the scorer marked the match live)?
+// Has scoring actually begun? Marking the fixture Live in the Score desk is not enough:
+// the countdown stays until the first ball (or an imported scorecard) is recorded.
 export function finalHasStarted(match:Match|null){
  if(!match)return false;
- if(match.match_status==='live'||match.match_status==='completed')return true;
- if(match.cricheroes&&match.cricheroes.status!=='upcoming')return true;
  const parsed=cricketSchema.safeParse(match.cricket_state);
- return parsed.success&&parsed.data.innings.some(i=>i.balls.length>0||!!i.snapshot);
+ if(parsed.success&&parsed.data.innings.some(i=>i.balls.length>0||(i.snapshot?.legal??0)>0||(i.snapshot?.total??0)>0))return true;
+ const ch=match.cricheroes;
+ return !!ch&&ch.status!=='upcoming'&&ch.innings.some(i=>i.started&&(i.runs>0||i.wickets>0||!/^0(\.0)?$/.test(String(i.overs))));
 }
 
 export function grandFinalPhase(match:Match|null,now:number,manual=GRAND_FINAL_MANUAL):GrandFinalPhase{
- if(match&&(matchResult(match)?.verified||match.match_status==='completed'))return 'result';
+ if(match&&matchResult(match)?.verified)return 'result';
  if(manual==='live'||finalHasStarted(match))return 'live';
  if(manual==='starting')return 'starting';
  return now<GRAND_FINAL.kickoff?'countdown':'starting';
