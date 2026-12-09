@@ -1,0 +1,94 @@
+{
+  "a": [
+    {
+      "name": "Mohd. Wahid",
+      "role": "captain"
+    },
+    {
+      "name": "Mohd. Arif",
+      "role": "player"
+    },
+    {
+      "name": "Fahad Khan",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Aman",
+      "role": "player"
+    },
+    {
+      "name": "Md. Qamar",
+      "role": "player"
+    },
+    {
+      "name": "Khan Nasrullah",
+      "role": "player"
+    },
+    {
+      "name": "Gauhar",
+      "role": "vice-captain"
+    },
+    {
+      "name": "Aamir Aazam",
+      "role": "player"
+    },
+    {
+      "name": "Hassan",
+      "role": "player"
+    },
+    {
+      "name": "Naseem",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Shahid 22",
+      "role": "player"
+    }
+  ],
+  "b": [
+    {
+      "name": "Abdul Qadir",
+      "role": "player"
+    },
+    {
+      "name": "Abu Saad",
+      "role": "captain"
+    },
+    {
+      "name": "Absar Aalam",
+      "role": "player"
+    },
+    {
+      "name": "Abu Shad",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Shahid 24",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Zishan",
+      "role": "player"
+    },
+    {
+      "name": "Sohail Ahmad",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Aazam",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Shariq",
+      "role": "player"
+    },
+    {
+      "name": "Shaukat Ali",
+      "role": "player"
+    },
+    {
+      "name": "Mohd. Hanzala",
+      "role": "player"
+    }
+  ]
+}

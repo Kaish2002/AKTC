@@ -2,7 +2,7 @@
 import {ResultVerification} from './result-verification';
 import {useMemo,useRef,useState,useTransition} from 'react';
 import {useRouter} from 'next/navigation';
-import {scoreCricket} from '@/app/admin/cricket-actions';
+import {scoreCricket,stopCricketTakeover} from '@/app/admin/cricket-actions';
 import {applyCricket,cricketCommand,cricketResult,inningsScore,oversLabel,type Ball,type CricketState} from '@/lib/cricket';
 import type {CricketLineups} from '@/lib/cricket-lineups';
 import type {z} from 'zod';
@@ -135,6 +135,11 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
   setSheet('none');
  }
 
+ function swapStrike(){
+  if(pending||saving.current||!activeStriker||!activeNonStriker)return;
+  save({type:'swap-strike',striker:activeNonStriker,nonStriker:activeStriker},()=>{setStrikerDraft(activeNonStriker);setNonStrikerDraft(activeStriker);});
+ }
+ const canUndo=Boolean(state&&(state.innings.length>1||state.innings[0].balls.length||state.innings[0].strikeSwaps?.length));
  const saveFeedback=<p ref={feedback} tabIndex={-1} role={failed?'alert':'status'} className={'cricket-save-message '+(failed?'save-error':'save-success')}>{message}</p>;
 
  if(!state){
@@ -143,7 +148,7 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
     <p>Set up ball-by-ball scoring. Existing text is preserved as a legacy note; it is not converted into invented player statistics.</p>
     {fixture.score_summary&&<blockquote>{fixture.score_summary}</blockquote>}
     <form className="admin-form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);save({type:'setup',overs:Number(f.get('overs')),players:Number(f.get('players')),firstBat:f.get('firstBat') as 'a'|'b'});}}>
-     <label>Overs per side<input name="overs" type="number" min={1} max={50} defaultValue={fixture.stage?.includes('2 overs')?2:20} required/></label>
+     <label>Overs per side<input name="overs" type="number" min={1} max={50} defaultValue={fixture.stage?.includes('2 overs')?2:16} required/></label>
      <label>Players per side<input name="players" type="number" min={2} max={15} defaultValue={11} required/></label>
      <label>Batting first<select name="firstBat"><option value="a">{fixture.team_a}</option><option value="b">{fixture.team_b}</option></select></label>
      <button className="button" disabled={pending}>Start scorecard</button>
@@ -192,6 +197,8 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
     </button>
    </div>
 
+   <button type="button" className="button outline" disabled={pending||!activeStriker||!activeNonStriker} onClick={swapStrike}>Swap strike</button>
+
    <div className="ch-bowler-bar">
     <button type="button" className="ch-bowler-pick" onClick={()=>openPicker('bowler')} disabled={bowlerLocked}>
      <span className="ch-ball-dot" aria-hidden="true"/>
@@ -210,7 +217,7 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
     <button type="button" disabled={pending} onClick={()=>recordBall(0)}>0</button>
     <button type="button" disabled={pending} onClick={()=>recordBall(1)}>1</button>
     <button type="button" disabled={pending} onClick={()=>recordBall(2)}>2</button>
-    <button type="button" className="is-undo" disabled={pending||(state.innings.length===1&&state.innings[0].balls.length===0)} onClick={()=>save({type:'undo'})}>UNDO</button>
+    <button type="button" className="is-undo" disabled={pending||!canUndo} onClick={()=>save({type:'undo'})}>UNDO</button>
 
     <button type="button" disabled={pending} onClick={()=>recordBall(3)}>3</button>
     <button type="button" disabled={pending} onClick={()=>recordBall(4)}>4<small>Four</small></button>
@@ -277,18 +284,21 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
      </div>}
 
      {sheet==='picker'&&<div className="ch-sheet-stack">
-      <form className="ch-add-player" onSubmit={e=>{e.preventDefault();pickPlayer(manualName);}}>
+      {!fixture.cricket_lineups?.[pickerRole==='bowler'?bowlingSide:battingSide]?.length&&<form className="ch-add-player" onSubmit={e=>{e.preventDefault();pickPlayer(manualName);}}>
        <input value={manualName} onChange={e=>setManualName(e.target.value)} maxLength={80} placeholder="Type or add player name"/>
        <button type="submit" className="is-primary">Use</button>
-      </form>
-      <div className="ch-squad-list">
+      </form>}
+      <label>{pickerRole==='bowler'?bowlTeam+' · Bowler':batTeam+' · '+(pickerRole==='striker'?'Striker':'Non-striker')}
+      <select aria-label={pickerRole==='bowler'?bowlTeam+' bowler':batTeam+' '+pickerRole} value="" disabled={pending} onChange={e=>pickPlayer(e.target.value)}>
+       <option value="">Choose a player</option>
        {(pickerRole==='bowler'?bowlingSquad:battingSquad).map(n=>{
         const out=pickerRole!=='bowler'&&Boolean(score?.batting.find(b=>b.name===n)?.dismissal);
         const other=pickerRole==='striker'?activeNonStriker:pickerRole==='nonStriker'?activeStriker:'';
         const disabled=out||n===other;
-        return <button key={n} type="button" disabled={disabled} onClick={()=>pickPlayer(n)}>{n}{out?' (Out)':n===other?' (Other end)':''}</button>;
+        const opposite=fixture.cricket_lineups?.[pickerRole==='bowler'?battingSide:bowlingSide]??[];const shared=opposite.some(p=>p.name.toLowerCase()===n.toLowerCase());
+        return <option key={n} value={n} disabled={disabled}>{n}{shared?' ('+(pickerRole==='bowler'?bowlTeam:batTeam)+')':''}{out?' (Out)':n===other?' (Other end)':''}</option>;
        })}
-      </div>
+      </select></label>
      </div>}
     </div>
    </div>}
@@ -299,7 +309,7 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
   {purpose!=='result'&&<div className="notice-actions">
    {score!.ended&&state.innings.length===1&&<button className="button" disabled={pending} onClick={()=>save({type:'next'})}>Start second innings</button>}
    <button type="button" className="button outline" onClick={()=>setShowFullCard(v=>!v)}>{showFullCard?'Hide full scorecard':'View full scorecard'}</button>
-   <button className="button outline" disabled={pending||(state.innings.length===1&&state.innings[0].balls.length===0)} onClick={()=>{if(window.confirm('Undo the last recorded delivery or innings start?'))save({type:'undo'});}}>Undo last action</button>
+   <button className="button outline" disabled={pending||!canUndo} onClick={()=>{if(window.confirm('Undo the last delivery, strike change or innings start?'))save({type:'undo'});}}>Undo last action</button>
   </div>}
 
   {(showFullCard||purpose==='result'||score!.ended)&&<CricketScorecard editor state={state} teamA={fixture.team_a} teamB={fixture.team_b}/>}
@@ -315,6 +325,7 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
    {outcome!=='auto'&&<label>Reason for correction<input value={reason} maxLength={180} minLength={3} required disabled={pending} onChange={e=>{setReason(e.target.value);setReverified(false);}} placeholder="Confirmed decision from match officials"/></label>}
    <ResultVerification checked={reverified} onChange={setReverified} disabled={pending}/>
    <button className="button" disabled={pending||!reverified} onClick={()=>save({type:'verify',outcome,reason})}>{state.verified?'Reconfirm verified result':'Declare verified result'}</button>
+   {state.verified&&!state.hideTakeover&&<button type="button" className="button outline" disabled={pending} onClick={()=>{start(async()=>{const res=await stopCricketTakeover(fixture.id,version);report(res.message,!res.ok);if(res.ok&&res.state&&res.updatedAt){setState(res.state);setVersion(res.updatedAt);router.refresh();}});}}>Stop Victory Takeover (Return site to normal)</button>}
   </section>}
 
   <details><summary>Previous score text</summary><p>{state.legacySummary||'No previous text score.'}</p></details>

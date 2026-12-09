@@ -11,11 +11,11 @@ export const cricketSnapshotSchema=z.object({
 const name=z.string().trim().min(1).max(80);
 export const ballSchema=z.object({striker:name,nonStriker:name,bowler:name,runs:z.number().int().min(0).max(6),extra:z.enum(['none','wide','no-ball','bye','leg-bye']),dismissal:z.enum(['none','bowled','caught','lbw','stumped','hit-wicket','run-out','retired-hurt']),outBatter:z.string().max(80).default('')}).strict();
 export type Ball=z.infer<typeof ballSchema>;
-export const cricketSchema=z.object({version:z.literal(1),verified:z.boolean().optional(),resultOverride:z.object({outcome:z.enum(['a','b','draw']),reason:z.string().trim().min(3).max(180)}).strict().optional(),declaredAt:z.string().datetime({offset:true}).optional(),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b']),legacySummary:z.string().max(500).nullable(),innings:z.array(z.object({snapshot:cricketSnapshotSchema.optional(),balls:z.array(ballSchema).max(1500)}).strict()).min(1).max(2)}).strict();
+export const cricketSchema=z.object({version:z.literal(1),verified:z.boolean().optional(),resultOverride:z.object({outcome:z.enum(['a','b','draw']),reason:z.string().trim().min(3).max(180)}).strict().optional(),declaredAt:z.string().datetime({offset:true}).optional(),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b']),legacySummary:z.string().max(500).nullable(),innings:z.array(z.object({snapshot:cricketSnapshotSchema.optional(),strikeSwaps:z.array(z.object({after:count,striker:name,nonStriker:name}).strict()).max(1500).optional(),balls:z.array(ballSchema).max(1500)}).strict()).min(1).max(2)}).strict();
 export type CricketState=z.infer<typeof cricketSchema>;
 export const cricketCommand=z.discriminatedUnion('type',[
  z.object({type:z.literal('setup'),overs:z.number().int().min(1).max(50),players:z.number().int().min(2).max(15),firstBat:z.enum(['a','b'])}).strict(),
- z.object({type:z.literal('verify'),outcome:z.enum(['auto','a','b','draw']).optional(),reason:z.string().trim().max(180).optional()}).strict(),z.object({type:z.literal('ball'),ball:ballSchema}).strict(),z.object({type:z.literal('undo')}).strict(),z.object({type:z.literal('next')}).strict(),
+ z.object({type:z.literal('verify'),outcome:z.enum(['auto','a','b','draw']).optional(),reason:z.string().trim().max(180).optional()}).strict(),z.object({type:z.literal('ball'),ball:ballSchema}).strict(),z.object({type:z.literal('swap-strike'),striker:name,nonStriker:name}).strict(),z.object({type:z.literal('undo')}).strict(),z.object({type:z.literal('next')}).strict(),
 ]);
 export type BattingRow={name:string;runs:number;balls:number;fours:number;sixes:number;dismissal:string};
 export type BowlingRow={name:string;balls:number;runs:number;wickets:number;maidens:number};
@@ -31,7 +31,10 @@ export function inningsScore(state:CricketState,index:number):InningsScore{
   // The imported partial over has no full delivery history. Never award it a maiden.
   if(legal%6)overRuns[String(Math.floor(legal/6))]={runs:0,balls:legal%6,name:overBowler};
  }
- for(const b of state.innings[index].balls){
+ const swaps=state.innings[index].strikeSwaps??[];let swapIndex=0;
+ const swapAt=(position:number)=>{while(swaps[swapIndex]?.after===position){const change=swaps[swapIndex];if(change.striker===change.nonStriker)throw new Error('Choose two different batters.');if(striker&&change.nonStriker!==striker||nonStriker&&change.striker!==nonStriker)throw new Error('Swap the current batters.');if(batting[change.striker]?.dismissal||batting[change.nonStriker]?.dismissal)throw new Error('A dismissed batter cannot return.');striker=change.striker;nonStriker=change.nonStriker;swapIndex++;}};
+ for(const [position,b] of state.innings[index].balls.entries()){
+  swapAt(position);
   if(striker&&b.striker!==striker||nonStriker&&b.nonStriker!==nonStriker)throw new Error('Use the current batters.');
   if(b.striker===b.nonStriker)throw new Error('Choose two different batters.');
   if(batting[b.striker]?.dismissal||batting[b.nonStriker]?.dismissal)throw new Error('A dismissed batter cannot return.');
@@ -56,6 +59,8 @@ export function inningsScore(state:CricketState,index:number):InningsScore{
   }
   if(!invalid){legal++;bowler.balls++;over.balls++;if(legal%6===0){if(over.runs===0&&Math.floor((legal-1)/6)!==importedOver)bowler.maidens++;[striker,nonStriker]=[nonStriker,striker];}}
  }
+ swapAt(state.innings[index].balls.length);
+ if(swapIndex!==swaps.length)throw new Error('Invalid strike-change history.');
  const target=index===1?inningsScore(state,0).total+1:null;
  return {total,wickets,legal,striker,nonStriker,overBowler,batting:Object.values(batting),bowling:Object.values(bowling),extras,fall,target,ended:legal>=state.overs*6||wickets>=state.players-1||(target!==null&&total>=target)};
 }
@@ -64,9 +69,11 @@ export function applyCricket(current:CricketState|null,command:z.infer<typeof cr
  if(!current)throw new Error('Set up the innings first.');const next=structuredClone(current);const index=next.innings.length-1;const score=inningsScore(next,index);
  if(command.type==='verify'){if(index!==1||!score.ended)throw new Error('Finish the match before declaring a result.');delete next.resultOverride;if(command.outcome&&command.outcome!=='auto'){const reason=command.reason?.trim();if(!reason||reason.length<3)throw new Error('Enter the officials’ reason for correcting the calculated result.');next.resultOverride={outcome:command.outcome,reason};}next.verified=true;return cricketSchema.parse(next);}
  delete next.verified;delete next.declaredAt;delete next.resultOverride;
- if(command.type==='undo'){if(next.innings[index].balls.length)next.innings[index].balls.pop();else if(index===1)next.innings.pop();else throw new Error('There is no ball to undo.');return next;}
+ if(command.type==='undo'){const innings=next.innings[index];if(innings.strikeSwaps?.at(-1)?.after===innings.balls.length){innings.strikeSwaps.pop();if(!innings.strikeSwaps.length)delete innings.strikeSwaps;}else if(next.innings[index].balls.length)next.innings[index].balls.pop();else if(index===1)next.innings.pop();else throw new Error('There is no ball to undo.');return next;}
  if(command.type==='next'){if(index!==0||!score.ended)throw new Error('Finish the first innings before starting the chase.');next.innings.push({balls:[]});return next;}
- if(score.ended)throw new Error('This innings has ended.');next.innings[index].balls.push(command.ball);inningsScore(next,index);return cricketSchema.parse(next);
+ if(score.ended)throw new Error('This innings has ended.');
+ if(command.type==='swap-strike'){(next.innings[index].strikeSwaps??=[]).push({after:next.innings[index].balls.length,striker:command.striker,nonStriker:command.nonStriker});inningsScore(next,index);return cricketSchema.parse(next);}
+ next.innings[index].balls.push(command.ball);inningsScore(next,index);return cricketSchema.parse(next);
 }
 export function cricketSummary(state:CricketState,a:string,b:string){const index=state.innings.length-1;const s=inningsScore(state,index);const batting=index===0?state.firstBat:state.firstBat==='a'?'b':'a';return `${batting==='a'?a:b}: ${s.total}/${s.wickets} (${oversLabel(s.legal)}/${state.overs} ov)${s.target?' · Target '+s.target:''}`;}
 // Moments the public site celebrates: boundaries off the bat (including off a no-ball) and any dismissal.
