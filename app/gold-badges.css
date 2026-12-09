@@ -1,0 +1,38 @@
+/* Site-wide gold badges, matching the grand-final hero (gold VS disc, gold chips).
+   Loaded last so it wins over the cricket theme. Only badges and small labels change. */
+:root{--badge-gold-hi:#fff1bf;--badge-gold:#f2c14e;--badge-gold-lo:#a8701d;--badge-ink:#060a1c;--badge-live:#e11d2e;
+ --badge-fill:linear-gradient(180deg,var(--badge-gold-hi) 0%,var(--badge-gold) 55%,#d9a032 100%);
+ --badge-ring:0 0 0 1px #a8701d66,0 2px 8px #f2c14e40,inset 0 1px 0 #ffffffb3}
+
+/* Shared gold pill */
+:root body :is(.match-live-badge,.card-categories,.event-state,.sc-tag,.result-trial-label,.notice-tag,.cm-live,.ch-sync-pill,.sf-pill-gold),
+:root body .bw-name sup{
+ background:var(--badge-fill);color:var(--badge-ink);border:0;box-shadow:var(--badge-ring);border-radius:999px;font-weight:800;text-transform:uppercase}
+
+/* Header ’26 */
+:root body .bw-name sup{border-radius:4px}
+
+/* Match status: gold for upcoming/completed, gold with a red live dot when live */
+:root body .match-live-badge i{background:var(--badge-ink)}
+:root body .match-live-badge.is-live{background:var(--badge-fill);color:var(--badge-ink)}
+:root body .match-live-badge.is-live i{background:var(--badge-live);box-shadow:0 0 0 3px #e11d2e33}
+
+/* Live signal in nav and lists */
+:root body .live-signal{display:inline-flex;padding:4px 10px;border-radius:999px;background:var(--badge-fill);color:var(--badge-ink);box-shadow:var(--badge-ring)}
+:root body .live-signal i{background:var(--badge-live);box-shadow:0 0 0 3px #e11d2e33}
+:root body .bottom-nav .live-signal{padding:2px 7px}
+
+/* Cricket matchday board chip */
+:root body .cm-live i{background:var(--badge-live)}
+:root body .cm-live.is-idle{background:var(--badge-fill);color:var(--badge-ink)}
+:root body .cm-live.is-idle i{background:var(--badge-ink)}
+:root body .cm-live.is-result{background:var(--badge-fill);color:var(--badge-ink)}
+
+/* Sport-card category tag and schedule state */
+:root body .card-categories{padding:4px 9px;color:var(--badge-ink)}
+:root body .event-state{padding:5px 11px}
+:root body .event-state-live{background:var(--badge-fill);color:var(--badge-ink)}
+
+/* Announcements tag and editor chips */
+:root body .notice-tag{display:inline-flex;width:fit-content;padding:5px 11px}
+:root body .ch-sync-pill.is-saving{background:var(--badge-fill);color:var(--badge-ink);opacity:.8}
