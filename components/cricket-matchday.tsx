@@ -13,16 +13,16 @@ const istDate=(iso:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolk
 const istTime=(iso:string)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(iso)).toUpperCase();
 const weekday=(day:number)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'short'}).format(new Date(`2026-12-${String(day).padStart(2,'0')}T12:00:00+05:30`)).toUpperCase();
 
-function innings(match:Match){
+export function innings(match:Match){
  if(match.cricheroes){const ch=match.cricheroes;return ch.innings.filter(i=>i.started).map(i=>({side:i.side,runs:i.runs,wickets:i.wickets,overs:i.overs,target:i.side===ch.battingSide?ch.target:null}));}
  const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;const state=parsed.data;
  try{return state.innings.map((_,i)=>{const s=inningsScore(state,i);const side:'a'|'b'=(i===0)===(state.firstBat==='a')?'a':'b';return {side,runs:s.total,wickets:s.wickets,overs:oversLabel(s.legal),target:s.target??null};});}catch{return null;}
 }
 
 type Result=NonNullable<ReturnType<typeof matchResult>>;
-const margin=(match:Match)=>{if(match.cricheroes?.result)return match.cricheroes.result.text.replace(new RegExp('^'+(match.cricheroes.result.winner==='a'?match.team_a:match.team_b)+'\\s*','i'),'')||'won';const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;try{return cricketMarginText(parsed.data);}catch{return null;}};
+export const margin=(match:Match)=>{if(match.cricheroes?.result)return match.cricheroes.result.text.replace(new RegExp('^'+(match.cricheroes.result.winner==='a'?match.team_a:match.team_b)+'\\s*','i'),'')||'won';const parsed=cricketSchema.safeParse(match.cricket_state);if(!parsed.success)return null;try{return cricketMarginText(parsed.data);}catch{return null;}};
 // A declared result stays on the board for five minutes, then the match counts as finished.
-const finished=(m:Match,now:number)=>{const r=matchResult(m);return r?.verified&&r.declaredAt?now>=resultLiveUntil(m,r.declaredAt):m.match_status==='completed';};
+export const finished=(m:Match,now:number)=>{const r=matchResult(m);return r?.verified&&r.declaredAt?now>=resultLiveUntil(m,r.declaredAt):m.match_status==='completed';};
 
 function Scoreboard({matches,event,now}:{matches:Match[];event:Event;now:number}){
  const live=matches.find(m=>m.match_status==='live'&&!finished(m,now));
