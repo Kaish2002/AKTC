@@ -2,7 +2,7 @@
 import {ResultVerification} from './result-verification';
 import {useMemo,useRef,useState,useTransition} from 'react';
 import {useRouter} from 'next/navigation';
-import {scoreCricket,stopCricketTakeover} from '@/app/admin/cricket-actions';
+import {scoreCricket} from '@/app/admin/cricket-actions';
 import {applyCricket,cricketCommand,cricketResult,inningsScore,oversLabel,type Ball,type CricketState} from '@/lib/cricket';
 import type {CricketLineups} from '@/lib/cricket-lineups';
 import type {z} from 'zod';
@@ -325,7 +325,6 @@ export function CricketEditor({fixture,purpose='full'}:{purpose?:'score'|'result
    {outcome!=='auto'&&<label>Reason for correction<input value={reason} maxLength={180} minLength={3} required disabled={pending} onChange={e=>{setReason(e.target.value);setReverified(false);}} placeholder="Confirmed decision from match officials"/></label>}
    <ResultVerification checked={reverified} onChange={setReverified} disabled={pending}/>
    <button className="button" disabled={pending||!reverified} onClick={()=>save({type:'verify',outcome,reason})}>{state.verified?'Reconfirm verified result':'Declare verified result'}</button>
-   {state.verified&&!state.hideTakeover&&<button type="button" className="button outline" disabled={pending} onClick={()=>{start(async()=>{const res=await stopCricketTakeover(fixture.id,version);report(res.message,!res.ok);if(res.ok&&res.state&&res.updatedAt){setState(res.state);setVersion(res.updatedAt);router.refresh();}});}}>Stop Victory Takeover (Return site to normal)</button>}
   </section>}
 
   <details><summary>Previous score text</summary><p>{state.legacySummary||'No previous text score.'}</p></details>
