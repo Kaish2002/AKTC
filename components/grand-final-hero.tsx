@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
+import {Fireworks} from './result-spotlight';
 import type {Match} from '@/lib/content-types';
 import {matchResult} from '@/lib/match-result';
 import {GRAND_FINAL,countdownParts,findGrandFinal,grandFinalPhase} from '@/lib/grand-final';
@@ -21,12 +22,15 @@ function Trophy(){
  </svg>;
 }
 
-function Countdown({now}:{now:number}){
+function Countdown({initialNow}:{initialNow:number}){
+ const [now,setNow]=useState(initialNow);
+ // Milliseconds need every frame, so the countdown runs its own animation loop.
+ useEffect(()=>{let raf=0;const loop=()=>{setNow(Date.now());raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[]);
  const c=countdownParts(now);
- const units:[number,string][]=[[c.days,'Days'],[c.hours,'Hours'],[c.minutes,'Mins'],[c.seconds,'Secs']];
- return <div className="gf-panel gf-countdown" role="timer" aria-label={`${c.days} days ${c.hours} hours ${c.minutes} minutes ${c.seconds} seconds to the first ball`}>
+ const units:[string,string,string][]=[[pad(c.hours),'Hrs',''],[pad(c.minutes),'Mins',''],[pad(c.seconds),'Secs',' is-sec'],[String(c.millis).padStart(3,'0'),'Ms',' is-ms']];
+ return <div className="gf-panel gf-countdown" role="timer" aria-label="Countdown to the first ball at 10:00 AM IST, Thursday 10 December">
   <span className="gf-panel-label"><i aria-hidden="true"/>FIRST BALL IN</span>
-  <div className="gf-tiles" aria-hidden="true">{units.map(([v,l],i)=><div key={l} className={'gf-tile'+(i===3?' is-sec':'')}><b key={l==='Secs'?v:undefined}>{pad(v)}</b><span>{l}</span></div>)}</div>
+  <div className="gf-tiles" aria-hidden="true">{units.map(([v,l,cls])=><div key={l} className={'gf-tile'+cls}><b>{v}</b><span>{l}</span></div>)}</div>
   <p className="gf-panel-note">Thursday 10 December · <b>10:00 AM IST</b></p>
  </div>;
 }
@@ -79,10 +83,10 @@ export function GrandFinalHero({matches,initialNow}:{matches:Match[];initialNow:
  const [now,setNow]=useState(initialNow);
  useEffect(()=>{const tick=()=>setNow(Date.now());tick();const t=setInterval(tick,1000);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',tick);};},[]);
  const final=findGrandFinal(matches);const phase=grandFinalPhase(final,now);
- const teamA=final?.team_a||'SF1 winner';const teamB=final?.team_b||'SF2 winner';const tbd=!final;
+ const teamA=final?.team_a||GRAND_FINAL.teams[0];const teamB=final?.team_b||GRAND_FINAL.teams[1];
  const otherLive=matches.find(m=>m.sport==='cricket'&&m.id!==final?.id&&m.match_status==='live'&&!matchResult(m)?.verified);
  return <section className={'hero gf-hero is-'+phase} aria-labelledby="gf-title">
-  <div className="gf-sky" aria-hidden="true"><span className="gf-beam b1"/><span className="gf-beam b2"/><span className="gf-beam b3"/><span className="gf-sparkles"/></div>
+  <div className="gf-sky" aria-hidden="true"><Fireworks until={GRAND_FINAL.showUntil} variant="peony"/><span className="gf-beam b1"/><span className="gf-beam b2"/><span className="gf-beam b3"/><span className="gf-sparkles"/></div>
   <div className="gf-top">
    <span className="gf-eyebrow">OLYMPIA 2026 · BOYS CRICKET</span>
    <HeroISTClock initialNow={initialNow}/>
@@ -92,15 +96,14 @@ export function GrandFinalHero({matches,initialNow}:{matches:Match[];initialNow:
    <div className="gf-head">
     <Trophy/>
     <h1 id="gf-title"><span className="gf-the">The</span><span className="gf-grand">GRAND</span><span className="gf-final">FINAL</span></h1>
-    <div className={'gf-versus'+(tbd?' is-tbd':'')}>
+    <div className="gf-versus">
      <span className="gf-side"><small>BATCH</small><b>{teamA}</b></span>
      <span className="gf-vs" aria-label="versus">VS</span>
      <span className="gf-side"><small>BATCH</small><b>{teamB}</b></span>
     </div>
-    {tbd&&<p className="gf-tbd-note">Finalists confirmed after the semi-finals</p>}
    </div>
    <div className="gf-stage">
-    {phase==='countdown'&&<Countdown now={now}/>}
+    {phase==='countdown'&&<Countdown initialNow={initialNow}/>}
     {phase==='starting'&&<Starting/>}
     {phase==='live'&&(final?<LiveBoard match={final}/>:<LiveManual/>)}
     {phase==='result'&&final&&<Champions match={final}/>}

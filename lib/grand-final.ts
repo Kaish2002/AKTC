@@ -13,6 +13,8 @@ export const GRAND_FINAL={
  date:'2026-12-10',
  venue:'Willingdon Cricket Ground',
  overs:16,
+ // Finalists confirmed on 9 Dec. A Score desk fixture with stage "Final" overrides these.
+ teams:['2022','2023'] as const,
 };
 
 // Emergency switch if the Score desk is unavailable on match day: set to 'live' to
@@ -50,7 +52,8 @@ export function grandFinalPhase(match:Match|null,now:number,manual=GRAND_FINAL_M
  return now<GRAND_FINAL.kickoff?'countdown':'starting';
 }
 
+// Hours run past 24 (no days column), down to milliseconds.
 export function countdownParts(now:number,target=GRAND_FINAL.kickoff){
- const left=Math.max(0,Math.floor((target-now)/1000));
- return {days:Math.floor(left/86400),hours:Math.floor(left%86400/3600),minutes:Math.floor(left%3600/60),seconds:left%60,total:left};
+ const ms=Math.max(0,Math.floor(target-now));const left=Math.floor(ms/1000);
+ return {hours:Math.floor(left/3600),minutes:Math.floor(left%3600/60),seconds:left%60,millis:ms%1000,total:ms};
 }
