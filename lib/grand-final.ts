@@ -2,10 +2,10 @@ import type {Match} from './content-types';
 import {matchResult} from './match-result';
 import {cricketSchema} from './cricket';
 
-// Boys cricket grand final. The first ball is fixed at 10:00 AM IST, so the countdown
+// Boys cricket grand final. The first ball is fixed at 11:00 AM IST, so the countdown
 // is the same instant for every visitor, whatever their own time zone is.
 export const GRAND_FINAL={
- kickoff:Date.parse('2026-12-10T10:00:00+05:30'),
+ kickoff:Date.parse('2026-12-10T11:00:00+05:30'),
  // The homepage switches to the grand-final theme from this moment…
  showFrom:Date.parse('2026-12-09T00:00:00+05:30'),
  // …and back to the normal homepage at midnight after the final.

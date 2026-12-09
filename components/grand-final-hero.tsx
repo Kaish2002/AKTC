@@ -28,16 +28,16 @@ function Countdown({initialNow}:{initialNow:number}){
  useEffect(()=>{let raf=0;const loop=()=>{setNow(Date.now());raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[]);
  const c=countdownParts(now);
  const units:[string,string,string][]=[[pad(c.hours),'Hrs',''],[pad(c.minutes),'Mins',''],[pad(c.seconds),'Secs',' is-sec'],[String(c.millis).padStart(3,'0'),'Ms',' is-ms']];
- return <div className="gf-panel gf-countdown" role="timer" aria-label="Countdown to the first ball at 10:00 AM IST, Thursday 10 December">
+ return <div className="gf-panel gf-countdown" role="timer" aria-label="Countdown to the first ball at 11:00 AM IST, Thursday 10 December">
   <span className="gf-panel-label"><i aria-hidden="true"/>FIRST BALL IN</span>
   <div className="gf-tiles" aria-hidden="true">{units.map(([v,l,cls])=><div key={l} className={'gf-tile'+cls}><b>{v}</b><span>{l}</span></div>)}</div>
-  <p className="gf-panel-note">Thursday 10 December · <b>10:00 AM IST</b></p>
+  <p className="gf-panel-note">Thursday 10 December · <b>11:00 AM IST</b></p>
  </div>;
 }
 
 function Starting(){
  return <div className="gf-panel gf-starting" aria-live="polite">
-  <span className="gf-panel-label is-warm"><i aria-hidden="true"/>IT&apos;S 10:00 AM · GROUND IS SET</span>
+  <span className="gf-panel-label is-warm"><i aria-hidden="true"/>IT&apos;S 11:00 AM · GROUND IS SET</span>
   <strong className="gf-starting-title">Match starting <em>shortly</em></strong>
   <div className="gf-dots" aria-hidden="true"><i/><i/><i/></div>
   <p className="gf-panel-note">Toss and warm-ups underway. This screen turns live the moment the first ball is bowled.</p>
@@ -109,7 +109,7 @@ export function GrandFinalHero({matches,initialNow}:{matches:Match[];initialNow:
     {phase==='result'&&final&&<Champions match={final}/>}
     <ul className="gf-facts">
      <li><span>DATE</span><b>Thu, 10 Dec</b></li>
-     <li><span>FIRST BALL</span><b>10:00 AM IST</b></li>
+     <li><span>FIRST BALL</span><b>11:00 AM IST</b></li>
      <li><span>VENUE</span><b>{final?.venue||GRAND_FINAL.venue}</b></li>
      <li><span>FORMAT</span><b>{GRAND_FINAL.overs} overs a side</b></li>
     </ul>
