@@ -1,0 +1,149 @@
+/* Tug of war matchday hero (11 Dec 2026). Sports-print poster style: striped cream paper,
+   thick ink outlines, hard offset shadows, blue end vs red end and a braided rope that
+   really moves. Mobile-first; desktop layout is layered on at 900px. */
+.tw-hero{--tw-ink:#121a3a;--tw-paper:#fbf3e2;--tw-blue:#2f6ae0;--tw-blue-lo:#1d4cb0;--tw-red:#e5484d;--tw-red-lo:#b8282f;--tw-gold:#f6c744;--tw-rope:#c9934a;--tw-rope-lo:#8a5a24;--tw-rope-hi:#ecc58a;
+ --tw-shadow:4px 4px 0 var(--tw-ink);--tw-display:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;
+ position:relative;overflow:hidden;isolation:isolate;color:var(--tw-ink);padding:18px 16px 0;
+ background:repeating-linear-gradient(-45deg,#f6e9cf 0 14px,var(--tw-paper) 14px 28px);}
+.tw-hero::before{display:none}
+.tw-hero::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#2f6ae01f,transparent 38%,transparent 62%,#e5484d1f)}
+.tw-fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tw-hero>*:not(.tw-fx){position:relative;z-index:1}
+
+.tw-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tw-eyebrow{font-size:10px;letter-spacing:.12em;font-weight:700;white-space:nowrap}
+.tw-eyebrow b{background:var(--tw-ink);color:var(--tw-gold);padding:3px 7px;border-radius:4px}
+.tw-hero .hero-ist-clock{color:var(--tw-ink);transform:scale(.88);transform-origin:right center}
+
+.tw-head{text-align:center;padding:18px 0 0}
+.tw-arrows{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:11px;font-weight:800;letter-spacing:.32em;color:var(--tw-ink)}
+.tw-arrows span{font-size:26px;line-height:1;letter-spacing:0;font-weight:400}
+.tw-arrows span:first-child{color:var(--tw-blue);animation:tw-nudge-l 1.6s ease-in-out infinite}
+.tw-arrows span:last-child{color:var(--tw-red);animation:tw-nudge-r 1.6s ease-in-out infinite}
+.tw-head h1{display:flex;align-items:baseline;justify-content:center;gap:.06em;margin:4px 0 0;font-family:var(--tw-display);font-weight:400;letter-spacing:-.01em;line-height:.9;font-size:clamp(78px,24vw,250px)}
+.tw-tug,.tw-war{display:inline-block;-webkit-text-stroke:3px var(--tw-ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--tw-ink)}
+.tw-tug{color:var(--tw-blue);transform-origin:100% 100%;animation:tw-lean-l 2.4s ease-in-out infinite}
+.tw-war{color:var(--tw-red);transform-origin:0 100%;animation:tw-lean-r 2.4s ease-in-out infinite}
+.tw-of{font-size:.3em;color:var(--tw-ink);align-self:center}
+@keyframes tw-lean-l{0%,100%{transform:skewX(8deg)}50%{transform:skewX(14deg) translateX(-2%)}}
+@keyframes tw-lean-r{0%,100%{transform:skewX(-14deg) translateX(2%)}50%{transform:skewX(-8deg)}}
+@keyframes tw-nudge-l{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes tw-nudge-r{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* The rope */
+.tw-rope{position:relative;display:block;height:22px;flex:1;min-width:0}
+.tw-rope-cord{position:absolute;inset:0;border-radius:999px;border:2.5px solid var(--tw-ink);
+ background:repeating-linear-gradient(115deg,var(--tw-rope-hi) 0 5px,var(--tw-rope) 5px 11px,var(--tw-rope-lo) 11px 14px);
+ box-shadow:inset 0 3px 0 #ffffff55,inset 0 -4px 0 #00000022}
+.tw-knot{position:absolute;top:50%;width:14px;height:34px;margin-left:-7px;transform:translateY(-50%);background:var(--tw-red);border:2.5px solid var(--tw-ink);border-radius:4px;transition:left .8s cubic-bezier(.3,1.5,.5,1)}
+.tw-rope.is-small{height:14px}
+.tw-rope.is-small .tw-rope-cord{border-width:2px;background-size:auto}
+.tw-rope.is-small .tw-knot{width:10px;height:22px;margin-left:-5px;border-width:2px}
+.tw-rope.is-live .tw-knot{animation:tw-shake .5s ease-in-out infinite}
+@keyframes tw-shake{0%,100%{transform:translate(-30%,-50%)}50%{transform:translate(30%,-50%)}}
+
+.tw-arena{position:relative;margin:14px calc(50% - 50vw) 0;height:92px;overflow:hidden}
+.tw-mark{position:absolute;top:8px;bottom:8px;width:0;border-left:3px dashed var(--tw-ink);opacity:.5}
+.tw-mark.is-mid{left:50%;border-left:4px solid var(--tw-ink);opacity:.85}
+.tw-mark.is-blue{left:30%;border-color:var(--tw-blue);opacity:.9}
+.tw-mark.is-red{left:70%;border-color:var(--tw-red);opacity:.9}
+.tw-big-rope{position:absolute;left:-12%;right:-12%;top:50%;margin-top:-15px;transition:transform .25s ease-out;animation:tw-strain 3.2s ease-in-out infinite}
+.tw-big-rope .tw-rope{height:30px}
+.tw-big-rope .tw-rope-cord{border-width:3px;animation:tw-twist 1.2s linear infinite;background-size:60px 100%}
+.tw-big-rope .tw-knot{width:18px;height:46px;margin-left:-9px;border-width:3px}
+.tw-flag{position:absolute;left:50%;top:-40px;width:0;height:40px;border-left:3px solid var(--tw-ink)}
+.tw-flag::after{content:'';position:absolute;left:0;top:0;width:30px;height:20px;background:var(--tw-gold);border:3px solid var(--tw-ink);border-left:0;clip-path:polygon(0 0,100% 50%,0 100%);animation:tw-wave 1s ease-in-out infinite alternate;transform-origin:0 50%}
+@keyframes tw-strain{0%,100%{translate:-1.5% 0}50%{translate:1.5% 0}}
+@keyframes tw-twist{to{background-position:60px 0}}
+@keyframes tw-wave{to{transform:scaleX(.7) skewY(8deg)}}
+
+.tw-cheer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.tw-cheer-btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:9px 8px;border:3px solid var(--tw-ink);border-radius:12px;color:#fff;font:400 18px/1 var(--tw-display);letter-spacing:.02em;text-transform:uppercase;box-shadow:var(--tw-shadow);transition:transform .08s,box-shadow .08s}
+.tw-cheer-btn small{font:700 10px/1 Arial,sans-serif;letter-spacing:.1em;opacity:.85}
+.tw-cheer-btn.is-blue{background:var(--tw-blue)}
+.tw-cheer-btn.is-red{background:var(--tw-red)}
+.tw-cheer-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--tw-ink)}
+
+.tw-grid{display:flex;flex-direction:column;gap:20px;padding:22px 0 8px}
+.tw-stage{display:flex;flex-direction:column;gap:14px}
+.tw-panel{background:#fff;border:3px solid var(--tw-ink);border-radius:16px;box-shadow:6px 6px 0 var(--tw-ink);padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tw-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.tw-tag.is-ink{background:var(--tw-ink);color:var(--tw-gold)}
+.tw-tag.is-live{background:var(--tw-red);color:#fff;border:2px solid var(--tw-ink)}
+.tw-tag.is-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:tw-blink 1s infinite}
+@keyframes tw-blink{50%{opacity:.2}}
+.tw-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.tw-tile{border:3px solid var(--tw-ink);border-radius:12px;padding:10px 4px 8px;text-align:center;box-shadow:var(--tw-shadow);color:#fff}
+.tw-tile.t0{background:var(--tw-blue)}.tw-tile.t1{background:var(--tw-ink);color:var(--tw-gold)}.tw-tile.t2{background:var(--tw-red)}
+.tw-tile b{display:block;font:400 clamp(44px,13vw,72px)/1 var(--tw-display);font-variant-numeric:tabular-nums}
+.tw-tile span{font-size:10px;font-weight:800;letter-spacing:.18em}
+.tw-note{margin:0;font-size:12px;color:#4a5170}
+.tw-note b{color:var(--tw-ink)}
+.tw-pull-label{font:400 34px/1 var(--tw-display);text-transform:uppercase}
+.tw-pull-label em{color:var(--tw-red)}
+.tw-pull-teams{display:flex;align-items:center;gap:8px;width:100%}
+.tw-cta{font-size:13px;font-weight:800;border-bottom:3px solid var(--tw-gold);padding:4px 0}
+.tw-champ{align-items:center;text-align:center;background:var(--tw-gold)}
+.tw-champ-kicker{font:400 20px/1 var(--tw-display);letter-spacing:.3em}
+.tw-champ-name{font:400 clamp(64px,18vw,120px)/.9 var(--tw-display);-webkit-text-stroke:2px var(--tw-ink);color:#fff;text-shadow:4px 4px 0 var(--tw-ink)}
+.tw-champ-name small{display:block;font-size:.22em;letter-spacing:.3em;-webkit-text-stroke:0;text-shadow:none;color:var(--tw-ink)}
+
+.tw-facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tw-facts li{background:var(--tw-paper);border:2px solid var(--tw-ink);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.tw-facts span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#5b6283}
+.tw-facts b{font-size:14px}
+.tw-fees{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--tw-ink);border-radius:14px;padding:10px;border:3px solid var(--tw-ink)}
+.tw-fees-head{grid-column:1/-1;text-align:center;color:var(--tw-gold);font-size:10px;font-weight:800;letter-spacing:.3em}
+.tw-fee{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:9px;padding:8px 10px;font:400 15px/1 var(--tw-display);text-transform:uppercase}
+.tw-fee b{font-weight:400;font-size:28px}
+.tw-fee.f0{background:var(--tw-gold)}.tw-fee.f1{background:#fff}
+
+.tw-draw{background:#fff;border:3px solid var(--tw-ink);border-radius:18px;box-shadow:6px 6px 0 var(--tw-ink);padding:14px}
+.tw-draw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tw-draw-head h2{margin:0;font:400 34px/1 var(--tw-display);letter-spacing:.01em}
+.tw-draw-sub{margin:16px 0 8px;font-size:11px;font-weight:800;letter-spacing:.24em;color:#5b6283;display:flex;align-items:center;gap:10px}
+.tw-draw-sub::after{content:'';flex:1;border-top:2px dashed #c9c3b2}
+.tw-draw-sub.is-gold{color:#a77a06}
+.tw-cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tw-card{position:relative;display:flex;align-items:center;gap:7px;padding:7px;border:2.5px solid var(--tw-ink);border-radius:12px;background:var(--tw-paper)}
+.tw-card-id{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tw-ink);color:var(--tw-gold);font:400 13px/1 var(--tw-display)}
+.tw-chip{flex:0 0 31%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border:2.5px solid var(--tw-ink);border-radius:8px;color:#fff;font:400 22px/1 var(--tw-display);text-align:center;transition:opacity .3s,filter .3s}
+.tw-chip small{font:800 8px/1.4 Arial,sans-serif;letter-spacing:.16em}
+.tw-chip.is-blue{background:var(--tw-blue)}
+.tw-chip.is-red{background:var(--tw-red)}
+.tw-chip.is-tbd{font-size:14px;background:#fff;color:var(--tw-ink);border-style:dashed}
+.tw-chip.is-bye{background:#e9edf8;color:var(--tw-ink);border-style:dashed;font-size:15px;letter-spacing:.04em}
+.tw-chip.is-won{box-shadow:0 0 0 3px var(--tw-gold)}
+.tw-chip.is-lost{opacity:.4;filter:grayscale(.8)}
+.tw-card.is-live{background:#fff0f0;border-color:var(--tw-red)}
+.tw-card-live{position:absolute;top:-9px;right:10px;background:var(--tw-red);color:#fff;font-size:9px;font-weight:800;letter-spacing:.14em;padding:2px 7px;border-radius:999px;border:2px solid var(--tw-ink)}
+.tw-card.is-final{background:#fff6d6;border-width:3px;box-shadow:var(--tw-shadow)}
+.tw-card.is-final .tw-card-id{background:var(--tw-gold);color:var(--tw-ink)}
+.tw-cards.is-semis .tw-card-id{font-size:10px}
+
+.tw-actions{display:flex;gap:10px;padding:14px 0 18px}
+.tw-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 14px;border:3px solid var(--tw-ink);border-radius:12px;background:#fff;font-weight:800;font-size:14px;box-shadow:var(--tw-shadow)}
+.tw-btn.is-blue{background:var(--tw-ink);color:var(--tw-gold)}
+.tw-btn:active{transform:translate(4px,4px);box-shadow:none}
+.tw-foot{margin:0 calc(50% - 50vw);padding:12px 16px;background:var(--tw-red);border-top:3px solid var(--tw-ink);text-align:center;color:#fff;font:400 18px/1 var(--tw-display);letter-spacing:.06em}
+
+.tw-tape{background:var(--tw-ink,#121a3a)!important;color:#f6c744!important}
+.tw-tape i{color:#e5484d!important}
+
+@media(min-width:900px){
+ .tw-hero{padding:24px 4% 0}
+ .tw-eyebrow{font-size:12px}
+ .tw-arena{margin-top:10px;height:120px}
+ .tw-big-rope .tw-rope{height:38px}
+ .tw-cheer{max-width:620px;margin:6px auto 0}
+ .tw-cheer-btn{font-size:22px}
+ .tw-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:start;padding-top:30px}
+ .tw-panel{padding:22px}
+ .tw-pull-label{font-size:46px}
+ .tw-draw{padding:20px}
+ .tw-chip{font-size:28px;min-height:48px}
+ .tw-actions{max-width:520px}
+ .tw-foot{font-size:22px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.tw-hero *{animation:none!important}}
