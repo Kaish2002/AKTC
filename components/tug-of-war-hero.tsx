@@ -19,12 +19,13 @@ function Rope({knot=.5,state,small}:{knot?:number;state?:string;small?:boolean})
 
 function Countdown({initialNow}:{initialNow:number}){
  const [now,setNow]=useState(initialNow);
- useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t);},[]);
+ // The milliseconds need every frame, so the countdown runs its own animation loop.
+ useEffect(()=>{let raf=0;const loop=()=>{setNow(Date.now());raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[]);
  const c=tugCountdown(now);
  return <div className="tw-panel tw-count" role="timer" aria-label="Countdown to the first pull at 9:00 AM IST, Friday 11 December">
   <span className="tw-tag is-ink">FIRST PULL IN</span>
   <div className="tw-tiles" aria-hidden="true">
-   {([[pad(c.hours),'HRS'],[pad(c.minutes),'MIN'],[pad(c.seconds),'SEC']] as const).map(([v,l],i)=><div key={l} className={'tw-tile t'+i}><b>{v}</b><span>{l}</span></div>)}
+   {([[pad(c.hours),'HRS'],[pad(c.minutes),'MIN'],[pad(c.seconds),'SEC'],[String(c.millis).padStart(3,'0'),'MS']] as const).map(([v,l],i)=><div key={l} className={'tw-tile t'+i}><b>{v}</b><span>{l}</span></div>)}
   </div>
   <p className="tw-note">Friday 11 December · <b>9:00 AM IST</b> · be at the rope by 8:45</p>
  </div>;

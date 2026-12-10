@@ -72,5 +72,5 @@ export const tugPhase=(now:number,champion:string|null):TugPhase=>champion?'cham
 
 export function tugCountdown(now:number,target=TUG_DAY.firstPull){
  const ms=Math.max(0,Math.floor(target-now));const left=Math.floor(ms/1000);
- return {hours:Math.floor(left/3600),minutes:Math.floor(left%3600/60),seconds:left%60,total:ms};
+ return {hours:Math.floor(left/3600),minutes:Math.floor(left%3600/60),seconds:left%60,millis:ms%1000,total:ms};
 }
