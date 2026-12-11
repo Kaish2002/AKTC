@@ -1,0 +1,1091 @@
+[
+  {
+    "id": "boys-cricket-team",
+    "sport": "cricket",
+    "category": "Boys",
+    "format": "Team",
+    "entries": [
+      {
+        "name": "2023",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "2022",
+        "batches": [
+          "2022"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "2024",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2026",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Teachers",
+        "batches": [
+          "Teachers"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2021",
+        "batches": [
+          "2021"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2025",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "PG",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "518650d7-fe3a-4669-aebe-c625ae1fbdb9"
+  },
+  {
+    "id": "boys-volleyball-team",
+    "sport": "volleyball",
+    "category": "Boys",
+    "format": "Team",
+    "entries": [
+      {
+        "name": "2023",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "2024",
+        "batches": [
+          "2024"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "2022",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "PG",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2021",
+        "batches": [
+          "2021"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Teachers",
+        "batches": [
+          "Teachers"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2025",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2026",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "06a97232-1ce0-4543-bd6f-9f7ed3ac2b25"
+  },
+  {
+    "id": "boys-chess-singles",
+    "sport": "chess",
+    "category": "Boys",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Saad Faridi (Batch 2024)",
+        "batches": [
+          "2024"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Tanveer (Batch 2021)",
+        "batches": [
+          "2021"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Altaf (Batch 2023)",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Muntazim (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Faisal Ghazi (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Abid (Batch 2026)",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Gauhar (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Ayan (Batch 2023)",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Akbal (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Rayyan (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Arif (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Owais (Batch 2026)",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants; supplied poster confirms Tanveer is Batch 2021",
+    "fixtureId": "dec06004-0000-4000-8000-000000000006"
+  },
+  {
+    "id": "boys-ludo-singles",
+    "sport": "ludo",
+    "category": "Boys",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Shahid (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Sadiq (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Rehan (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Dilshad (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Akmal (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Faizan (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Faizan (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Abdur Raheem (Batch 2026)",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Rayyan (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Naseem (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Ateeque (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Matloob (Batch 2023)",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "dec06004-0000-4000-8000-000000000016"
+  },
+  {
+    "id": "boys-table-tennis-singles",
+    "sport": "table-tennis",
+    "category": "Boys",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Sahil Ansari (Batch 2026)",
+        "batches": [
+          "2026"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Saad Faridi (Batch 2024)",
+        "batches": [
+          "2024"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Abdullah Salim (Batch 2024)",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Mohd Bilal (Batch 2021)",
+        "batches": [
+          "2021"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Sawood Alam (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Fahad Khan (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Haris (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Abdul Raquib Ansari (PG)",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "dec06003-0000-4000-8000-000000000007"
+  },
+  {
+    "id": "girls-chess-singles",
+    "sport": "chess",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Rahila",
+        "batches": [
+          "2022"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Namra",
+        "batches": [
+          "2025"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Adeeba",
+        "batches": [
+          null
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Fairy",
+        "batches": [
+          null
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Atiya",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Sadia",
+        "batches": [
+          null
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Mantasha",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Maria",
+        "batches": [
+          null
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "b2bb7a5f-6414-4650-911a-95459d019754"
+  },
+  {
+    "id": "girls-carrom-doubles",
+    "sport": "carrom",
+    "category": "Girls",
+    "format": "Doubles",
+    "entries": [
+      {
+        "name": "Mantasha & Atiya",
+        "batches": [
+          "2023",
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Amina & Saniya",
+        "batches": [
+          "2022",
+          "2022"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Zainab & Aqueeba",
+        "batches": [
+          null,
+          null
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Falak & Asma",
+        "batches": [
+          null,
+          null
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "dec05006-0000-4000-8000-000000000001"
+  },
+  {
+    "id": "girls-ludo-singles",
+    "sport": "ludo",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Zainab (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Samreen (Batch 2026)",
+        "batches": [
+          "2026"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Arshi (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Falak (Batch 2025)",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Aqeeba (Batch 2023)",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Fatima (Batch 2022)",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Published verified final and recorded tournament participants",
+    "fixtureId": "dec05010-0000-4000-8000-000000000005"
+  },
+  {
+    "id": "boys-tug-of-war-team",
+    "sport": "tug-of-war",
+    "category": "Boys",
+    "format": "Team",
+    "entries": [
+      {
+        "name": "2022",
+        "batches": [
+          "2022"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "2023",
+        "batches": [
+          "2023"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "PG",
+        "batches": [
+          "PG"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2025",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2026",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2024",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2021",
+        "batches": [
+          "2021"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied boys tug-of-war results poster; walkovers included as requested"
+  },
+  {
+    "id": "girls-tug-of-war-team",
+    "sport": "tug-of-war",
+    "category": "Girls",
+    "format": "Team",
+    "entries": [
+      {
+        "name": "2022",
+        "batches": [
+          "2022"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "2023",
+        "batches": [
+          "2023"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "2025",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "2026",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied girls tug-of-war results poster"
+  },
+  {
+    "id": "girls-badminton-singles",
+    "sport": "badminton",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Huda",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Muneera",
+        "batches": [
+          "2026"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Raheema",
+        "batches": [
+          "2023"
+        ],
+        "rank": 3,
+        "finish": null
+      },
+      {
+        "name": "Ayesha",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Alina",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Sabahat",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Zeenat",
+        "batches": [
+          "2026"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Dr. Amreen",
+        "batches": [
+          "PG Dip."
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Sania",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Dr. Gausia",
+        "batches": [
+          "PG Dip."
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Mantasha",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Amina",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied girls badminton singles player standings (12 players)"
+  },
+  {
+    "id": "girls-badminton-doubles",
+    "sport": "badminton",
+    "category": "Girls",
+    "format": "Doubles",
+    "entries": [
+      {
+        "name": "Dr. Neha Khan & Sabahat Perween",
+        "batches": [
+          "PG",
+          "2024"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Huda & Umme Raheema",
+        "batches": [
+          "2023",
+          "2023"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Saniya & Adeeba",
+        "batches": [
+          "2022",
+          "2025"
+        ],
+        "rank": null,
+        "finish": "Semi-final"
+      },
+      {
+        "name": "Alina Ansari & Aysha Salman",
+        "batches": [
+          "2024",
+          "2024"
+        ],
+        "rank": null,
+        "finish": "Semi-final"
+      }
+    ],
+    "source": "Supplied girls badminton doubles results (four pairs)"
+  },
+  {
+    "id": "girls-dodgeball-singles",
+    "sport": "dodgeball",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Alina",
+        "batches": [
+          "2024"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Saniya Ayesha",
+        "batches": [
+          "2023"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Noyra",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Shaikh Falak",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Shazia",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Zoha",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Arshi Shakeel",
+        "batches": [
+          "2021"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied girls dodgeball knockout poster; seven named entrants and one bye"
+  },
+  {
+    "id": "girls-lemon-race-singles",
+    "sport": "lemon-race",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Atiya",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Zainab Zohra",
+        "batches": [
+          "2025"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Yumna",
+        "batches": [
+          "2022"
+        ],
+        "rank": 3,
+        "finish": null
+      },
+      {
+        "name": "Shaziya",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Mahi",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Zainab",
+        "batches": [
+          "2022"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied lemon race final (six finalists); earlier-round participants not supplied",
+    "coverage": "Finalists only"
+  },
+  {
+    "id": "girls-sack-race-singles",
+    "sport": "sack-race",
+    "category": "Girls",
+    "format": "Singles",
+    "entries": [
+      {
+        "name": "Sumaiya",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "finish": null
+      },
+      {
+        "name": "Arshi Shakeel",
+        "batches": [
+          "2021"
+        ],
+        "rank": 2,
+        "finish": null
+      },
+      {
+        "name": "Dr. Amreen",
+        "batches": [
+          "PG Dip."
+        ],
+        "rank": 3,
+        "finish": null
+      },
+      {
+        "name": "Alina",
+        "batches": [
+          "2024"
+        ],
+        "rank": null,
+        "finish": null
+      },
+      {
+        "name": "Shaziya",
+        "batches": [
+          "2023"
+        ],
+        "rank": null,
+        "finish": null
+      }
+    ],
+    "source": "Supplied sack race final (five finalists); earlier-round participants not supplied",
+    "coverage": "Finalists only"
+  },
+  {
+    "id": "girls-relay-race-team",
+    "sport": "relay-race",
+    "category": "Girls",
+    "format": "Team",
+    "source": "User-confirmed relay results and team rosters; repeated Batch 2023 team list merged",
+    "entries": [
+      {
+        "name": "2023",
+        "batches": [
+          "2023"
+        ],
+        "rank": 1,
+        "members": [
+          "Shahla",
+          "Nida",
+          "Atiya",
+          "Sumayya Fatima"
+        ]
+      },
+      {
+        "name": "2024",
+        "batches": [
+          "2024"
+        ],
+        "rank": 2,
+        "members": [
+          "Tuba",
+          "Aysha",
+          "Alina",
+          "Sabahat"
+        ]
+      },
+      {
+        "name": "2025",
+        "batches": [
+          "2025"
+        ],
+        "rank": null,
+        "members": [
+          "Adiba",
+          "Murshida",
+          "Ansara",
+          "Sadiya"
+        ]
+      }
+    ]
+  }
+]
