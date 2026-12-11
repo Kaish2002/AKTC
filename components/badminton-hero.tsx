@@ -76,25 +76,14 @@ export function BadmintonHero({initialNow}:{initialNow:number}){
      <li><span>MATCHES START</span><b>9:30 AM onwards</b></li>
      <li className="is-wide"><span>VENUE</span><b>{BADMINTON_DAY.venue}</b></li>
     </ul>
-    <div className="bd-fees" aria-label="Entry fee">
-     {BADMINTON_DAY.fees.map((f,i)=><div key={f.label} className={'bd-fee f'+i}><span>{f.label}</span><b>{f.fee}</b></div>)}
-    </div>
-    <div className="bd-format">
-     {BADMINTON_DAY.format.map((f,i)=><div key={f.label} className={'bd-set s'+i}><span>{f.label}</span><b>{f.value}</b></div>)}
-    </div>
    </div>
    <div className="bd-col">
-    <div className="bd-rules">
-     <h2>Important guidelines</h2>
-     <ul>{BADMINTON_DAY.guidelines.map(([t,d])=><li key={t}><b>{t}:</b> {d}</li>)}</ul>
+    <div className="bd-format">
+     {BADMINTON_DAY.format.map((f,i)=><div key={f.label} className={'bd-set s'+i}><span>{f.label}</span><b>{f.value}</b></div>)}
     </div>
     <div className="bd-crew">
      <span>BADMINTON IN-CHARGE</span>
      <strong>{BADMINTON_DAY.inCharge.join(' · ')}</strong>
-    </div>
-    <div className="bd-sponsors" aria-label="Sponsored by">
-     <span>SPONSORED BY</span>
-     <div>{BADMINTON_DAY.sponsors.map(s=><b key={s}>{s}</b>)}</div>
     </div>
    </div>
   </div>

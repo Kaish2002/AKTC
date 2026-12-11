@@ -8,23 +8,11 @@ export const BADMINTON_DAY={
  // …and returns to normal at midnight after it.
  showUntil:Date.parse('2026-12-13T00:00:00+05:30'),
  venue:'NRSC Badminton Court',
- fees:[
-  {label:'Singles',fee:'₹50'},
-  {label:'Doubles',fee:'₹100'},
-  {label:'Re-entry · R1 only',fee:'₹25 / ₹50'},
- ],
  format:[
   {label:'All rounds',value:'3 sets × 11 points'},
   {label:'Finals',value:'3 sets × 21 points'},
  ],
- guidelines:[
-  ['Register on arrival','Singles and doubles players register at the venue as soon as they arrive.'],
-  ['Avoid the rush','Register early so matches can be scheduled smoothly.'],
-  ['Kit','Bring your own racket if you want. Proper indoor sports attire only.'],
-  ['Re-entry','First round only · Singles ₹25, Doubles ₹50. No re-entry in later rounds.'],
- ] as const,
  inCharge:['MD Arif','Gauhar Jamal','Hassan'],
- sponsors:['PYQ Adda','TaiyariBook','AMUGPT'],
 };
 
 export const badmintonWindow=(now:number)=>now>=BADMINTON_DAY.showFrom&&now<BADMINTON_DAY.showUntil;
