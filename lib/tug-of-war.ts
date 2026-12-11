@@ -31,13 +31,23 @@ export const TUG_DRAW={
  final:{id:'F',label:'The Final',blue:null,red:null,blueFrom:'SF1',redFrom:'SF2'} as TugSlot,
 };
 
+// Results reported on the day (11 Dec). A verified Score desk result for the same pull wins over these.
+export const TUG_RESULTS:Record<string,{winner:'blue'|'red';note?:string}>={
+ B:{winner:'red'},
+ C:{winner:'red',note:'2024 did not show up'},
+ D:{winner:'blue',note:'2021 did not show up'},
+ SF1:{winner:'blue'},
+ SF2:{winner:'red',note:'PG gave a walkover'},
+ F:{winner:'blue'},
+};
+
 export const tugWindow=(now:number)=>now>=TUG_DAY.showFrom&&now<TUG_DAY.showUntil;
 
 // "Batch 2022", "2022 batch" and "2022" are the same side; so are "PG" and "P.G.".
 export const tugKey=(name:string|null|undefined)=>(name||'').toUpperCase().replace(/BATCH|[\s.\-'’]/g,'');
 
 export type TugState='waiting'|'ready'|'live'|'done'|'walkover';
-export type TugResolved=TugSlot&{blueName:string|null;redName:string|null;winner:'blue'|'red'|null;state:TugState;match:Match|null};
+export type TugResolved=TugSlot&{blueName:string|null;redName:string|null;winner:'blue'|'red'|null;state:TugState;match:Match|null;note?:string};
 
 const isTug=(m:Match)=>m.sport==='tug-of-war'&&m.category==='Boys'&&m.published!==false;
 
@@ -53,12 +63,14 @@ export function resolveDraw(matches:Match[]){
  const resolve=(slot:TugSlot):TugResolved=>{
   const blueName=slot.blue??winnerOf(slot.blueFrom);const redName=slot.red??winnerOf(slot.redFrom);
   // Pull A has no opponent: 2022 go straight through.
-  if(blueName&&!slot.red&&!slot.redFrom){const r={...slot,blueName,redName:null,winner:'blue' as const,state:'walkover' as const,match:null};done[slot.id]=r;return r;}
+  if(blueName&&!slot.red&&!slot.redFrom){const r={...slot,blueName,redName:null,winner:'blue' as const,state:'walkover' as const,match:null,note:'Walkover'};done[slot.id]=r;return r;}
   const match=findMatch(matches,blueName,redName);const result=match?matchResult(match):null;
   let winner:'blue'|'red'|null=null;
   if(result?.winner){const w=tugKey(result.winner);winner=w===tugKey(blueName)?'blue':w===tugKey(redName)?'red':null;}
+  let note:string|undefined;
+  const manual=TUG_RESULTS[slot.id];if(!winner&&manual&&blueName&&redName){winner=manual.winner;note=manual.note;}
   const state:TugState=winner?'done':match?.match_status==='live'?'live':blueName&&redName?'ready':'waiting';
-  const r={...slot,blueName,redName,winner,state,match};done[slot.id]=r;return r;
+  const r={...slot,blueName,redName,winner,state,match,note};done[slot.id]=r;return r;
  };
  const round1=TUG_DRAW.round1.map(resolve);const semis=TUG_DRAW.semis.map(resolve);const final=resolve(TUG_DRAW.final);
  const champion=final.winner?(final.winner==='blue'?final.blueName:final.redName):null;

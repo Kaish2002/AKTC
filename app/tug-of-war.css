@@ -120,6 +120,10 @@
 .tw-chip.is-lost{opacity:.4;filter:grayscale(.8)}
 .tw-card.is-live{background:#fff0f0;border-color:var(--tw-red)}
 .tw-card-live{position:absolute;top:-9px;right:10px;background:var(--tw-red);color:#fff;font-size:9px;font-weight:800;letter-spacing:.14em;padding:2px 7px;border-radius:999px;border:2px solid var(--tw-ink)}
+.tw-card{flex-wrap:wrap}
+.tw-card-note{flex:0 0 100%;text-align:center;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b6283;margin-top:-1px}
+.tw-champ-line{margin:0;font:400 20px/1.1 var(--tw-display);text-transform:uppercase;letter-spacing:.04em}
+.tw-champ-line b{font-weight:400;color:var(--tw-red)}
 .tw-card.is-final{background:#fff6d6;border-width:3px;box-shadow:var(--tw-shadow)}
 .tw-card.is-final .tw-card-id{background:var(--tw-gold);color:var(--tw-ink)}
 .tw-cards.is-semis .tw-card-id{font-size:10px}
