@@ -47,10 +47,11 @@ function Champions({name,final}:{name:string;final:TugResolved}){
  const runner=final.winner==='blue'?final.redName:final.blueName;
  return <div className="tw-panel tw-champ" aria-live="polite">
   <span className="tw-tag is-ink">LAST TEAM STANDING</span>
-  <span className="tw-champ-kicker">CHAMPIONS</span>
+  <span className="tw-medal" aria-hidden="true">🏆</span>
+  <span className="tw-champ-kicker">TUG OF WAR CHAMPIONS</span>
   <strong className="tw-champ-name">{/^\d{4}$/.test(name)?<><small>BATCH</small>{name}</>:name}</strong>
   {runner&&<p className="tw-champ-line">Beat <b>{runner}</b> in the final</p>}
-  <p className="tw-note">Tug of War · Boys · Olympia 2026</p>
+  <p className="tw-note">Boys · Olympia 2026 · Friday 11 December</p>
  </div>;
 }
 
@@ -91,8 +92,9 @@ export function TugOfWarHero({matches,initialNow}:{matches:Match[];initialNow:nu
   </div>
   <div className="tw-arena">
    <span className="tw-mark is-blue" aria-hidden="true"/><span className="tw-mark is-mid" aria-hidden="true"/><span className="tw-mark is-red" aria-hidden="true"/>
-   <div className="tw-big-rope" style={{transform:`translateX(${pull*14}%)`}}><Rope/><span className="tw-flag" aria-hidden="true"/></div>
+   <div className="tw-big-rope" style={{transform:`translateX(${phase==='champions'?(draw.final.winner==='red'?14:-14):pull*14}%)`}}><Rope/><span className="tw-flag" aria-hidden="true"/></div>
   </div>
+  {phase==='champions'&&draw.champion?<div className="tw-win"><Champions name={draw.champion} final={draw.final}/></div>:<>
   <div className="tw-cheer" role="group" aria-label="Cheer the rope your way">
    <button type="button" className="tw-cheer-btn is-blue" onClick={()=>cheer('blue')}><span aria-hidden="true">⟵</span> Pull for {blueName}<small>{cheers.blue} pulls</small></button>
    <button type="button" className="tw-cheer-btn is-red" onClick={()=>cheer('red')}>Pull for {redName} <span aria-hidden="true">⟶</span><small>{cheers.red} pulls</small></button>
@@ -101,7 +103,6 @@ export function TugOfWarHero({matches,initialNow}:{matches:Match[];initialNow:nu
    <div className="tw-stage">
     {phase==='countdown'&&<Countdown initialNow={initialNow}/>}
     {phase==='pulling'&&<Pulling live={draw.live} next={draw.next}/>}
-    {phase==='champions'&&draw.champion&&<Champions name={draw.champion} final={draw.final}/>}
     <ul className="tw-facts">
      <li><span>DAY</span><b>Fri, 11 Dec</b></li>
      <li><span>FIRST PULL</span><b>9:00 AM IST</b></li>
@@ -121,7 +122,7 @@ export function TugOfWarHero({matches,initialNow}:{matches:Match[];initialNow:nu
     <div className="tw-draw-sub is-gold">★ THE FINAL</div>
     <ol className="tw-cards"><DrawCard s={draw.final} big/></ol>
    </div>
-  </div>
+  </div></>}
   <div className="tw-actions">
    <Link className="tw-btn is-blue" href="/match-centre?tab=live">Live centre</Link>
    <Link className="tw-btn" href="/sports/tug-of-war">Tug of War page</Link>
