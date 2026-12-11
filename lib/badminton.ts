@@ -8,11 +8,6 @@ export const BADMINTON_DAY={
  // …and returns to normal at midnight after it.
  showUntil:Date.parse('2026-12-13T00:00:00+05:30'),
  venue:'NRSC Badminton Court',
- format:[
-  {label:'All rounds',value:'3 sets × 11 points'},
-  {label:'Finals',value:'3 sets × 21 points'},
- ],
- inCharge:['MD Arif','Gauhar Jamal','Hassan'],
 };
 
 export const badmintonWindow=(now:number)=>now>=BADMINTON_DAY.showFrom&&now<BADMINTON_DAY.showUntil;

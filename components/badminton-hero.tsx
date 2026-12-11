@@ -69,22 +69,13 @@ export function BadmintonHero({initialNow}:{initialNow:number}){
    </button>
   </div>
   <div className="bd-grid">
-   <div className="bd-col">
+   <div className="bd-col is-center">
     {phase==='countdown'?<Scoreboard initialNow={initialNow}/>:<LiveBoard/>}
     <ul className="bd-facts">
      <li className="is-date"><span>DAY</span><b>Sat, 12 Dec</b></li>
      <li><span>MATCHES START</span><b>9:30 AM onwards</b></li>
      <li className="is-wide"><span>VENUE</span><b>{BADMINTON_DAY.venue}</b></li>
     </ul>
-   </div>
-   <div className="bd-col">
-    <div className="bd-format">
-     {BADMINTON_DAY.format.map((f,i)=><div key={f.label} className={'bd-set s'+i}><span>{f.label}</span><b>{f.value}</b></div>)}
-    </div>
-    <div className="bd-crew">
-     <span>BADMINTON IN-CHARGE</span>
-     <strong>{BADMINTON_DAY.inCharge.join(' · ')}</strong>
-    </div>
    </div>
   </div>
   <div className="bd-actions">
