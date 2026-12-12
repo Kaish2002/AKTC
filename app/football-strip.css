@@ -1,0 +1,31 @@
+/* Football matchday strip shown on inner pages on 13 Dec 2026 (see football-matchday-banner.tsx). */
+.fb-strip{--fs-ink:#0b1020;--fs-y:#ffd400;--fs-r:#ff3b4e;--fs-chalk:#f6f8f2;
+ position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:16px 0 20px;padding:14px 16px;border-radius:14px;color:var(--fs-chalk);
+ background:radial-gradient(110% 140% at 0% 0%,#1a2a5e 0%,#0a1330 55%,#050a1c 100%);box-shadow:0 10px 26px #0b102033;border:2px solid #0b1020}
+.fb-strip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,#1f7a3a 0 30px,#1a6b33 30px 60px)}
+.fb-strip-ball{flex:none;width:44px;height:44px;border-radius:50%;background:
+ radial-gradient(circle at 50% 50%,var(--fs-ink) 0 7px,transparent 7.5px),
+ radial-gradient(circle at 50% 8%,var(--fs-ink) 0 5px,transparent 5.5px),
+ radial-gradient(circle at 90% 40%,var(--fs-ink) 0 5px,transparent 5.5px),
+ radial-gradient(circle at 75% 90%,var(--fs-ink) 0 5px,transparent 5.5px),
+ radial-gradient(circle at 25% 90%,var(--fs-ink) 0 5px,transparent 5.5px),
+ radial-gradient(circle at 10% 40%,var(--fs-ink) 0 5px,transparent 5.5px),#fbfbf6;
+ box-shadow:0 0 0 2px var(--fs-ink),0 6px 14px #0008;animation:fs-spin 6s linear infinite}
+@keyframes fs-spin{to{transform:rotate(360deg)}}
+.fb-strip-copy{display:grid;gap:2px;min-width:0;flex:1 1 180px}
+.fb-strip-kicker{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.2em;color:#c9d3f0}
+.fb-strip-led{width:8px;height:8px;border-radius:50%;background:var(--fs-y);box-shadow:0 0 8px var(--fs-y);animation:fs-blink 1s steps(2) infinite}
+.fb-strip.is-live .fb-strip-led{background:var(--fs-r);box-shadow:0 0 8px var(--fs-r)}
+@keyframes fs-blink{50%{opacity:.25}}
+.fb-strip-copy strong{font-family:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;font-weight:400;font-size:clamp(24px,6vw,32px);line-height:1;letter-spacing:.01em}
+.fb-strip-copy em{font-style:normal;color:var(--fs-y)}
+.fb-strip-meta{font-size:12px;color:#c9d3f0}
+.fb-strip-timer{display:flex;gap:6px}
+.fb-strip-timer span{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 4px 4px;border-radius:6px;background:#05081a;border:1px solid #26305a}
+.fb-strip-timer b{font-family:var(--font-arena-display),'Arial Narrow',Impact,sans-serif;font-weight:400;font-size:26px;line-height:1;color:var(--fs-y);font-variant-numeric:tabular-nums}
+.fb-strip-timer small{font-size:9px;font-weight:800;letter-spacing:.18em;color:#7a86b8}
+.fb-strip-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--fs-chalk);color:var(--fs-ink);font-weight:800;white-space:nowrap}
+.fb-strip.is-live .fb-strip-btn{background:var(--fs-y)}
+.fb-strip-btn:focus-visible{outline:3px solid var(--fs-y);outline-offset:3px}
+@media(max-width:520px){.fb-strip-timer{order:3;width:100%}.fb-strip-timer span{flex:1}.fb-strip-btn{order:4;width:100%}}
+@media(prefers-reduced-motion:reduce){.fb-strip-ball,.fb-strip-led{animation:none}}
