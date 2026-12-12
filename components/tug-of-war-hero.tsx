@@ -5,6 +5,7 @@ import type {Match} from '@/lib/content-types';
 import {TUG_DAY,resolveDraw,tugCountdown,tugPhase,type TugResolved} from '@/lib/tug-of-war';
 import {Fireworks} from './result-spotlight';
 import {HeroISTClock} from './hero-ist-clock';
+import {TugChampions} from './tug-of-war-champions';
 
 const pad=(n:number)=>String(n).padStart(2,'0');
 const slotName=(s:TugResolved,side:'blue'|'red')=>(side==='blue'?s.blueName:s.redName)||(side==='blue'?s.blueFrom:s.redFrom)&&`Winner ${side==='blue'?s.blueFrom:s.redFrom}`||'—';
@@ -40,18 +41,6 @@ function Pulling({live,next}:{live:TugResolved|null;next:TugResolved|null}){
    <div className="tw-pull-teams"><span className="tw-chip is-blue">{slotName(s,'blue')}</span><Rope small state={s.state}/><span className="tw-chip is-red">{slotName(s,'red')}</span></div>
   </>:<strong className="tw-pull-label">Ropes are <em>out</em></strong>}
   <Link className="tw-cta" href={s?.match?'/match-centre?tab=live#match-'+s.match.id:'/match-centre?tab=live'}>Live centre →</Link>
- </div>;
-}
-
-function Champions({name,final}:{name:string;final:TugResolved}){
- const runner=final.winner==='blue'?final.redName:final.blueName;
- return <div className="tw-panel tw-champ" aria-live="polite">
-  <span className="tw-tag is-ink">LAST TEAM STANDING</span>
-  <span className="tw-medal" aria-hidden="true">🏆</span>
-  <span className="tw-champ-kicker">TUG OF WAR CHAMPIONS</span>
-  <strong className="tw-champ-name">{/^\d{4}$/.test(name)?<><small>BATCH</small>{name}</>:name}</strong>
-  {runner&&<p className="tw-champ-line">Beat <b>{runner}</b> in the final</p>}
-  <p className="tw-note">Boys · Olympia 2026 · Friday 11 December</p>
  </div>;
 }
 
@@ -94,7 +83,7 @@ export function TugOfWarHero({matches,initialNow}:{matches:Match[];initialNow:nu
    <span className="tw-mark is-blue" aria-hidden="true"/><span className="tw-mark is-mid" aria-hidden="true"/><span className="tw-mark is-red" aria-hidden="true"/>
    <div className="tw-big-rope" style={{transform:`translateX(${phase==='champions'?(draw.final.winner==='red'?14:-14):pull*14}%)`}}><Rope/><span className="tw-flag" aria-hidden="true"/></div>
   </div>
-  {phase==='champions'&&draw.champion?<div className="tw-win"><Champions name={draw.champion} final={draw.final}/></div>:<>
+  {phase==='champions'&&draw.champion?<TugChampions draw={draw}/>:<>
   <div className="tw-cheer" role="group" aria-label="Cheer the rope your way">
    <button type="button" className="tw-cheer-btn is-blue" onClick={()=>cheer('blue')}><span aria-hidden="true">⟵</span> Pull for {blueName}<small>{cheers.blue} pulls</small></button>
    <button type="button" className="tw-cheer-btn is-red" onClick={()=>cheer('red')}>Pull for {redName} <span aria-hidden="true">⟶</span><small>{cheers.red} pulls</small></button>
